@@ -17,6 +17,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script src="config.js"></script>
 <script>if (matchMedia('(max-width: 899px)').matches && !/[?&]fixo/.test(location.search)) location.replace("index.html");</script>
+<style>html.lk-pre{background:#0E1B4D}html.lk-pre body{visibility:hidden}</style>
+<script>(function(){try{var c=JSON.parse(localStorage.getItem('nv-bloqueio')||'null');if(!c||!c.hash)return;try{if(sessionStorage.getItem('nv-lk-ok')==='1')return}catch(e){}
+document.documentElement.classList.add('lk-pre');if(!c.cred||!window.PublicKeyCredential||document.hidden)return;
+var id=Uint8Array.from(atob(c.cred),function(x){return x.charCodeAt(0)});
+window.__lkBio=navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:id,transports:['internal']}],userVerification:'required',timeout:60000,rpId:location.hostname,hints:['client-device']}});window.__lkBio.catch(function(){})}catch(e){}})();</script>
 <style>
 /* ═══════════════ TOKENS ═══════════════ */
 :root{
@@ -881,7 +886,7 @@ details.ev-more .ev-body{margin-top:14px}
 /* ═══════════════ BLOQUEIO DO APP ═══════════════ */
 .lk-on body{overflow:hidden}
 .lk-on .main,.lk-on .appbar,.lk-on .topnav,.lk-on .bnav,.lk-oculto .main{filter:blur(18px);pointer-events:none;user-select:none}
-.lk-tela{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#0E1B4D 0%,#1E3A9E 55%,#2F5BD6 100%);color:#fff}
+.lk-tela{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;visibility:visible;background:linear-gradient(160deg,#0E1B4D 0%,#1E3A9E 55%,#2F5BD6 100%);color:#fff}
 .lk-tela[hidden]{display:none}
 .lk-box{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .lk-logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(255,255,255,.14);margin-bottom:18px}
@@ -2514,10 +2519,14 @@ PAGES.contas.fn = () => { _nvContas(); const l = nvLog(), el = document.querySel
 /* ═══════════════ BLOQUEIO DO APP: SENHA + DIGITAL ═══════════════
    A senha nunca é guardada: só um resumo dela (PBKDF2-SHA256, 150 mil voltas, sal aleatório).
    A digital usa a biometria do próprio aparelho (WebAuthn / chave de acesso); o app só recebe "confirmado". */
-const LK = { cfg:null, aberto:false, digitado:'', erros:0, ate:0, saiuEm:0, modo:'entrar', nova:'' };
+const LK = { cfg:null, aberto:false, digitado:'', erros:0, ate:0, saiuEm:0, modo:'entrar', nova:'', bio:false, tela:null, telaBloq:false };
+const LK_SES = 'nv-lk-ok'; // marca da sessão: some quando o app é fechado de vez
+const lkSes = v => { try { v ? sessionStorage.setItem(LK_SES, '1') : sessionStorage.removeItem(LK_SES); } catch (e) {} };
+const lkSesOk = () => { try { return sessionStorage.getItem(LK_SES) === '1'; } catch (e) { return false; } };
 const LK_KEY = 'nv-bloqueio';
 try { LK.cfg = JSON.parse(localStorage.getItem(LK_KEY) || 'null'); } catch (e) { LK.cfg = null; }
 const lkAtivo = () => !!(LK.cfg && LK.cfg.hash);
+const lkVolta = () => (LK.cfg && typeof LK.cfg.volta === 'number') ? LK.cfg.volta : 600;
 const lkSalvar = () => { try { LK.cfg ? localStorage.setItem(LK_KEY, JSON.stringify(LK.cfg)) : localStorage.removeItem(LK_KEY); } catch (e) {} };
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -2545,19 +2554,19 @@ function lkTela(){ let el = document.getElementById('lkTela'); if (el) return el
 const lkTam = () => (LK.modo === 'entrar' || LK.modo === 'remover') ? (LK.cfg && LK.cfg.tam) || 6 : 6;
 function lkDots(){ const d = document.getElementById('lkDots'); if (!d) return; d.innerHTML = Array.from({ length:lkTam() }, (_, i) => `<i class="${i < LK.digitado.length ? 'on' : ''}"></i>`).join(''); }
 function lkTitulo(t, msg, ruim){ document.getElementById('lkTit').textContent = t; const m = document.getElementById('lkMsg'); m.textContent = msg || ''; m.classList.toggle('bad', !!ruim); }
-function lkMostrar(modo = 'entrar'){ LK.modo = modo; LK.digitado = ''; LK.aberto = true; const el = lkTela(); el.hidden = false; document.documentElement.classList.add('lk-on');
+function lkMostrar(modo = 'entrar', semDigital){ LK.modo = modo; LK.digitado = ''; LK.aberto = true; const el = lkTela(); el.hidden = false; document.documentElement.classList.add('lk-on'); document.documentElement.classList.remove('lk-pre'); if (modo === 'entrar') lkSes(false);
   const tit = { entrar:'Digite sua senha', criar:'Crie uma senha de 6 números', confirmar:'Digite a senha de novo', remover:'Digite a senha atual' }[modo];
   lkTitulo(tit, modo === 'criar' ? 'Ela protege o app neste aparelho.' : ''); lkDots();
   document.getElementById('lkBio').hidden = !(modo === 'entrar' && LK.cfg && LK.cfg.cred);
   document.getElementById('lkEsqueci').hidden = modo !== 'entrar';
-  if (modo === 'entrar' && LK.cfg && LK.cfg.cred) setTimeout(lkDigital, 250); }
-function lkFechar(){ LK.aberto = false; const el = document.getElementById('lkTela'); if (el) el.hidden = true; document.documentElement.classList.remove('lk-on'); LK.saiuEm = 0; }
+  if (modo === 'entrar' && LK.cfg && LK.cfg.cred && !semDigital && !document.hidden) lkDigital(); }
+function lkFechar(){ const eraEntrar = LK.modo === 'entrar'; LK.aberto = false; LK.telaBloq = false; const el = document.getElementById('lkTela'); if (el) el.hidden = true; document.documentElement.classList.remove('lk-on', 'lk-pre'); LK.saiuEm = 0; if (eraEntrar || LK.modo === 'confirmar') lkSes(true); }
 async function lkTecla(n){ if (Date.now() < LK.ate) return; if (LK.digitado.length >= lkTam()) return; LK.digitado += n; lkDots(); if (LK.digitado.length < lkTam()) return;
   const pin = LK.digitado; await new Promise(r => setTimeout(r, 120));
   if (LK.modo === 'criar') { LK.nova = pin; return lkMostrar('confirmar'); }
   if (LK.modo === 'confirmar') { if (pin !== LK.nova) { LK.nova = ''; lkMostrar('criar'); return lkTitulo('Crie uma senha de 6 números', 'As duas senhas não bateram. Comece de novo.', true); }
-    const sal = b64(crypto.getRandomValues(new Uint8Array(16))); LK.cfg = { sal, hash:await lkHash(pin, sal), tam:6, cred:null, tempo:(LK.cfg && LK.cfg.tempo) || 60 }; lkSalvar(); LK.nova = ''; lkFechar();
-    if (await lkDigitalDisponivel()) edToast('Senha criada. Quer entrar com a digital também?', null, ['Cadastrar digital', lkCadastrarDigital]); else edToast('Senha criada. O app vai pedir a senha ao abrir.');
+    const sal = b64(crypto.getRandomValues(new Uint8Array(16))); LK.cfg = { sal, hash:await lkHash(pin, sal), tam:6, cred:(LK.cfg && LK.cfg.cred) || null, volta:lkVolta() }; lkSalvar(); LK.nova = ''; lkFechar();
+    if (!LK.cfg.cred && await lkDigitalDisponivel()) edToast('Senha criada. Quer entrar com a digital também?', null, ['Cadastrar digital', lkCadastrarDigital]); else edToast('Senha criada. O app vai pedir a senha ao abrir.');
     lkAtualizarBotao(); return; }
   const ok = (await lkHash(pin, LK.cfg.sal)) === LK.cfg.hash;
   if (!ok) { LK.erros++; LK.digitado = ''; lkDots(); document.getElementById('lkDots').classList.remove('shake'); void document.getElementById('lkDots').offsetWidth; document.getElementById('lkDots').classList.add('shake');
@@ -2566,7 +2575,7 @@ async function lkTecla(n){ if (Date.now() < LK.ate) return; if (LK.digitado.leng
     return; }
   LK.erros = 0;
   if (LK.modo === 'remover') { LK.cfg = null; lkSalvar(); lkFechar(); lkAtualizarBotao(); return edToast('Bloqueio desligado.'); }
-  lkFechar(); }
+  lkFechar(); lkOferecerTela(); }
 
 // ── digital (biometria do aparelho)
 async function lkCadastrarDigital(){ try {
@@ -2574,10 +2583,28 @@ async function lkCadastrarDigital(){ try {
       pubKeyCredParams:[{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }], authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged' }, timeout:60000, attestation:'none' } });
     LK.cfg.cred = b64(c.rawId); lkSalvar(); lkAtualizarBotao(); edToast('Digital cadastrada. Da próxima vez, é só encostar o dedo.');
   } catch (e) { edToast(e && e.name === 'NotAllowedError' ? 'Cadastro da digital cancelado.' : 'Este aparelho não deixou cadastrar a digital.'); } }
-async function lkDigital(){ if (!LK.cfg || !LK.cfg.cred || Date.now() < LK.ate) return; try {
-    await navigator.credentials.get({ publicKey:{ challenge:lkDesafio(), allowCredentials:[{ type:'public-key', id:unb64(LK.cfg.cred), transports:['internal'] }], userVerification:'required', timeout:60000, rpId:location.hostname } });
-    LK.erros = 0; lkFechar();
-  } catch (e) { if (LK.aberto) lkTitulo('Digite sua senha', 'Digital não confirmada. Use a senha.'); } }
+async function lkDigital(pronta){ if (!LK.cfg || !LK.cfg.cred || Date.now() < LK.ate || LK.bio) return; LK.bio = true; const t0 = Date.now();
+  try {
+    await (pronta || navigator.credentials.get({ publicKey:{ challenge:lkDesafio(), allowCredentials:[{ type:'public-key', id:unb64(LK.cfg.cred), transports:['internal'] }], userVerification:'required', timeout:60000, rpId:location.hostname, hints:['client-device'] } }));
+    LK.bio = false; LK.erros = 0; if (LK.aberto && LK.modo === 'entrar') { lkFechar(); setTimeout(lkOferecerTela, 1500); }
+  } catch (e) { LK.bio = false;
+    // pedido feito cedo demais (app ainda abrindo): tenta de novo uma vez, sem o usuário perceber
+    if (pronta && Date.now() - t0 < 800 && LK.aberto && !document.hidden) return setTimeout(() => lkDigital(), 150);
+    if (LK.aberto) lkTitulo('Digite sua senha', 'Digital não confirmada. Toque no ícone da digital ou use a senha.'); } }
+
+// ── bloqueio da tela do celular: o Chrome avisa quando a tela é bloqueada (com a permissão do usuário)
+async function lkTelaIniciar(pedir){ if (LK.tela || !('IdleDetector' in window)) return !!LK.tela;
+  try { let st = (await navigator.permissions.query({ name:'idle-detection' })).state;
+    if (st !== 'granted' && pedir) st = await IdleDetector.requestPermission();
+    if (st !== 'granted') return false;
+    const d = new IdleDetector();
+    d.addEventListener('change', () => { if (d.screenState === 'locked' && lkAtivo()) { LK.telaBloq = true; if (!LK.aberto) lkMostrar('entrar', true); } });
+    await d.start({ threshold:60000 }); LK.tela = d; return true;
+  } catch (e) { return false; } }
+async function lkOferecerTela(){ if (!lkAtivo() || LK.tela || !('IdleDetector' in window) || (LK.cfg && LK.cfg.telaPerg)) return;
+  try { if ((await navigator.permissions.query({ name:'idle-detection' })).state !== 'prompt') return; } catch (e) { return; }
+  LK.cfg.telaPerg = true; lkSalvar();
+  edToast('Quer que o app peça a digital quando você desbloquear o celular?', null, ['Sim, pedir', async () => edToast(await lkTelaIniciar(true) ? 'Pronto: o app pede a digital ao abrir e ao desbloquear o celular.' : 'Sem a permissão, o app pede a digital ao abrir e depois de um tempo fora.')]); }
 
 // ── esqueci: o Google confirma que é você e o bloqueio é refeito
 async function lkEsqueci(){ try { NV.tok = null; await nvLogin(); LK.cfg = null; lkSalvar(); lkFechar(); lkAtualizarBotao(); edToast('Bloqueio apagado. Crie uma senha nova.', null, ['Criar senha', () => lkMostrar('criar')]); }
@@ -2586,28 +2613,37 @@ async function lkEsqueci(){ try { NV.tok = null; await nvLogin(); LK.cfg = null;
 // ── botão de cadeado no topo e menu de opções
 function lkAtualizarBotao(){ const b = document.getElementById('lkBtn'); if (!b) return; b.classList.toggle('on', lkAtivo()); const t = lkAtivo() ? 'Bloqueio do app: ligado' : 'Bloquear o app com senha'; b.title = t; b.setAttribute('aria-label', t); }
 function lkMenu(){ if (!lkAtivo()) return lkMostrar('criar');
-  const tempos = [[0, 'Na hora'], [60, 'Depois de 1 minuto'], [300, 'Depois de 5 minutos']];
+  const tempos = [[0, 'Só ao abrir o app'], [600, '10 min fora do app'], [1800, '30 min fora do app']], vt = lkVolta();
   let m = document.getElementById('lkMenu'); if (m) m.remove();
   m = document.createElement('div'); m.id = 'lkMenu'; m.className = 'lk-menu'; m.innerHTML = `<div class="lk-menu-box" role="dialog" aria-modal="true" aria-labelledby="lkMenuT"><h2 id="lkMenuT">Bloqueio do app</h2>
-    <p>Pedir a senha ao voltar para o app:</p><div class="lk-opts">${tempos.map(([s, l]) => `<button type="button" data-t="${s}" class="${LK.cfg.tempo === s ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <p>O app pede a digital sempre que é aberto. ${LK.tela ? 'Também pede quando você bloqueia e desbloqueia o celular.' : 'Trocar de app e voltar não pede de novo, a não ser que passe deste tempo:'}</p>
+    ${LK.tela ? '' : `<div class="lk-opts">${tempos.map(([s, l]) => `<button type="button" data-t="${s}" class="${vt === s ? 'on' : ''}">${l}</button>`).join('')}</div>`}
+    ${!LK.tela && 'IdleDetector' in window ? '<button type="button" class="lk-item" data-m="tela">Pedir ao desbloquear o celular</button>' : ''}
     <button type="button" class="lk-item" data-m="bio">${LK.cfg.cred ? 'Cadastrar a digital de novo' : 'Cadastrar a digital'}</button>
     <button type="button" class="lk-item" data-m="trocar">Trocar a senha</button>
     <button type="button" class="lk-item bad" data-m="desligar">Desligar o bloqueio</button>
     <button type="button" class="lk-fechar" data-m="fechar">Fechar</button></div>`;
   document.body.appendChild(m);
-  m.addEventListener('click', e => { if (e.target === m) return m.remove(); const t = e.target.closest('[data-t]'); if (t) { LK.cfg.tempo = Number(t.dataset.t); lkSalvar(); m.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === t)); return; }
+  m.addEventListener('click', e => { if (e.target === m) return m.remove(); const t = e.target.closest('[data-t]'); if (t) { LK.cfg.volta = Number(t.dataset.t); lkSalvar(); m.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === t)); return; }
     const a = e.target.closest('[data-m]'); if (!a) return; m.remove();
-    if (a.dataset.m === 'bio') lkCadastrarDigital(); else if (a.dataset.m === 'trocar') lkMostrar('criar'); else if (a.dataset.m === 'desligar') lkMostrar('remover'); }); }
+    if (a.dataset.m === 'tela') lkTelaIniciar(true).then(ok => edToast(ok ? 'Pronto: o app pede a digital ao desbloquear o celular.' : 'O celular não deu a permissão. O app segue pedindo ao abrir.')); else if (a.dataset.m === 'bio') lkCadastrarDigital(); else if (a.dataset.m === 'trocar') lkMostrar('criar'); else if (a.dataset.m === 'desligar') lkMostrar('remover'); }); }
 (function(){ const eye = document.getElementById('eyeToggle'); if (!eye) return;
   const b = document.createElement('button'); b.type = 'button'; b.id = 'lkBtn'; b.className = 'eye-toggle lk-btn';
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   eye.parentNode.insertBefore(b, eye); b.addEventListener('click', lkMenu); lkAtualizarBotao(); })();
 
-// ── trava ao abrir e ao voltar para o app; esconde os números na tela de apps recentes
-if (lkAtivo()) lkMostrar('entrar');
+// ── trava ao abrir o app (não ao recarregar a mesma sessão), ao desbloquear o celular ou depois de muito tempo fora
+if (lkAtivo()) { if (lkSesOk()) document.documentElement.classList.remove('lk-pre');
+  else if (window.__lkBio) { lkMostrar('entrar', true); lkDigital(window.__lkBio); }
+  else lkMostrar('entrar'); lkTelaIniciar(false); }
+else document.documentElement.classList.remove('lk-pre');
 document.addEventListener('visibilitychange', () => { if (!lkAtivo()) return;
-  if (document.hidden) { LK.saiuEm = Date.now(); document.documentElement.classList.add('lk-oculto'); }
-  else { document.documentElement.classList.remove('lk-oculto'); if (!LK.aberto && LK.saiuEm && Date.now() - LK.saiuEm >= (LK.cfg.tempo || 0) * 1000) lkMostrar('entrar'); } });
+  if (document.hidden) { LK.saiuEm = Date.now(); document.documentElement.classList.add('lk-oculto'); return; }
+  document.documentElement.classList.remove('lk-oculto');
+  setTimeout(() => { if (document.hidden) return;
+    const fora = LK.saiuEm ? Date.now() - LK.saiuEm : 0, vt = lkVolta();
+    if (!LK.aberto && (LK.telaBloq || (!LK.tela && vt > 0 && fora >= vt * 1000))) lkMostrar('entrar');
+    else if (LK.aberto && LK.modo === 'entrar' && LK.cfg.cred) lkDigital(); }, 120); });
 
 boot().catch(showError);
 </script>

@@ -831,6 +831,32 @@ details.ev-more .ev-body{margin-top:14px}
 .flow-mini[open] > summary span,.flow-mini > summary:hover span{max-width:160px}
 .flow-mini[open] .flow-bar{margin-top:12px;animation:flowIn .3s ease-out}
 @keyframes flowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* bancos como cartões na cor de cada banco */
+.bk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.bk-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;min-height:168px;padding:16px 18px 15px;border:0;border-radius:22px;text-align:left;font:inherit;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--bk) 0%,color-mix(in srgb,var(--bk) 62%,#000) 125%);box-shadow:0 14px 28px -18px var(--bk);transition:transform .15s,box-shadow .2s}
+.bk-card::after{content:'';position:absolute;right:-46px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none}
+.bk-card::before{content:'';position:absolute;right:30px;bottom:-90px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.bk-card > *{position:relative;z-index:1}
+.bk-card:hover{box-shadow:0 18px 32px -16px var(--bk)}
+.bk-card:active{transform:scale(.985)}
+.bk-card:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.bk-card.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--bk)}
+.bk-card-top{display:flex;align-items:center;gap:10px}
+.bk-card-top b{flex:1;min-width:0;font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-card .bk{width:38px;height:38px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.bk-card .bk:not(.has-img){background:rgba(255,255,255,.2)}
+.bk-card .bk-chev{border-color:#fff;opacity:.85}
+.bk-card-val{margin-top:auto;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.bk-card-bar{display:flex;justify-content:flex-end;height:5px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+.bk-card-bar i{display:block;height:100%;border-radius:99px;background:#fff}
+@media (max-width:600px){.bk-card{min-height:150px;padding:14px 16px 13px}.bk-card-val{font-size:23px}}
+.bk-card-foot{display:flex;justify-content:space-between;gap:10px}
+.bk-card-foot span{display:flex;flex-direction:column;min-width:0}
+.bk-card-foot span:last-child{text-align:right}
+.bk-card-foot small{font-size:11.5px;opacity:.8}
+.bk-card-foot b{font-weight:700;font-size:13.5px;white-space:nowrap}
 /* ═══════════════ APP NO DRIVE ═══════════════ */
 .nv-login{display:grid;place-items:center;min-height:62vh;padding:24px 0}
 .nv-card{max-width:420px;text-align:center;padding:34px 28px;border-radius:var(--r-xl);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -2243,7 +2269,10 @@ PAGES.editar = { title:'Editar lançamentos', sub:'Preencha o que ficou sem info
 const BANK_COLORS = [[/nubank|^nu\b|nu pagamentos/i, '#820AD1'], [/ita[uú]/i, '#EC7000'], [/mercado ?pago/i, '#009EE3'], [/caixa/i, '#005CA9'], [/inter\b/i, '#FF7A00'], [/bradesco/i, '#CC092F'], [/santander/i, '#EA1D25'], [/c6/i, '#242424'], [/brasil|bb\b/i, '#F8D117']];
 const bankColor = n => (BANK_COLORS.find(([re]) => re.test(n || '')) || [null, 'var(--pri)'])[1];
 const bankInitials = n => String(n || '?').replace(/banco|s\.a\.|instituição de pagamento/gi, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
-const ofLogo = n => { const o = (X.OF && X.OF.logos) || {}; return o[n] || ''; };
+// ícones oficiais que a Pluggy publica para cada banco (usados quando a planilha não traz o ícone)
+const PLUGGY_ICON = id => `https://cdn.pluggy.ai/assets/connector-icons/${id}.svg`;
+const BANK_ICONS = [[/nubank|^nu\b|nu pagamentos/i, 212], [/ita[uú]/i, 201], [/mercado ?pago/i, 206], [/caixa/i, 219], [/inter\b/i, 215], [/bradesco/i, 203], [/santander/i, 208], [/c6/i, 226], [/btg/i, 214], [/\bxp\b/i, 202], [/banco do brasil|^bb\b/i, 211], [/picpay/i, 651]];
+const ofLogo = n => { const o = (X.OF && X.OF.logos) || {}; if (o[n]) return o[n]; const f = BANK_ICONS.find(([re]) => re.test(n || '')); return f ? PLUGGY_ICON(f[1]) : ''; };
 // ícone do banco: o que a própria Pluggy usa; sem internet ou sem ícone, as iniciais na cor do banco
 const bankBadge = (n, sm) => { const lg = ofLogo(n), ini = esc(bankInitials(n));
   return `<span class="bk${sm ? ' sm' : ''}${lg ? ' has-img' : ''}" style="--bk:${bankColor(n)}" aria-hidden="true">${lg ? `<img src="${esc(lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-img');this.remove()">` : ''}<em>${ini}</em></span>`; };
@@ -2299,7 +2328,14 @@ function renderContas(){
   cards.forEach(c => { const b = B(c.banco); b.temCard = true; if (c.fatura_fechada_paga === 'não') b.aPagar += ofNum(c.fatura_fechada); });
   const bl = Object.values(bancos).filter(fb).sort((a, b) => (b.conta + b.inv) - (a.conta + a.inv)), topB = bl[0];
   $('ansBanks').innerHTML = !topB ? '' : WF ? `No <b>${esc(topB.n)}</b> você tem ${fmt0(topB.conta + topB.inv)}: ${fmt0(topB.conta)} em conta e ${fmt0(topB.inv)} investidos.` : `<b>${esc(topB.n)}</b> guarda a maior parte: ${fmt0(topB.conta + topB.inv)}, ${pct((topB.conta + topB.inv) / (o.total || 1) * 100)} do total. Toque em um banco para ver só ele.`;
-  $('wealthBanks').innerHTML = bl.map(b => `<button type="button" class="bk-row" data-wf="${esc(b.n)}" style="--bk:${bankColor(b.n)}">${bankBadge(b.n)}<span class="bk-row-main"><b>${esc(b.n)}</b><small class="wl-money">Conta ${fmt0(b.conta)} · investido ${fmt0(b.inv)}</small></span><span class="bk-row-val wl-money">${fmt(b.conta + b.inv)}</span><i class="bk-chev" aria-hidden="true"></i></button>`).join('');
+  // cada banco vira um cartão na cor dele: ícone, nome, total e a divisão conta x investido
+  $('wealthBanks').innerHTML = bl.map(b => { const t = b.conta + b.inv, pi = t > 0 ? b.inv / t * 100 : 0;
+    return `<button type="button" class="bk-card${WF === b.n ? ' on' : ''}" data-wf="${esc(b.n)}" style="--bk:${bankColor(b.n)}" aria-label="${esc(b.n)}: ${fmt(t)}. Toque para ver só este banco">
+      <span class="bk-card-top">${bankBadge(b.n)}<b>${esc(b.n)}</b><i class="bk-chev" aria-hidden="true"></i></span>
+      <span class="bk-card-val wl-money">${fmt(t)}</span>
+      <span class="bk-card-bar" aria-hidden="true"><i style="width:${pi.toFixed(1)}%"></i></span>
+      <span class="bk-card-foot"><span><small>Em conta</small><b class="wl-money">${fmt0(b.conta)}</b></span><span><small>Investido</small><b class="wl-money">${fmt0(b.inv)}</b></span></span>
+    </button>`; }).join('');
   // 3. investimentos por banco
   const invF = inv.filter(fb), totInv = sum(invF, r => ofNum(r.saldo));
   const gr = {}; invF.forEach(r => { const g = invGroup(r); (gr[g] = gr[g] || { v:0, n:0 }); gr[g].v += ofNum(r.saldo); gr[g].n++; });
@@ -2330,7 +2366,7 @@ function renderContas(){
         </div>${lim ? `<p class="cc-lim wl-money">Disponível ${fmt0(ofNum(c.limite_disponivel))} de ${fmt0(lim)}</p>` : ''}</details>`; }).join('')}</div>`;
 }
 let WF = '';
-document.addEventListener('click', e => { const t = e.target.closest('[data-wf]'); if (!t || STATE.page !== 'contas') return; WF = WF === t.dataset.wf ? '' : t.dataset.wf; renderContas(); if (t.classList.contains('bk-row')) $('wealthChips').scrollIntoView({ behavior:'smooth', block:'start' }); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-wf]'); if (!t || STATE.page !== 'contas') return; WF = WF === t.dataset.wf ? '' : t.dataset.wf; renderContas(); if (t.classList.contains('bk-card')) $('wealthChips').scrollIntoView({ behavior:'smooth', block:'start' }); });
 PAGES.contas = { title:'Contas e investimentos', sub:'Saldo de cada banco, investimentos e cartões, direto do Open Finance', fn:renderContas };
 
 /* ═══════════════ OCULTAR VALORES (como no app do banco) ═══════════════ */

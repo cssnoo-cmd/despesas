@@ -867,6 +867,8 @@ details.ev-more .ev-body{margin-top:14px}
 .bk-card-foot small{font-size:11.5px;opacity:.8}
 .bk-card-foot b{font-weight:700;font-size:13.5px;white-space:nowrap}
 
+.bk-card-sync{font-size:11.5px;opacity:.85;margin-top:-2px}
+
 /* ═══════════════ VERSÃO CELULAR (Galaxy S24 Ultra, 412 px) ═══════════════
    Vem depois do CSS do desktop e só sobrescreve o que muda no celular. */
 :root{--ab-h:58px;--bn-h:68px;--safe-t:env(safe-area-inset-top,0px);--safe-b:max(env(safe-area-inset-bottom,0px),4px)}
@@ -2603,6 +2605,10 @@ function invNome(r){ const n = String(r.nome || r.subtipo || 'Aplicação'); con
   if (!m) return n.length > 40 ? titleCase(n).slice(0, 40) + '…' : n;
   const em = m[2].split(/\s+-\s+|\s+S\/?A\b|\s+S\.A\.?/)[0].replace(/\b(sociedade|financeira de|instituição)\b.*$/i, '').trim();
   return `${m[1].toUpperCase()} ${titleCase(em)}`; }
+// hora da última sincronização do banco (lastUpdatedAt da Pluggy, gravado pelo robô)
+const quandoSync = q => { const m = String(q || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return '';
+  const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = new Date().toISOString().slice(0, 10), ontem = new Date(Date.now() - 864e5).toISOString().slice(0, 10), h = `${m[4]}:${m[5]}`;
+  return d === hoje ? `hoje às ${h}` : d === ontem ? `ontem às ${h}` : `em ${m[3]}/${m[2]} às ${h}`; };
 const ofQuando = () => { const c = (X.OF && (X.OF.contas[0] || X.OF.inv[0])) || {}, q = String(c.atualizado_em || ''), m = q.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]} às ${m[4]}h${m[5]}` : q; };
 function ofTotais(){ const contas = (X.OF && X.OF.contas) || [], inv = (X.OF && X.OF.inv) || []; if (!contas.length && !inv.length) return null;
@@ -2632,8 +2638,8 @@ function renderContas(){
   const fb = r => !WF || r.banco === WF;
   $('wealthChips').innerHTML = `<button type="button" class="bk-chip${WF ? '' : ' on'}" data-wf="">Todos</button>` + nomesB.map(n => `<button type="button" class="bk-chip${WF === n ? ' on' : ''}" data-wf="${esc(n)}" style="--bk:${bankColor(n)}">${bankBadge(n, true)}${esc(n)}</button>`).join('');
   // 2. bancos: lista no estilo app de banco, conta e investimento separados
-  const bancos = {}; const B = n => bancos[n] || (bancos[n] = { n, conta:0, inv:0, aPagar:0, temCard:false });
-  cb.forEach(c => { B(c.banco).conta += ofNum(c.saldo); }); inv.forEach(r => { B(r.banco).inv += ofNum(r.saldo); });
+  const bancos = {}; const B = n => bancos[n] || (bancos[n] = { n, conta:0, inv:0, aPagar:0, temCard:false, sync:'' });
+  cb.forEach(c => { const b = B(c.banco); b.conta += ofNum(c.saldo); const t = String(c.banco_atualizado || ''); if (t > b.sync) b.sync = t; }); inv.forEach(r => { B(r.banco).inv += ofNum(r.saldo); });
   cards.forEach(c => { const b = B(c.banco); b.temCard = true; if (c.fatura_fechada_paga === 'não') b.aPagar += ofNum(c.fatura_fechada); });
   const bl = Object.values(bancos).filter(fb).sort((a, b) => (b.conta + b.inv) - (a.conta + a.inv)), topB = bl[0];
   $('ansBanks').innerHTML = !topB ? '' : WF ? `No <b>${esc(topB.n)}</b> você tem ${fmt0(topB.conta + topB.inv)}: ${fmt0(topB.conta)} em conta e ${fmt0(topB.inv)} investidos.` : `<b>${esc(topB.n)}</b> guarda a maior parte: ${fmt0(topB.conta + topB.inv)}, ${pct((topB.conta + topB.inv) / (o.total || 1) * 100)} do total. Toque em um banco para ver só ele.`;
@@ -2644,6 +2650,7 @@ function renderContas(){
       <span class="bk-card-val wl-money">${fmt(t)}</span>
       <span class="bk-card-bar" aria-hidden="true"><i style="width:${pi.toFixed(1)}%"></i></span>
       <span class="bk-card-foot"><span><small>Em conta</small><b class="wl-money">${fmt0(b.conta)}</b></span><span><small>Investido</small><b class="wl-money">${fmt0(b.inv)}</b></span></span>
+      ${b.sync ? `<span class="bk-card-sync">Sincronizado ${quandoSync(b.sync)}</span>` : ''}
     </button>`; }).join('');
   // 3. investimentos por banco
   const invF = inv.filter(fb), totInv = sum(invF, r => ofNum(r.saldo));
@@ -2661,7 +2668,7 @@ function renderContas(){
   const cardsF = cards.filter(fb), usadoT = sum(cardsF, c => Math.max(0, ofNum(c.saldo))), limT = sum(cardsF, c => ofNum(c.limite)), nB = new Set(cardsF.map(c => c.banco)).size;
   const aPagarF = sum(cardsF.filter(c => c.fatura_fechada_paga === 'não'), c => ofNum(c.fatura_fechada));
   $('ansCards').innerHTML = !cardsF.length ? 'Nenhum cartão encontrado.' : aPagarF ? `Faltam pagar <b>${fmt(aPagarF)}</b> em faturas fechadas. Toque em um cartão para ver a fatura aberta e o vencimento.` : 'Nenhuma fatura fechada em aberto. Toque em um cartão para ver os detalhes.';
-  const quandoB = c => { const q = String(c.banco_atualizado || c.atualizado_em || ''), m = q.match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = new Date().toISOString().slice(0, 10), ontem = new Date(Date.now() - 864e5).toISOString().slice(0, 10); return d === hoje ? 'Atualizado hoje' : d === ontem ? 'Atualizado ontem' : `Atualizado em ${m[3]}/${m[2]}`; };
+  const quandoB = c => { const t = quandoSync(c.banco_atualizado || c.atualizado_em); return t ? `Atualizado ${t}` : ""; };
   const bandeira = c => { const b = String(c.bandeira || '').toLowerCase(); return b.includes('master') ? 'Mastercard' : b.includes('visa') ? 'Visa' : b.includes('elo') ? 'Elo' : b.includes('amex') || b.includes('american') ? 'Amex' : b.includes('hiper') ? 'Hipercard' : ''; };
   $('wealthCards').innerHTML = !cardsF.length ? '' : `<div class="panel cc-sum"><p class="cc-big">Você usou <b class="wl-money">${fmt0(usadoT)}</b> do limite dos cartões${nB > 1 ? ` em ${nB} bancos` : ''}</p>
       ${limT ? `<div class="cc-bar"><i style="width:${Math.min(100, usadoT / limT * 100).toFixed(2)}%"></i></div><p class="cc-lim wl-money">Limite total de ${fmt0(limT)} · disponível ${fmt0(sum(cardsF, c => ofNum(c.limite_disponivel)))}</p>` : ''}</div>

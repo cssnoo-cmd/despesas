@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#D4E4FF">
 <meta name="mobile-web-app-capable" content="yes">
@@ -871,6 +871,8 @@ details.ev-more .ev-body{margin-top:14px}
    Vem depois do CSS do desktop e só sobrescreve o que muda no celular. */
 :root{--ab-h:58px;--bn-h:68px;--safe-t:env(safe-area-inset-top,0px);--safe-b:max(env(safe-area-inset-bottom,0px),4px)}
 html{scroll-padding-top:calc(var(--ab-h) + var(--safe-t) + 64px);overscroll-behavior-y:none}
+/* nada pode passar da largura da tela: se passar, o Chrome alarga a página e o topo e o rodapé fixos saem do lugar */
+html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
 body{font-size:14.5px;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
 body.lock{overflow:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -883,7 +885,11 @@ button,.cell-link,.select-btn,.tab{touch-action:manipulation}
 .ab-txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .appbar .brand-name{display:block;font-size:16px}
 .appbar .nav-note{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.appbar .nav-right{gap:8px}
+.appbar .nav-right{gap:6px;flex:none}
+.appbar .brand{flex:1 1 auto;overflow:hidden}
+.appbar .brand-name,.appbar .nav-note{max-width:100%}
+.appbar :is(.icon-btn,.eye-toggle,.theme-toggle){width:38px;height:38px}
+@media (max-width:380px){.appbar-in{gap:8px;padding:0 10px 0 12px}.appbar .brand{gap:8px}.appbar .nav-right{gap:5px}.appbar :is(.icon-btn,.eye-toggle,.theme-toggle){width:36px;height:36px}.appbar .eye-toggle svg,.appbar .icon-btn svg.i{width:17px;height:17px}}
 .icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2)}
 .icon-btn:active{transform:scale(.94)}
 .icon-btn svg.i{width:18px;height:18px}

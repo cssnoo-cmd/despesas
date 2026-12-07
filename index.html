@@ -1038,7 +1038,14 @@ button,.cell-link,.select-btn,.tab{touch-action:manipulation}
 .tbl-more-in .select,.tbl-more-in .select-btn{width:100%}
 .tbl-more-in .select-btn{height:44px}
 
-.table-scroll{max-height:none;overflow:visible;border:0;border-radius:0}
+.table-scroll{max-height:none!important;overflow:visible;border:0;border-radius:0}
+/* tabelas simples: colunas do tamanho do conteúdo, sem cortar a data nem o valor */
+.tbl:not(.cols):not(.mcards){table-layout:auto}
+.tbl:not(.cols):not(.mcards) :is(th,td){padding:10px 6px;overflow:visible}
+.tbl:not(.cols):not(.mcards) :is(th,td):first-child{padding-left:10px}
+.tbl:not(.cols):not(.mcards) :is(th,td):last-child{padding-right:10px}
+.tbl:not(.cols):not(.mcards) td .tag{display:block;width:max-content;margin:3px 0 0 auto}
+.tbl:not(.cols):not(.mcards) td.strong .tag{margin-left:0}
 .tbl.cols,.tbl.cols tbody,.tbl.cols thead{display:block}
 .tbl.cols colgroup{display:none}
 .tbl.cols thead tr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;border-bottom:1px solid var(--line)}
@@ -1080,6 +1087,9 @@ button,.cell-link,.select-btn,.tab{touch-action:manipulation}
 .tbl.mcards tr.meta-row{background:var(--good-soft);border-radius:12px}
 .tbl.mcards tr.sub-row{background:var(--surface-2)}
 .tbl.compact th,.tbl.compact td{padding:9px 6px}
+/* celular estreito: dois números por linha, para nenhum valor ser cortado */
+.tbl.mcards.compact td{padding:0}
+@media (max-width:440px){.tbl.mcards tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:14px 12px}.tbl.mcards td{font-size:14.5px}}
 
 /* ── projeção ── */
 .meta-hero{padding:10px 0 24px}

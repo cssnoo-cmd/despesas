@@ -777,6 +777,65 @@ details.ev-more .ev-body{margin-top:14px}
 .tbl tr.day-row td b{float:right;font-weight:600;color:var(--faint)}
 .tbl tbody tr:not(.day-row) td{border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
 
+/* ═══════════════ CONTAS NO ESTILO APP DE BANCO ═══════════════ */
+.bk-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-14px 0 30px;padding:2px 2px 4px;scroll-margin-top:90px}
+.bk-chips::-webkit-scrollbar{display:none}
+.bk-chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 6px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font-weight:600;font-size:14px;transition:background .2s,border-color .2s,color .2s}
+.bk-chip:first-child{padding-left:16px}
+.bk-chip .bk.sm{width:30px;height:30px}
+.bk-chip:hover{border-color:var(--bk,var(--pri))}
+.bk-chip.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.bk-chip.on:not(:first-child){background:var(--bk);border-color:var(--bk);color:#fff}
+.bk-list{display:flex;flex-direction:column;gap:10px}
+.bk-row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-align:left;font:inherit;color:inherit;position:relative;overflow:hidden;transition:border-color .2s,transform .15s}
+.bk-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bk)}
+.bk-row:hover{border-color:var(--bk)}
+.bk-row:active{transform:scale(.99)}
+.bk-row-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.bk-row-main b{color:var(--ink);font-weight:700;font-size:16px}
+.bk-row-main small{font-size:12.5px;color:var(--muted)}
+.bk-row-val{font-family:var(--display);font-weight:700;font-size:18px;color:var(--ink);white-space:nowrap}
+.bk-chev{flex:none;width:8px;height:8px;border-right:2px solid var(--pri);border-bottom:2px solid var(--pri);transform:rotate(-45deg);margin-left:2px}
+.wl-bank-inv{border-left:3px solid var(--bk);padding-left:10px;margin-top:6px;border-top:0;border-radius:2px}
+.wl-bank-inv summary b{color:var(--bk)}
+:root[data-theme="dark"] .wl-bank-inv summary b{color:color-mix(in srgb,var(--bk) 55%,#fff)}
+.cc-sum{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.cc-big{font-family:var(--display);font-size:clamp(22px,2.4vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
+.cc-big b{font-weight:800}
+.cc-bar{height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.cc-bar i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.cc-lim{font-size:14px;font-weight:600;color:var(--ink-2)}
+.cc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.cc{border-radius:20px}
+.cc > summary{list-style:none;cursor:pointer;display:block}
+.cc > summary::-webkit-details-marker{display:none}
+.cc-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;height:78px;padding:0 18px;border-radius:20px;color:#fff;background:linear-gradient(115deg,var(--bk) 0%,color-mix(in srgb,var(--bk) 62%,#fff) 140%);box-shadow:0 10px 24px -14px var(--bk);position:relative;overflow:hidden}
+.cc-banner::after{content:'';position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.cc-logo{position:relative;z-index:1;display:flex;align-items:center;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.cc-logo img{width:40px;height:40px;border-radius:12px;background:#fff;padding:4px;object-fit:contain}
+.cc-num{position:relative;z-index:1;padding:7px 12px;border-radius:12px;background:rgba(0,0,0,.28);font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.cc-info{display:flex;align-items:center;gap:12px;padding:12px 6px 4px}
+.cc-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.cc-name b{font-size:17px;font-weight:700;color:var(--ink)}
+.cc-name small{font-size:13px;color:var(--muted)}
+.cc-val{display:flex;flex-direction:column;align-items:flex-end}
+.cc-val b{font-family:var(--display);font-size:19px;font-weight:700;color:var(--ink)}
+.cc-val small{font-size:13px;color:var(--muted)}
+.cc[open] .bk-chev{transform:rotate(45deg)}
+.cc .wl-bills{margin:10px 6px 0}
+.cc > .cc-lim{margin:8px 6px 0;font-size:13px;color:var(--muted);font-weight:500}
+
+/* ═══════════════ "DE CADA R$ 100" ESCONDIDO NUM ÍCONE ═══════════════ */
+.flow-mini{margin-top:14px;max-width:640px}
+.flow-mini > summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 9px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;transition:border-color .2s,color .2s}
+.flow-mini > summary::-webkit-details-marker{display:none}
+.flow-mini > summary:hover,.flow-mini[open] > summary{border-color:var(--pri);color:var(--pri)}
+.flow-mini > summary svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flow-mini > summary span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s}
+.flow-mini[open] > summary span,.flow-mini > summary:hover span{max-width:160px}
+.flow-mini[open] .flow-bar{margin-top:12px;animation:flowIn .3s ease-out}
+@keyframes flowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
 /* ═══════════════ VERSÃO CELULAR (Galaxy S24 Ultra, 412 px) ═══════════════
    Vem depois do CSS do desktop e só sobrescreve o que muda no celular. */
 :root{--ab-h:58px;--bn-h:68px;--safe-b:env(safe-area-inset-bottom,0px)}
@@ -1074,6 +1133,40 @@ details.more .more-body{padding:0 14px 16px}
 .nv-robo ul{flex-basis:100%;margin:4px 0 0 18px;font-size:12.5px;opacity:.9}
 .nv-robo.bad{background:rgba(255,80,80,.32)}
 .nv-sem-login :is(.pagehead,.fbar,.bnav,#chips,.filters){display:none!important}
+/* ═══════════════ BLOQUEIO DO APP ═══════════════ */
+.lk-on body{overflow:hidden}
+.lk-on .main,.lk-on .appbar,.lk-on .topnav,.lk-on .bnav,.lk-oculto .main{filter:blur(18px);pointer-events:none;user-select:none}
+.lk-tela{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#0E1B4D 0%,#1E3A9E 55%,#2F5BD6 100%);color:#fff}
+.lk-tela[hidden]{display:none}
+.lk-box{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.lk-logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(255,255,255,.14);margin-bottom:18px}
+.lk-logo svg,.lk-pad svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lk-box h1{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.lk-msg{min-height:20px;font-size:13.5px;opacity:.8;margin-bottom:18px}
+.lk-msg.bad{color:#FFD0D0;opacity:1;font-weight:600}
+.lk-dots{display:flex;gap:14px;margin-bottom:30px}
+.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.7);transition:background .15s,transform .15s}
+.lk-dots i.on{background:#fff;border-color:#fff;transform:scale(1.08)}
+.lk-dots.shake{animation:lkShake .35s}
+@keyframes lkShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lk-pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 22px}
+.lk-pad button{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:28px;font-weight:600;font-family:var(--display);display:grid;place-items:center;transition:background .12s,transform .08s}
+.lk-pad button:active{background:rgba(255,255,255,.28);transform:scale(.94)}
+.lk-pad button[data-lk="del"],.lk-pad button[data-lk="bio"]{background:transparent}
+.lk-pad button[hidden]{visibility:hidden;display:grid}
+.lk-link{margin-top:26px;color:#fff;opacity:.8;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lk-btn.on{color:var(--pri);border-color:var(--pri)}
+.lk-menu{position:fixed;inset:0;z-index:9000;background:rgba(5,10,30,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media (min-width:700px){.lk-menu{align-items:center}}
+.lk-menu-box{width:100%;max-width:420px;background:var(--surface);color:var(--ink);border-radius:24px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.lk-menu-box h2{font-family:var(--display);font-size:20px;font-weight:700}
+.lk-menu-box p{font-size:13.5px;color:var(--muted)}
+.lk-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.lk-opts button{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--ink-2)}
+.lk-opts button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.lk-item{height:48px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--ink);text-align:left;padding:0 16px}
+.lk-item.bad{color:var(--bad)}
+.lk-fechar{height:44px;font-weight:600;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1163,9 +1256,10 @@ details.more .more-body{padding:0 14px 16px}
     <div id="wealthEmpty" class="empty big" hidden><strong>Ainda não há dados do Open Finance</strong>Dê dois toques no atualizar.bat da pasta Open Finance. Ele traz os saldos, investimentos e cartões de todos os bancos.</div>
     <div id="wealthBlock">
       <div id="wealthHero"></div>
+      <div class="bk-chips" id="wealthChips" role="toolbar" aria-label="Filtrar por banco"></div>
       <div class="block">
         <div class="ch"><h2 class="ch-q">Quanto tem em cada banco?</h2><p class="ch-a" id="ansBanks"></p></div>
-        <div class="panel" id="wealthBanks"></div>
+        <div class="bk-list" id="wealthBanks"></div>
       </div>
       <div class="block">
         <div class="ch"><h2 class="ch-q">Onde está investido?</h2><p class="ch-a" id="ansInv"></p></div>
@@ -1667,8 +1761,8 @@ function flowMini(d, inc, exp, bal, noCat){
   if (rest > 0.005) segs.push({ n:'Outras', v:rest, c:th.flowOther });
   if (useInc && bal > 0.005) segs.push({ n:'Sobrou', v:bal, c:th.flowGood });
   const r = v => v / base * 100, f = v => Math.round(r(v));
-  return `<div class="flow-mini"><div class="flow-bar" role="img" aria-label="Divisão do dinheiro do período">${segs.map((s, i) => `<span class="flow-seg" data-fg="${r(s.v).toFixed(3)}" style="background:${s.c};transition-delay:${i * 60}ms" title="${esc(s.n)}: ${fmt(s.v)}"></span>`).join('')}</div>
-    <p class="flow-cap">De cada R$ 100 ${useInc ? 'que entraram' : 'gastos'}: ${segs.map(s => s.act ? `<button type="button" data-act="${s.act}" data-v="${esc(s.n)}"><i style="background:${s.c}"></i>${esc(s.n)} ${f(s.v)}</button>` : `<span><i style="background:${s.c}"></i>${esc(s.n)} ${f(s.v)}</span>`).join('')}</p></div>`; }
+  return `<details class="flow-mini"><summary aria-label="Ver para onde foi cada R$ 100" title="Para onde foi cada R$ 100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>De cada R$ 100</span></summary><div class="flow-bar" role="img" aria-label="Divisão do dinheiro do período">${segs.map((s, i) => `<span class="flow-seg" data-fg="${r(s.v).toFixed(3)}" style="background:${s.c};transition-delay:${i * 60}ms" title="${esc(s.n)}: ${fmt(s.v)}"></span>`).join('')}</div>
+    <p class="flow-cap">${useInc ? 'Do que entrou' : 'Do que gastou'}, em R$: ${segs.map(s => s.act ? `<button type="button" data-act="${s.act}" data-v="${esc(s.n)}"><i style="background:${s.c}"></i>${esc(s.n)} ${f(s.v)}</button>` : `<span><i style="background:${s.c}"></i>${esc(s.n)} ${f(s.v)}</span>`).join('')}</p></details>`; }
 function deltaHTML(cur, prev, py, upGood){
   if (!py) return '<span>Escolha um ano para comparar</span>'; if (!prev && !cur) return `<span>Sem dados em ${py}</span>`; if (!prev) return `<span>Sem base em ${py}</span>`;
   const diff = cur - prev, p = diff / Math.abs(prev) * 100, up = diff >= 0;
@@ -1713,6 +1807,9 @@ Chart.defaults.font.family = "'Nu Sans Text','Figtree',system-ui,-apple-system,'
 Chart.defaults.devicePixelRatio = Math.min(Math.max((window.devicePixelRatio || 1) * 2, 2), 3);
 if (REDUCED) Chart.defaults.animation = false;
 const TIPF = () => { const t = T().tip; return { backgroundColor:t.bg, titleColor:t.title, bodyColor:t.body, footerColor:t.foot, borderColor:t.border, borderWidth:1, padding:12, cornerRadius:12, boxPadding:5, titleFont:{weight:'700', size:13}, footerFont:{weight:'500'} }; };
+// dica fixa no topo da coluna: não pula atrás do dedo nem cobre as barras
+Chart.Tooltip.positioners.topo = function(items){ if (!items.length) return false; const ca = this.chart.chartArea, x = items.reduce((s, i) => s + i.element.x, 0) / items.length; return { x, y:ca.top + 4 }; };
+const TIPB = () => ({ ...TIPF(), position:'topo', yAlign:'top', caretSize:0, padding:{ x:12, y:9 }, cornerRadius:10, boxWidth:8, boxHeight:8, usePointStyle:true, titleFont:{weight:'700', size:12.5}, bodyFont:{size:12.5}, animation:{ duration:90 }, titleMarginBottom:4 });
 const PAT = {};
 function stripe(hex, soft){ const key = themeName() + hex + (soft ? 's' : ''); if (PAT[key]) return PAT[key];
   const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d'); g.fillStyle = soft ? hex + '8C' : hex; g.fillRect(0, 0, 8, 8);
@@ -1725,13 +1822,13 @@ const BASE_OPTS = () => ({ responsive:true, maintainAspectRatio:false, animation
 function pickMonth(a){ if (a.future) return; if (!STATE.year) { STATE.year = String(a.y); STATE.month = String(a.m); } else STATE.month = String(STATE.month) === String(a.m) ? '' : String(a.m); update(); }
 function monthChart(key, canvasId, axis, series, o = {}){
   const sel = i => o.noSel || !STATE.month || axis[i].m == STATE.month;
-  const datasets = series.map(s => ({ type:'bar', label:s.label, data:s.data, backgroundColor:ctx => s.proj ? stripe(s.color, !sel(ctx.dataIndex)) : (sel(ctx.dataIndex) ? s.color : s.color + '59'), borderRadius:4, borderSkipped:false, maxBarThickness:38, stack:s.stack || 's' }));
+  const datasets = series.map(s => ({ type:'bar', label:s.label, data:s.data, backgroundColor:ctx => s.proj ? stripe(s.color, !sel(ctx.dataIndex)) : (sel(ctx.dataIndex) ? s.color : s.color + '59'), borderRadius:{ topLeft:9, topRight:9, bottomLeft:3, bottomRight:3 }, borderSkipped:false, borderWidth:{ top:0, left:0, right:0, bottom:2 }, borderColor:'transparent', maxBarThickness:22, categoryPercentage:.66, barPercentage:.82, stack:s.stack || 's' }));
   mkChart(key, canvasId, { type:'bar', data:{ labels:axis.map(a => a.label), datasets }, plugins:[LEGEND_GAP], options:{ ...BASE_OPTS(),
     onHover:(e, els, chart) => { const h = !o.noPick && chart.getElementsAtEventForMode(e, 'index', {intersect:false}, true); e.native.target.style.cursor = h && h.length && !axis[h[0].index].future ? 'pointer' : 'default'; },
     onClick:(e, els, chart) => { if (o.noPick) return; const hit = chart.getElementsAtEventForMode(e, 'index', {intersect:false}, true); if (hit.length) { const ax = axis[hit[0].index]; setTimeout(() => pickMonth(ax), 0); } },
-    plugins:{ legend:legendCfg(window.innerWidth < 560), tooltip:{ ...TIPF(), filter:it => it.parsed.y !== 0 && it.parsed.y != null,
-      callbacks:{ title:items => axis[items[0].dataIndex].title || items[0].label, label:c => `${c.dataset.label}: ${fmtS(c.parsed.y)}`,
-        footer:items => { const i = items[0].dataIndex, f = o.footer ? o.footer(i) : []; const l = Array.isArray(f) ? f : (f ? [f] : []); if (axis[i].warn) l.push('Atenção: ' + axis[i].warn); if (!o.noPick && !axis[i].future) l.push('Toque para filtrar este mês'); return l; } } } },
+    plugins:{ legend:legendCfg(window.innerWidth < 560), tooltip:{ ...TIPB(), filter:it => it.parsed.y !== 0 && it.parsed.y != null,
+      callbacks:{ title:items => axis[items[0].dataIndex].title || items[0].label, label:c => ` ${c.dataset.label}  ${fmtS(c.parsed.y)}`,
+        footer:items => { const i = items[0].dataIndex, f = o.footer ? o.footer(i) : []; const l = (Array.isArray(f) ? f : (f ? [f] : [])).slice(0, 1); if (axis[i].warn) l.push('Atenção: ' + axis[i].warn); return l; } } } },
     scales:{ x:{ stacked:true, grid:{display:false}, border:{display:false}, ticks:{ color:T().tick, maxRotation:0, autoSkip:true } }, y:{ stacked:true, border:{display:false, dash:[3, 4]}, ticks:{ callback:v => fmtK(v), maxTicksLimit:6 }, grid:{ color:T().grid } } } } });
 }
 function growBars(){ void document.body.offsetWidth; document.querySelectorAll('[data-w]').forEach(e => { e.style.width = e.dataset.w + '%'; }); document.querySelectorAll('[data-fg]').forEach(e => { e.style.flexGrow = e.dataset.fg; }); }
@@ -1883,7 +1980,7 @@ function renderEv(){
       onClick:(e, els, chart) => { const h = chart.getElementsAtEventForMode(e, 'index', { intersect:false }, true); if (!h.length) return; const k = ks[h[0].index];
         setTimeout(() => { STATE.year = String(Math.floor(k / 100)); STATE.month = String(k % 100); STATE.tableType = 'ev'; update();
           setTimeout(() => $('tblMain').closest('.panel').scrollIntoView({ behavior:'smooth', block:'start' }), 80); }, 0); },
-      plugins:{ legend:{ display:false }, tooltip:{ ...TIPF(), filter:it => it.dataset.label === 'Gasto',
+      plugins:{ legend:{ display:false }, tooltip:{ ...TIPB(), filter:it => it.dataset.label === 'Gasto',
       callbacks:{ title:items => kLabel(ks[items[0].dataIndex]), label:c => `Gasto: ${fmt(c.parsed.y)}`, footer:items => { if (!temMeta) return []; const v = vals[items[0].dataIndex], d = evDelta(v, meta); return [`${d.txt} ${d.up ? 'acima' : 'abaixo'} da meta (${fmt0(Math.abs(v - meta))})`]; } } } },
       scales:{ x:{ grid:{ display:false }, border:{ display:false }, ticks:{ maxRotation:0, autoSkip:true } }, y:{ beginAtZero:true, border:{ display:false }, ticks:{ callback:v => fmtK(v), maxTicksLimit:5 }, grid:{ color:T().grid } } } } });
   // onde mais gastou (segue os filtros de ano e mês)
@@ -2479,42 +2576,49 @@ function renderContas(){
       <div><dt><i class="dot"></i>Em conta</dt><dd class="wl-money">${fmt(o.conta)}</dd><small>parado, fora dos investimentos</small></div>
       <div><dt><i class="dot card"></i>Faturas a pagar</dt><dd class="wl-money">${fmt(o.aPagar)}</dd><small>${o.aPagar ? 'faturas fechadas' : 'nenhuma fatura fechada em aberto'}</small></div>
     </dl></div>`;
-  // 2. bancos: conta e investimento em colunas separadas
-  const bancos = {}; const B = n => bancos[n] || (bancos[n] = { n, conta:0, inv:0, aPagar:0, aberta:0, temCard:false });
+  // filtro por banco (chips no topo, como no app do Mercado Pago)
+  const nomesB = [...new Set([...cb, ...inv, ...cards].map(r => r.banco).filter(Boolean))];
+  if (WF && !nomesB.includes(WF)) WF = '';
+  const fb = r => !WF || r.banco === WF;
+  $('wealthChips').innerHTML = `<button type="button" class="bk-chip${WF ? '' : ' on'}" data-wf="">Todos</button>` + nomesB.map(n => `<button type="button" class="bk-chip${WF === n ? ' on' : ''}" data-wf="${esc(n)}" style="--bk:${bankColor(n)}">${bankBadge(n, true)}${esc(n)}</button>`).join('');
+  // 2. bancos: lista no estilo app de banco, conta e investimento separados
+  const bancos = {}; const B = n => bancos[n] || (bancos[n] = { n, conta:0, inv:0, aPagar:0, temCard:false });
   cb.forEach(c => { B(c.banco).conta += ofNum(c.saldo); }); inv.forEach(r => { B(r.banco).inv += ofNum(r.saldo); });
-  cards.forEach(c => { const b = B(c.banco); b.temCard = true; if (c.fatura_fechada_paga === 'não') b.aPagar += ofNum(c.fatura_fechada); b.aberta += ofHas(c.fatura_aberta) ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo)); });
-  const bl = Object.values(bancos).sort((a, b) => (b.conta + b.inv) - (a.conta + a.inv));
-  const topB = bl[0];
-  $('ansBanks').innerHTML = topB ? `<b>${esc(topB.n)}</b> guarda a maior parte: ${fmt0(topB.conta + topB.inv)}, ${pct((topB.conta + topB.inv) / (o.total || 1) * 100)} do total. Conta corrente e investimento aparecem separados.` : '';
-  const cell = v => v ? `<span class="wl-money">${fmt(v)}</span>` : '<span class="wl-zero">-</span>';
-  $('wealthBanks').innerHTML = `<div class="table-scroll"><table class="tbl wl-tbl"><thead><tr><th>Banco</th><th class="num">Em conta</th><th class="num">Investido</th><th class="num hs">Total</th><th class="num hm">Fatura a pagar</th></tr></thead><tbody>
-    ${bl.map(b => `<tr><td><div class="tx">${bankBadge(b.n)}<span class="tx-main"><b class="wl-bn">${esc(b.n)}</b><span class="tx-sub">${(b.conta + b.inv) / (o.total || 1) < .01 ? 'menos de 1%' : pct((b.conta + b.inv) / (o.total || 1) * 100)} do seu dinheiro</span></span></div></td>
-      <td class="num">${cell(b.conta)}</td><td class="num">${cell(b.inv)}</td><td class="num hs"><b class="wl-money">${fmt(b.conta + b.inv)}</b></td><td class="num hm">${b.temCard ? cell(b.aPagar) : '<span class="wl-zero">sem cartão</span>'}</td></tr>`).join('')}
-    </tbody><tfoot><tr><td>Total</td><td class="num wl-money">${fmt(o.conta)}</td><td class="num wl-money">${fmt(o.investido)}</td><td class="num hs wl-money">${fmt(o.total)}</td><td class="num hm wl-money">${fmt(o.aPagar)}</td></tr></tfoot></table></div>`;
+  cards.forEach(c => { const b = B(c.banco); b.temCard = true; if (c.fatura_fechada_paga === 'não') b.aPagar += ofNum(c.fatura_fechada); });
+  const bl = Object.values(bancos).filter(fb).sort((a, b) => (b.conta + b.inv) - (a.conta + a.inv)), topB = bl[0];
+  $('ansBanks').innerHTML = !topB ? '' : WF ? `No <b>${esc(topB.n)}</b> você tem ${fmt0(topB.conta + topB.inv)}: ${fmt0(topB.conta)} em conta e ${fmt0(topB.inv)} investidos.` : `<b>${esc(topB.n)}</b> guarda a maior parte: ${fmt0(topB.conta + topB.inv)}, ${pct((topB.conta + topB.inv) / (o.total || 1) * 100)} do total. Toque em um banco para ver só ele.`;
+  $('wealthBanks').innerHTML = bl.map(b => `<button type="button" class="bk-row" data-wf="${esc(b.n)}" style="--bk:${bankColor(b.n)}">${bankBadge(b.n)}<span class="bk-row-main"><b>${esc(b.n)}</b><small class="wl-money">Conta ${fmt0(b.conta)} · investido ${fmt0(b.inv)}</small></span><span class="bk-row-val wl-money">${fmt(b.conta + b.inv)}</span><i class="bk-chev" aria-hidden="true"></i></button>`).join('');
   // 3. investimentos por banco
-  const gr = {}; inv.forEach(r => { const g = invGroup(r); (gr[g] = gr[g] || { v:0, n:0 }); gr[g].v += ofNum(r.saldo); gr[g].n++; });
-  const grl = Object.entries(gr).sort((a, b) => b[1].v - a[1].v), manual = inv.filter(r => r.tipo === 'MANUAL');
-  $('ansInv').innerHTML = inv.length ? `${grl.map(([g, x]) => `<b>${fmt0(x.v)}</b> em ${/^[A-Z]{2,}/.test(g) ? g : g.toLowerCase()}`).join(', ')}.${manual.length ? ` ${manual.map(r => esc(r.banco + ' ' + r.nome)).join(' e ')} ${manual.length > 1 ? 'vêm' : 'vem'} do valor que você informou, porque o banco não manda pelo Open Finance.` : ''}${Math.abs(o.investido - X.SALDO) < 1 ? ' A projeção usa esse total e se atualiza sozinha a cada rodada.' : ` A projeção usa ${fmt0(X.SALDO)}${X.DATASALDO ? ` (saldo de ${brDateY(X.DATASALDO)})` : ''} e passa a usar o total dos bancos na próxima rodada do atualizar.bat.`}` : 'Os bancos conectados não informaram aplicações.';
-  const porBanco = {}; inv.forEach(r => { (porBanco[r.banco] = porBanco[r.banco] || []).push(r); });
-  $('wealthInv').innerHTML = !inv.length ? '<div class="panel"><div class="empty"><strong>Nenhum investimento encontrado</strong>Os bancos conectados não informaram aplicações.</div></div>' :
-    `<div class="panel"><div class="wl-stack" role="img" aria-label="Investimentos por tipo">${grl.map(([g, x]) => `<i style="width:${(x.v / (o.investido || 1) * 100).toFixed(2)}%;background:${INV_COLORS[g]}" title="${esc(g)}: ${fmt(x.v)}"></i>`).join('')}</div>
+  const invF = inv.filter(fb), totInv = sum(invF, r => ofNum(r.saldo));
+  const gr = {}; invF.forEach(r => { const g = invGroup(r); (gr[g] = gr[g] || { v:0, n:0 }); gr[g].v += ofNum(r.saldo); gr[g].n++; });
+  const grl = Object.entries(gr).sort((a, b) => b[1].v - a[1].v), manual = invF.filter(r => r.tipo === 'MANUAL');
+  $('ansInv').innerHTML = invF.length ? `${grl.map(([g, x]) => `<b>${fmt0(x.v)}</b> em ${/^[A-Z]{2,}/.test(g) ? g : g.toLowerCase()}`).join(', ')}.${manual.length ? ` ${manual.map(r => esc(r.banco + ' ' + r.nome)).join(' e ')} ${manual.length > 1 ? 'vêm' : 'vem'} do valor que você informou, porque o banco não manda pelo Open Finance.` : ''}${WF ? '' : Math.abs(o.investido - X.SALDO) < 1 ? ' A projeção usa esse total e se atualiza sozinha a cada rodada.' : ` A projeção usa ${fmt0(X.SALDO)}${X.DATASALDO ? ` (saldo de ${brDateY(X.DATASALDO)})` : ''} e passa a usar o total dos bancos na próxima rodada do robô.`}` : 'Nenhuma aplicação neste banco.';
+  const porBanco = {}; invF.forEach(r => { (porBanco[r.banco] = porBanco[r.banco] || []).push(r); });
+  $('wealthInv').innerHTML = !invF.length ? '<div class="panel"><div class="empty"><strong>Nenhum investimento encontrado</strong>O banco não informou aplicações.</div></div>' :
+    `<div class="panel"><div class="wl-stack" role="img" aria-label="Investimentos por tipo">${grl.map(([g, x]) => `<i style="width:${(x.v / (totInv || 1) * 100).toFixed(2)}%;background:${INV_COLORS[g]}" title="${esc(g)}: ${fmt(x.v)}"></i>`).join('')}</div>
       <ul class="wl-legend">${grl.map(([g, x]) => `<li><i style="background:${INV_COLORS[g]}"></i>${esc(g)} <b class="wl-money">${fmt0(x.v)}</b></li>`).join('')}</ul>
-      ${Object.entries(porBanco).sort((a, b) => sum(b[1], r => ofNum(r.saldo)) - sum(a[1], r => ofNum(r.saldo))).map(([bn, rs]) => `<details class="wl-bank-inv" ${rs.length <= 4 ? 'open' : ''}><summary>${bankBadge(bn, true)}<b>${esc(bn)}</b><span>${rs.length} ${rs.length === 1 ? 'aplicação' : 'aplicações'}</span><strong class="wl-money">${fmt(sum(rs, r => ofNum(r.saldo)))}</strong></summary>
+      ${Object.entries(porBanco).sort((a, b) => sum(b[1], r => ofNum(r.saldo)) - sum(a[1], r => ofNum(r.saldo))).map(([bn, rs]) => `<details class="wl-bank-inv" style="--bk:${bankColor(bn)}" ${rs.length <= 4 || WF ? 'open' : ''}><summary>${bankBadge(bn, true)}<b>${esc(bn)}</b><span>${rs.length} ${rs.length === 1 ? 'aplicação' : 'aplicações'}</span><strong class="wl-money">${fmt(sum(rs, r => ofNum(r.saldo)))}</strong></summary>
         <ul class="wl-list">${rs.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(r => { const ganho = ofNum(r.rendimento) || (ofHas(r.valor_aplicado) ? ofNum(r.saldo) - ofNum(r.valor_aplicado) : 0);
           return `<li><span class="wl-li-main"><b title="${esc(r.nome)}">${esc(r.tipo === 'MANUAL' ? r.nome : invNome(r))}</b><small>${esc([r.tipo === 'MANUAL' ? r.emissor : (r.taxa || ''), r.vencimento ? 'vence ' + brDateY(r.vencimento) : ''].filter(Boolean).join(' · '))}</small></span><span class="wl-li-val"><b class="wl-money">${fmt(ofNum(r.saldo))}</b>${ganho > 0.5 ? `<small class="good wl-money">+${fmt0(ganho)}</small>` : ''}</span></li>`; }).join('')}</ul></details>`).join('')}</div>`;
-  // 4. cartões: fatura fechada (a pagar) separada da fatura aberta
-  const comBill = cards.some(c => ofHas(c.fatura_fechada));
-  $('ansCards').innerHTML = !cards.length ? 'Nenhum cartão encontrado nos bancos conectados.' : (o.aPagar ? `Faltam pagar <b>${fmt(o.aPagar)}</b> em faturas fechadas. As compras feitas depois do fechamento somam ${fmt0(o.aberta)} e entram na próxima fatura.` : `Nenhuma fatura fechada em aberto. As compras do ciclo atual somam ${fmt0(o.aberta)}.`) + (comBill ? '' : ' A separação entre fatura fechada e aberta aparece depois da próxima rodada do atualizar.bat.');
-  $('wealthCards').innerHTML = !cards.length ? '' : `<div class="wl-cards">${cards.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(c => { const lim = ofNum(c.limite), usado = Math.max(0, ofNum(c.saldo)), tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim';
-      const fech = tem ? ofNum(c.fatura_fechada) : null, ab = tem ? ofNum(c.fatura_aberta) : usado;
-      return `<div class="panel wl-card"><div class="wl-card-top">${bankBadge(c.banco)}<div class="wl-card-name"><b>${esc(c.banco)}</b><small>${esc(c.nome && !/^outros$/i.test(c.nome) ? titleCase(c.nome) : 'Cartão')}${c.numero ? ` · final ${esc(String(c.numero).slice(-4))}` : ''}</small></div></div>
+  // 4. cartões no estilo cartão físico: faixa na cor do banco, usado x limite, detalhe ao tocar
+  const cardsF = cards.filter(fb), usadoT = sum(cardsF, c => Math.max(0, ofNum(c.saldo))), limT = sum(cardsF, c => ofNum(c.limite)), nB = new Set(cardsF.map(c => c.banco)).size;
+  const aPagarF = sum(cardsF.filter(c => c.fatura_fechada_paga === 'não'), c => ofNum(c.fatura_fechada));
+  $('ansCards').innerHTML = !cardsF.length ? 'Nenhum cartão encontrado.' : aPagarF ? `Faltam pagar <b>${fmt(aPagarF)}</b> em faturas fechadas. Toque em um cartão para ver a fatura aberta e o vencimento.` : 'Nenhuma fatura fechada em aberto. Toque em um cartão para ver os detalhes.';
+  const quandoB = c => { const q = String(c.banco_atualizado || c.atualizado_em || ''), m = q.match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = new Date().toISOString().slice(0, 10), ontem = new Date(Date.now() - 864e5).toISOString().slice(0, 10); return d === hoje ? 'Atualizado hoje' : d === ontem ? 'Atualizado ontem' : `Atualizado em ${m[3]}/${m[2]}`; };
+  const bandeira = c => { const b = String(c.bandeira || '').toLowerCase(); return b.includes('master') ? 'Mastercard' : b.includes('visa') ? 'Visa' : b.includes('elo') ? 'Elo' : b.includes('amex') || b.includes('american') ? 'Amex' : b.includes('hiper') ? 'Hipercard' : ''; };
+  $('wealthCards').innerHTML = !cardsF.length ? '' : `<div class="panel cc-sum"><p class="cc-big">Você usou <b class="wl-money">${fmt0(usadoT)}</b> do limite dos cartões${nB > 1 ? ` em ${nB} bancos` : ''}</p>
+      ${limT ? `<div class="cc-bar"><i style="width:${Math.min(100, usadoT / limT * 100).toFixed(2)}%"></i></div><p class="cc-lim wl-money">Limite total de ${fmt0(limT)} · disponível ${fmt0(sum(cardsF, c => ofNum(c.limite_disponivel)))}</p>` : ''}</div>
+    <div class="cc-list">${cardsF.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(c => { const lim = ofNum(c.limite), usado = Math.max(0, ofNum(c.saldo)), tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lg = ofLogo(c.banco), band = bandeira(c);
+      return `<details class="cc" style="--bk:${bankColor(c.banco)}"><summary>
+        <div class="cc-banner"><span class="cc-logo">${lg ? `<img src="${esc(lg)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=${esc(JSON.stringify(c.banco))}">` : esc(c.banco)}</span>${c.numero ? `<span class="cc-num">${band ? esc(band) + ' ' : ''}•••• ${esc(String(c.numero).slice(-4))}</span>` : ''}</div>
+        <div class="cc-info"><span class="cc-name"><b>${esc(c.banco)}</b><small>${esc(quandoB(c))}</small></span><span class="cc-val"><b class="wl-money">${fmt0(usado)}</b>${lim ? `<small class="wl-money">de ${fmt0(lim)}</small>` : ''}</span><i class="bk-chev" aria-hidden="true"></i></div></summary>
         <div class="wl-bills">
-          <div class="wl-bill${tem && !paga ? ' due' : ''}"><span>Fatura fechada</span><b class="wl-money">${tem ? fmt(fech) : '-'}</b><small>${tem ? (paga ? 'paga' : `vence ${brDate(c.fatura_fechada_vencimento)}`) : (c.vencimento ? `vencimento ${brDate(c.vencimento)}` : 'sem dado ainda')}</small></div>
-          <div class="wl-bill"><span>${tem ? 'Fatura aberta' : 'Limite usado'}</span><b class="wl-money">${fmt(ab)}</b><small>${tem ? 'compras depois do fechamento' : 'fechada + aberta juntas'}</small></div>
-        </div>
-        ${lim ? `<div class="wl-use"><i style="width:${Math.min(100, usado / lim * 100).toFixed(2)}%" class="${usado / lim > .7 ? 'hi' : ''}"></i></div><div class="wl-lim"><span class="wl-money">Usado ${fmt0(usado)} de ${fmt0(lim)}</span><span class="wl-money">Disponível ${fmt0(ofNum(c.limite_disponivel))}</span></div>` : ''}
-      </div>`; }).join('')}</div>`;
+          <div class="wl-bill${tem && !paga ? ' due' : ''}"><span>Fatura fechada</span><b class="wl-money">${tem ? fmt(ofNum(c.fatura_fechada)) : '-'}</b><small>${tem ? (paga ? 'paga' : `vence ${brDate(c.fatura_fechada_vencimento)}`) : (c.vencimento ? `vencimento ${brDate(c.vencimento)}` : 'sem dado ainda')}</small></div>
+          <div class="wl-bill"><span>${tem ? 'Fatura aberta' : 'Limite usado'}</span><b class="wl-money">${fmt(tem ? ofNum(c.fatura_aberta) : usado)}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : (tem ? 'compras depois do fechamento' : '')}</small></div>
+        </div>${lim ? `<p class="cc-lim wl-money">Disponível ${fmt0(ofNum(c.limite_disponivel))} de ${fmt0(lim)}</p>` : ''}</details>`; }).join('')}</div>`;
 }
+let WF = '';
+document.addEventListener('click', e => { const t = e.target.closest('[data-wf]'); if (!t || STATE.page !== 'contas') return; WF = WF === t.dataset.wf ? '' : t.dataset.wf; renderContas(); if (t.classList.contains('bk-row')) $('wealthChips').scrollIntoView({ behavior:'smooth', block:'start' }); });
 PAGES.contas = { title:'Contas e investimentos', sub:'Saldo de cada banco, investimentos e cartões, direto do Open Finance', fn:renderContas };
 
 /* ═══════════════ OCULTAR VALORES (como no app do banco) ═══════════════ */
@@ -2723,6 +2827,104 @@ const _nvContas = PAGES.contas.fn;
 PAGES.contas.fn = () => { _nvContas(); const l = nvLog(), el = document.querySelector('#wealthHero .wl-hero'); if (!l || !el) return;
   const quando = String(l.quando || '').replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}).*/, '$3/$2/$1 às $4:$5'), ruim = /^erro/i.test(l.status || '');
   el.insertAdjacentHTML('beforeend', `<div class="nv-robo${ruim ? ' bad' : ''}"><b>${ruim ? 'A última busca nos bancos falhou' : 'Última busca nos bancos'}</b><span>${esc(quando)}${ruim ? ' · ' + esc(String(l.status).replace(/^erro:\s*/i, '')) : ` · ${Number(l.novos) || 0} lançamento(s) novo(s)`}</span>${l.avisos ? `<ul>${String(l.avisos).split(' | ').map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div>`); };
+
+/* ═══════════════ BLOQUEIO DO APP: SENHA + DIGITAL ═══════════════
+   A senha nunca é guardada: só um resumo dela (PBKDF2-SHA256, 150 mil voltas, sal aleatório).
+   A digital usa a biometria do próprio aparelho (WebAuthn / chave de acesso); o app só recebe "confirmado". */
+const LK = { cfg:null, aberto:false, digitado:'', erros:0, ate:0, saiuEm:0, modo:'entrar', nova:'' };
+const LK_KEY = 'nv-bloqueio';
+try { LK.cfg = JSON.parse(localStorage.getItem(LK_KEY) || 'null'); } catch (e) { LK.cfg = null; }
+const lkAtivo = () => !!(LK.cfg && LK.cfg.hash);
+const lkSalvar = () => { try { LK.cfg ? localStorage.setItem(LK_KEY, JSON.stringify(LK.cfg)) : localStorage.removeItem(LK_KEY); } catch (e) {} };
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function lkHash(pin, sal){ const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt:unb64(sal), iterations:150000 }, k, 256)); }
+async function lkDigitalDisponivel(){ try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } }
+const lkDesafio = () => crypto.getRandomValues(new Uint8Array(32));
+
+// ── tela de bloqueio (aparece antes de qualquer número)
+function lkTela(){ let el = document.getElementById('lkTela'); if (el) return el;
+  el = document.createElement('div'); el.id = 'lkTela'; el.className = 'lk-tela'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'lkTit');
+  el.innerHTML = `<div class="lk-box"><div class="lk-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1 id="lkTit">Digite sua senha</h1><p id="lkMsg" class="lk-msg" aria-live="polite"></p>
+    <div class="lk-dots" id="lkDots" aria-hidden="true"></div>
+    <div class="lk-pad" role="group" aria-label="Teclado numérico">${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-lk="${n}">${n}</button>`).join('')}
+      <button type="button" data-lk="bio" id="lkBio" aria-label="Entrar com a digital" hidden><svg viewBox="0 0 24 24"><path d="M12 11v3a7 7 0 0 1-1.5 4.3"/><path d="M8.5 8.6A4 4 0 0 1 16 11v1.5"/><path d="M5 15.5c.6-1.4 1-2.9 1-4.5a6 6 0 0 1 9-5.2"/><path d="M18 9.5c.3.5.5 1 .6 1.5"/><path d="M15.7 16c-.3 1.5-.9 2.9-1.7 4"/><path d="M12 14c0 2.5-.6 4.6-2 6.4"/></svg></button>
+      <button type="button" data-lk="0">0</button><button type="button" data-lk="del" aria-label="Apagar"><svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button></div>
+    <button type="button" class="lk-link" id="lkEsqueci">Esqueci a senha</button></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-lk]'); if (!b) return; const v = b.dataset.lk;
+    if (v === 'bio') return lkDigital(); if (v === 'del') { LK.digitado = LK.digitado.slice(0, -1); return lkDots(); } lkTecla(v); });
+  document.getElementById('lkEsqueci').onclick = lkEsqueci;
+  document.addEventListener('keydown', e => { if (!LK.aberto) return; if (/^\d$/.test(e.key)) lkTecla(e.key); else if (e.key === 'Backspace') { LK.digitado = LK.digitado.slice(0, -1); lkDots(); } });
+  return el; }
+const lkTam = () => (LK.modo === 'entrar' || LK.modo === 'remover') ? (LK.cfg && LK.cfg.tam) || 6 : 6;
+function lkDots(){ const d = document.getElementById('lkDots'); if (!d) return; d.innerHTML = Array.from({ length:lkTam() }, (_, i) => `<i class="${i < LK.digitado.length ? 'on' : ''}"></i>`).join(''); }
+function lkTitulo(t, msg, ruim){ document.getElementById('lkTit').textContent = t; const m = document.getElementById('lkMsg'); m.textContent = msg || ''; m.classList.toggle('bad', !!ruim); }
+function lkMostrar(modo = 'entrar'){ LK.modo = modo; LK.digitado = ''; LK.aberto = true; const el = lkTela(); el.hidden = false; document.documentElement.classList.add('lk-on');
+  const tit = { entrar:'Digite sua senha', criar:'Crie uma senha de 6 números', confirmar:'Digite a senha de novo', remover:'Digite a senha atual' }[modo];
+  lkTitulo(tit, modo === 'criar' ? 'Ela protege o app neste aparelho.' : ''); lkDots();
+  document.getElementById('lkBio').hidden = !(modo === 'entrar' && LK.cfg && LK.cfg.cred);
+  document.getElementById('lkEsqueci').hidden = modo !== 'entrar';
+  if (modo === 'entrar' && LK.cfg && LK.cfg.cred) setTimeout(lkDigital, 250); }
+function lkFechar(){ LK.aberto = false; const el = document.getElementById('lkTela'); if (el) el.hidden = true; document.documentElement.classList.remove('lk-on'); LK.saiuEm = 0; }
+async function lkTecla(n){ if (Date.now() < LK.ate) return; if (LK.digitado.length >= lkTam()) return; LK.digitado += n; lkDots(); if (LK.digitado.length < lkTam()) return;
+  const pin = LK.digitado; await new Promise(r => setTimeout(r, 120));
+  if (LK.modo === 'criar') { LK.nova = pin; return lkMostrar('confirmar'); }
+  if (LK.modo === 'confirmar') { if (pin !== LK.nova) { LK.nova = ''; lkMostrar('criar'); return lkTitulo('Crie uma senha de 6 números', 'As duas senhas não bateram. Comece de novo.', true); }
+    const sal = b64(crypto.getRandomValues(new Uint8Array(16))); LK.cfg = { sal, hash:await lkHash(pin, sal), tam:6, cred:null, tempo:(LK.cfg && LK.cfg.tempo) || 60 }; lkSalvar(); LK.nova = ''; lkFechar();
+    if (await lkDigitalDisponivel()) edToast('Senha criada. Quer entrar com a digital também?', null, ['Cadastrar digital', lkCadastrarDigital]); else edToast('Senha criada. O app vai pedir a senha ao abrir.');
+    lkAtualizarBotao(); return; }
+  const ok = (await lkHash(pin, LK.cfg.sal)) === LK.cfg.hash;
+  if (!ok) { LK.erros++; LK.digitado = ''; lkDots(); document.getElementById('lkDots').classList.remove('shake'); void document.getElementById('lkDots').offsetWidth; document.getElementById('lkDots').classList.add('shake');
+    if (LK.erros >= 5) { LK.ate = Date.now() + 30000; LK.erros = 0; lkTitulo(document.getElementById('lkTit').textContent, 'Muitas tentativas. Espere 30 segundos.', true); setTimeout(() => LK.aberto && lkTitulo('Digite sua senha', ''), 30000); }
+    else lkTitulo(document.getElementById('lkTit').textContent, `Senha errada. ${5 - LK.erros} ${5 - LK.erros === 1 ? 'tentativa' : 'tentativas'} antes de esperar.`, true);
+    return; }
+  LK.erros = 0;
+  if (LK.modo === 'remover') { LK.cfg = null; lkSalvar(); lkFechar(); lkAtualizarBotao(); return edToast('Bloqueio desligado.'); }
+  lkFechar(); }
+
+// ── digital (biometria do aparelho)
+async function lkCadastrarDigital(){ try {
+    const c = await navigator.credentials.create({ publicKey:{ challenge:lkDesafio(), rp:{ name:'Despesas', id:location.hostname }, user:{ id:crypto.getRandomValues(new Uint8Array(16)), name:'despesas', displayName:'Despesas' },
+      pubKeyCredParams:[{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }], authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged' }, timeout:60000, attestation:'none' } });
+    LK.cfg.cred = b64(c.rawId); lkSalvar(); lkAtualizarBotao(); edToast('Digital cadastrada. Da próxima vez, é só encostar o dedo.');
+  } catch (e) { edToast(e && e.name === 'NotAllowedError' ? 'Cadastro da digital cancelado.' : 'Este aparelho não deixou cadastrar a digital.'); } }
+async function lkDigital(){ if (!LK.cfg || !LK.cfg.cred || Date.now() < LK.ate) return; try {
+    await navigator.credentials.get({ publicKey:{ challenge:lkDesafio(), allowCredentials:[{ type:'public-key', id:unb64(LK.cfg.cred), transports:['internal'] }], userVerification:'required', timeout:60000, rpId:location.hostname } });
+    LK.erros = 0; lkFechar();
+  } catch (e) { if (LK.aberto) lkTitulo('Digite sua senha', 'Digital não confirmada. Use a senha.'); } }
+
+// ── esqueci: o Google confirma que é você e o bloqueio é refeito
+async function lkEsqueci(){ try { NV.tok = null; await nvLogin(); LK.cfg = null; lkSalvar(); lkFechar(); lkAtualizarBotao(); edToast('Bloqueio apagado. Crie uma senha nova.', null, ['Criar senha', () => lkMostrar('criar')]); }
+  catch (e) { lkTitulo('Digite sua senha', 'Para trocar a senha, entre com a mesma conta Google da planilha.', true); } }
+
+// ── botão de cadeado no topo e menu de opções
+function lkAtualizarBotao(){ const b = document.getElementById('lkBtn'); if (!b) return; b.classList.toggle('on', lkAtivo()); const t = lkAtivo() ? 'Bloqueio do app: ligado' : 'Bloquear o app com senha'; b.title = t; b.setAttribute('aria-label', t); }
+function lkMenu(){ if (!lkAtivo()) return lkMostrar('criar');
+  const tempos = [[0, 'Na hora'], [60, 'Depois de 1 minuto'], [300, 'Depois de 5 minutos']];
+  let m = document.getElementById('lkMenu'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'lkMenu'; m.className = 'lk-menu'; m.innerHTML = `<div class="lk-menu-box" role="dialog" aria-modal="true" aria-labelledby="lkMenuT"><h2 id="lkMenuT">Bloqueio do app</h2>
+    <p>Pedir a senha ao voltar para o app:</p><div class="lk-opts">${tempos.map(([s, l]) => `<button type="button" data-t="${s}" class="${LK.cfg.tempo === s ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <button type="button" class="lk-item" data-m="bio">${LK.cfg.cred ? 'Cadastrar a digital de novo' : 'Cadastrar a digital'}</button>
+    <button type="button" class="lk-item" data-m="trocar">Trocar a senha</button>
+    <button type="button" class="lk-item bad" data-m="desligar">Desligar o bloqueio</button>
+    <button type="button" class="lk-fechar" data-m="fechar">Fechar</button></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) return m.remove(); const t = e.target.closest('[data-t]'); if (t) { LK.cfg.tempo = Number(t.dataset.t); lkSalvar(); m.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === t)); return; }
+    const a = e.target.closest('[data-m]'); if (!a) return; m.remove();
+    if (a.dataset.m === 'bio') lkCadastrarDigital(); else if (a.dataset.m === 'trocar') lkMostrar('criar'); else if (a.dataset.m === 'desligar') lkMostrar('remover'); }); }
+(function(){ const eye = document.getElementById('eyeToggle'); if (!eye) return;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'lkBtn'; b.className = 'eye-toggle lk-btn';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  eye.parentNode.insertBefore(b, eye); b.addEventListener('click', lkMenu); lkAtualizarBotao(); })();
+
+// ── trava ao abrir e ao voltar para o app; esconde os números na tela de apps recentes
+if (lkAtivo()) lkMostrar('entrar');
+document.addEventListener('visibilitychange', () => { if (!lkAtivo()) return;
+  if (document.hidden) { LK.saiuEm = Date.now(); document.documentElement.classList.add('lk-oculto'); }
+  else { document.documentElement.classList.remove('lk-oculto'); if (!LK.aberto && LK.saiuEm && Date.now() - LK.saiuEm >= (LK.cfg.tempo || 0) * 1000) lkMostrar('entrar'); } });
 
 boot().catch(showError);
 </script>

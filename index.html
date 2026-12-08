@@ -921,6 +921,29 @@ details.ev-more .ev-body{margin-top:14px}
 .bk-det .wl-list li{padding:8px 0}
 .bk-det-empty{padding:14px 0;font-size:13.5px;color:var(--muted)}
 
+/* detalhe do banco: sem barra colorida; tocar fecha */
+.bk-det{border-left:1px solid var(--line);cursor:pointer}
+/* rendimento por período, embaixo do investido */
+.wl-stats small.wl-rend{display:block;line-height:1.45}
+.wl-stats small.wl-rend + small.wl-rend{margin-top:0}
+/* faturas viram botões: tocar abre as compras logo abaixo dos cartões */
+button.wl-bill{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding-right:28px;transition:border-color .15s,box-shadow .15s}
+button.wl-bill .bk-chev{position:absolute;right:12px;top:50%;margin-top:-4px;border-color:var(--muted);transform:rotate(-45deg)}
+button.wl-bill:hover{border-color:color-mix(in srgb,var(--bk,var(--pri)) 45%,var(--line))}
+button.wl-bill.on{border-color:var(--bk,var(--pri));box-shadow:0 0 0 1px var(--bk,var(--pri))}
+button.wl-bill:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.fat-det{margin-top:12px;border-top:3px solid var(--bk);animation:bkDetIn .25s ease-out}
+.fat-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.fat-back{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.fat-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fat-tit{min-width:0}.fat-tit b{display:block;font-size:15.5px}.fat-tit small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.fat-tot{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.02em}
+.fat-list li{padding:10px 0}
+.fat-list .good{color:var(--good)}
+.fat-note{margin:10px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.fat-close{margin-top:12px;width:100%}
+.hide-money .fat-tot{filter:blur(7px)}
+
 /* ═══════════════ VERSÃO CELULAR (Galaxy S24 Ultra, 412 px) ═══════════════
    Vem depois do CSS do desktop e só sobrescreve o que muda no celular. */
 :root{--ab-h:58px;--bn-h:68px;--safe-t:env(safe-area-inset-top,0px);--safe-b:max(env(safe-area-inset-bottom,0px),4px)}
@@ -1185,6 +1208,7 @@ details.more .more-body{padding:0 14px 16px}
 .wl-stats > div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
 .wl-stats b{margin-top:0;font-size:18px}
 .wl-stats small{flex-basis:100%;text-align:right}
+.wl-stats small.wl-rend{text-align:right}
 .wl-card-sum b{font-size:19px}
 .wl-groups li{grid-template-columns:10px minmax(0,1fr) auto;}
 .wl-groups em{display:none}
@@ -1733,7 +1757,7 @@ function parseBase(wb){
     if (!lineMeta[r.linha_projecao]) lineMeta[r.linha_projecao] = { label:r.linha_projecao, tipo:r.tipo, cat:r.categoria, met:r.metodo_projecao }; });
   const lineOf = (t, c, s) => catMap[`${t}|${c}|${s}`] || catMap[`${t}|${c}|*`] || (cats.find(r => r.tipo === t && r.categoria === c) || {}).linha_projecao || (t === 'Gasto' ? 'A classificar' : 'Entradas a classificar');
   // lançamentos
-  let dups = 0, excl = 0, auto = 0; const rdb = {}; const seen = new Set(), tx = [];
+  let dups = 0, excl = 0, auto = 0; const rdb = {}; const seen = new Set(), tx = [], rendTx = [];
   sh('lancamentos').forEach(r => {
     const iso = toIso(r.data); let v = num(r.valor); if (!iso || v == null || v === 0) return;
     let tipo = String(r.tipo || '').trim(); if (tipo === 'Realizado') tipo = 'Gasto'; if (tipo !== 'Gasto' && tipo !== 'Recebido') tipo = v < 0 ? 'Gasto' : 'Recebido'; v = Math.abs(v);
@@ -1744,6 +1768,7 @@ function parseBase(wb){
         if (hit && hit.acao === 'excluir') status = 'excluido'; else { status = 'valido'; c = hit ? hit.categoria : 'A classificar'; s = hit ? hit.subcategoria : 'A classificar'; } }
     }
     { const dn = nd(r.descricao), m2 = dn.match(/^(aplicacao|resgate) (rdb|cdb)\b/); if (m2) { const kk = kOf(iso); rdb[kk] = (rdb[kk] || 0) + (m2[1] === 'aplicacao' ? v : -v); } }
+    if (tipo === 'Recebido' && /^rendimentos?\b/.test(nd(r.descricao))) rendTx.push({ iso, v }); // rendimento que cai na conta (ex.: Mercado Pago)
     if (status === 'excluido') { excl++; return; }
     c = c || 'A classificar'; s = s || 'A classificar';
     const key = `${iso}|${nd(r.descricao).replace(/ /g, '')}|${v.toFixed(2)}|${tipo}`; if (novo && seen.has(key)) { dups++; return; } seen.add(key); // só linha nova (sem status) é descartada como duplicada
@@ -1821,9 +1846,9 @@ function parseBase(wb){
   const shift = SALDO - calc, SALDO_PRE = shift; Object.keys(mensal).forEach(k => { if (mensal[k].calc != null) mensal[k].calc += shift; });
   const metaK = months.find(k => saldoP[k] >= META);
   const incomp = {}; incCartao.forEach(k => { incomp[k] = 'compras do cartão não lançadas'; }); incSal.forEach(k => { incomp[k] = incomp[k] ? incomp[k] + ' e salário incompleto no extrato' : 'salário incompleto no extrato'; });
-  return { tx, dups, excl, auto, MESATUAL:MA, FIM, mensal, projLines, projTot:{ 'Rendimento dos cofrinhos':rend }, cron, parc, incomp, eventos, incCartao,
+  return { tx, dups, excl, auto, rendTx, MESATUAL:MA, FIM, mensal, projLines, projTot:{ 'Rendimento dos cofrinhos':rend }, cron, parc, incomp, eventos, incCartao,
     EV_META, EV_INI, EV_BASE, EV_CATS, SALDO, CONTAS, CALC_RAW, SALDO_INI, SALDO_PRE, INI, REND_TOT, REND12, TAXA, META, PRAZO, TETO, SEGTAX, FATPEND, CARTAO_MEDIA, OBRA_A:OA, OBRA_B:OB, OBRA_PCT:pctAt(dataSaldo || '9999'), DATASALDO:dataSaldo, META_MES:metaK || 999999, dataSaldo,
-    aClassificar:tx.filter(t => t.c === 'A classificar').length, OF:(() => { const contas = opt('open_finance_contas'), inv = opt('open_finance_investimentos'), logos = {}; [...contas, ...inv].forEach(r => { if (r.logo && r.banco) logos[r.banco] = r.logo; }); return { contas, inv, logos }; })() };
+    aClassificar:tx.filter(t => t.c === 'A classificar').length, OF:(() => { const contas = opt('open_finance_contas'), inv = opt('open_finance_investimentos'), logos = {}; [...contas, ...inv].forEach(r => { if (r.logo && r.banco) logos[r.banco] = r.logo; }); return { contas, inv, logos, fat:opt('faturas_cartao') }; })() };
 }
 
 const M_ = k => X.mensal[k] || { rIn:0, rOut:0, pIn:0, pOut:0, calc:null, saldo:null };
@@ -1980,7 +2005,7 @@ function renderMain(){
   else if (inc > 0) { h = bal >= 0 ? `${periodPhrase()}, sobraram <strong>${cu('hBal', bal)}</strong>.` : `${periodPhrase()}, os gastos passaram as entradas em <strong>${cu('hBal', -bal)}</strong>.`;
     p = bal >= 0 ? `${pct(rate)} do que entrou.` : ''; }
   else { h = `${periodPhrase()}, os gastos somam <strong>${cu('hOut', exp)}</strong>.`; p = noCat ? 'Não há entradas neste recorte.' : 'Com filtro de categoria, as entradas ficam de fora.'; }
-  setHero('heroMain', h, p, '', ''); $('heroMain').querySelector('.hero-txt').insertAdjacentHTML('beforeend', flowMini(d, inc, exp, bal, noCat));
+  setHero('heroMain', h, p, '', '');
   const past = axis.map((a, i) => i).filter(i => !axis[i].future), th = T();
   $('kpisMain').innerHTML =
     kpiHTML({ label:'Entradas', icon:ICON.in, tone:'in', value:cu('kIn', inc), note:deltaHTML(inc, pInc, py, true), spark:noCat ? sparkSVG(past.map(i => sIn[i]), th.in) : '' }) +
@@ -2672,6 +2697,13 @@ const ofSync = () => { const cs = (X && X.OF && X.OF.contas) || []; let ult = ''
   cs.forEach(c => { const u = String(c.banco_atualizado || ''), p = String(c.banco_proxima || ''); if (u > ult) ult = u; if (p && (!prox || p < prox)) prox = p; }); return { ult, prox }; };
 const fmtTaxa = t => String(t || '').replace(/(\d+(?:[.,]\d+)?)\s*%/g, (m, n) => pct(parseFloat(n.replace(',', '.'))));
 const contaNome = c => /poupan/i.test(`${c.nome} ${c.subtipo}`) ? 'Poupança' : /pr[ée]-?pag/i.test(`${c.nome} ${c.subtipo}`) ? 'Conta pré-paga' : /SAVINGS/i.test(c.subtipo) ? 'Poupança' : 'Conta corrente';
+// rendimento por período: cada aplicação cresce do valor aplicado (na data da aplicação) até o saldo de hoje;
+// o que rendeu entre duas datas é a diferença dessa curva. Soma os rendimentos que caem na conta (ex.: Mercado Pago).
+const ofDia = v => { const m = String(v || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null; };
+function rendPeriodo(){ const inv = ((X.OF && X.OF.inv) || []).map(r => ({ A:ofNum(r.valor_aplicado), S:ofNum(r.saldo), d0:ofDia(r.data_aplicacao), T:ofDia(r.data_ref) || Date.now() }))
+    .filter(r => r.A > 0 && r.S > 0 && r.d0 && r.T > r.d0), tr = (X.rendTx || []).map(t => ({ d:ofDia(t.iso), v:t.v })).filter(t => t.d);
+  const val = (r, x) => r.A * Math.pow(r.S / r.A, (Math.min(Math.max(x, r.d0), r.T) - r.d0) / (r.T - r.d0));
+  return { ok:inv.length > 0, de:(a, b) => inv.reduce((t, r) => t + val(r, b) - val(r, a), 0) + tr.filter(t => t.d >= a && t.d < b).reduce((t, x) => t + x.v, 0) }; }
 const ofQuando = () => { const c = (X.OF && (X.OF.contas[0] || X.OF.inv[0])) || {}, q = String(c.atualizado_em || ''), m = q.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]} às ${m[4]}h${m[5]}` : q; };
 function ofTotais(){ const contas = (X.OF && X.OF.contas) || [], inv = (X.OF && X.OF.inv) || []; if (!contas.length && !inv.length) return null;
@@ -2685,13 +2717,16 @@ function renderContas(){
   const o = ofTotais(); $('wealthEmpty').hidden = !!o; $('wealthBlock').hidden = !o; if (!o) return;
   const { contas, inv, cb, cards } = o, rendeu = sum(inv, r => ofNum(r.rendimento) || (ofHas(r.valor_aplicado) ? ofNum(r.saldo) - ofNum(r.valor_aplicado) : 0));
   const split = o.total > 0 ? o.investido / o.total * 100 : 0;
+  const hj = new Date(), ano = hj.getFullYear(), mes = hj.getMonth(), D = (y, m) => new Date(y, m, 1).getTime();
+  const R = rendPeriodo(), mAnt = mes === 0 ? 12 : mes;
+  const rAno = R.de(D(ano, 0), Date.now()), rAnoAnt = R.de(D(ano - 1, 0), D(ano, 0)), rMes = R.de(D(ano, mes), Date.now()), rAnt = R.de(D(ano, mes - 1), D(ano, mes)), temRend = R.ok && rAno + rAnoAnt + rAnt > 1;
   // 1. topo
   $('wealthHero').innerHTML = `<div class="wl-hero">
     <div class="wl-hero-main"><span class="wl-lbl">Seu dinheiro hoje</span><div class="wl-big wl-money">${cu('wTot', o.total)}</div>
       <div class="wl-split" role="img" aria-label="${pct(split)} investido"><i style="width:${(100 - split).toFixed(2)}%"></i><i class="inv" style="width:${split.toFixed(2)}%"></i></div>
 </div>
     <dl class="wl-stats">
-      <div><dt><i class="dot inv"></i>Investido</dt><dd class="wl-money">${fmt(o.investido)}</dd>${rendeu > 1 ? `<small class="wl-money">rendeu ${fmt0(rendeu)} desde a aplicação</small>` : ''}</div>
+      <div><dt><i class="dot inv"></i>Investido</dt><dd class="wl-money">${fmt(o.investido)}</dd>${temRend ? `<small class="wl-rend wl-money">Rendeu ${fmt0(rAno)} em ${ano} · ${fmt0(rAnoAnt)} em ${ano - 1}</small><small class="wl-rend wl-money">${fmt0(rMes)} em ${M_SHORT[mes + 1]} · ${fmt0(rAnt)} em ${M_SHORT[mAnt]}</small>` : (rendeu > 1 ? `<small class="wl-money">rendeu ${fmt0(rendeu)} desde a aplicação</small>` : '')}</div>
       <div><dt><i class="dot"></i>Em conta</dt><dd class="wl-money">${fmt(o.conta)}</dd></div>
       <div><dt><i class="dot card"></i>Faturas a pagar</dt><dd class="wl-money">${fmt(o.aPagar)}</dd></div>
     </dl></div>`;
@@ -2721,19 +2756,15 @@ function renderContas(){
   const gr = {}; invF.forEach(r => { const g = invGroup(r); (gr[g] = gr[g] || { v:0, n:0 }); gr[g].v += ofNum(r.saldo); gr[g].n++; });
   const grl = Object.entries(gr).sort((a, b) => b[1].v - a[1].v), manual = invF.filter(r => r.tipo === 'MANUAL');
   $('ansInv').innerHTML = '';
-  const porBanco = {}; invF.forEach(r => { (porBanco[r.banco] = porBanco[r.banco] || []).push(r); });
   $('wealthInv').innerHTML = !invF.length ? '<div class="panel"><div class="empty"><strong>Nenhum investimento encontrado</strong>O banco não informou aplicações.</div></div>' :
     `<div class="panel"><div class="wl-stack" role="img" aria-label="Investimentos por tipo">${grl.map(([g, x]) => `<i style="width:${(x.v / (totInv || 1) * 100).toFixed(2)}%;background:${INV_COLORS[g]}" title="${esc(g)}: ${fmt(x.v)}"></i>`).join('')}</div>
       <ul class="wl-legend">${grl.map(([g, x]) => `<li><i style="background:${INV_COLORS[g]}"></i>${esc(g)} <b class="wl-money">${fmt0(x.v)}</b></li>`).join('')}</ul>
-      ${Object.entries(porBanco).sort((a, b) => sum(b[1], r => ofNum(r.saldo)) - sum(a[1], r => ofNum(r.saldo))).map(([bn, rs]) => `<details class="wl-bank-inv" style="--bk:${bankColor(bn)}"><summary>${bankBadge(bn, true)}<b>${esc(bn)}</b><span>${rs.length} ${rs.length === 1 ? 'aplicação' : 'aplicações'}</span><strong class="wl-money">${fmt(sum(rs, r => ofNum(r.saldo)))}</strong></summary>
-        <ul class="wl-list">${rs.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(r => { const ganho = ofNum(r.rendimento) || (ofHas(r.valor_aplicado) ? ofNum(r.saldo) - ofNum(r.valor_aplicado) : 0);
-          return `<li><span class="wl-li-main"><b title="${esc(r.nome)}">${esc(r.tipo === 'MANUAL' ? r.nome : invNome(r))}</b><small>${esc([r.tipo === 'MANUAL' ? r.emissor : fmtTaxa(r.taxa), r.vencimento ? 'vence ' + brDateY(r.vencimento) : ''].filter(Boolean).join(' · '))}</small></span><span class="wl-li-val"><b class="wl-money">${fmt(ofNum(r.saldo))}</b>${ganho > 0.5 ? `<small class="good wl-money">+${fmt0(ganho)}</small>` : ''}</span></li>`; }).join('')}</ul></details>`).join('')}</div>`;
+      </div>`;
   // 4. cartões no estilo cartão físico: faixa na cor do banco, usado x limite, detalhe ao tocar
   const cardsF = cards.filter(fb), usadoT = sum(cardsF, c => Math.max(0, ofNum(c.saldo))), limT = sum(cardsF, c => ofNum(c.limite)), nB = new Set(cardsF.map(c => c.banco)).size;
   const aPagarF = sum(cardsF.filter(c => c.fatura_fechada_paga === 'não'), c => ofNum(c.fatura_fechada));
   $('ansCards').innerHTML = cardsF.length ? '' : 'Nenhum cartão neste banco.';
   const quandoB = c => { const t = quandoSync(c.banco_atualizado || c.atualizado_em); return t ? `Atualizado ${t}` : ""; };
-  const bandeira = c => { const b = String(c.bandeira || '').toLowerCase(); return b.includes('master') ? 'Mastercard' : b.includes('visa') ? 'Visa' : b.includes('elo') ? 'Elo' : b.includes('amex') || b.includes('american') ? 'Amex' : b.includes('hiper') ? 'Hipercard' : ''; };
   if (WO && $('bkDet')) { const n = WO, cB = cb.filter(c => c.banco === n), iB = inv.filter(r => r.banco === n).sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)), kB = cards.filter(c => c.banco === n);
     const sec = (t, rows) => rows.length ? `<div class="bk-det-sec"><h3>${t}</h3><ul class="wl-list">${rows.join('')}</ul></div>` : '';
     const li = (nome, sub, val, extra) => `<li><span class="wl-li-main"><b title="${esc(nome)}">${esc(nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="wl-li-val"><b class="wl-money">${val}</b>${extra || ''}</span></li>`;
@@ -2748,17 +2779,39 @@ function renderContas(){
   $('wealthCards').innerHTML = !cardsF.length ? '' : `<div class="panel cc-sum"><p class="cc-big">Você usou <b class="wl-money">${fmt0(usadoT)}</b> do limite dos cartões${nB > 1 ? ` em ${nB} bancos` : ''}</p>
       ${limT ? `<div class="cc-bar"><i style="width:${Math.min(100, usadoT / limT * 100).toFixed(2)}%"></i></div><p class="cc-lim wl-money">Limite total de ${fmt0(limT)} · disponível ${fmt0(sum(cardsF, c => ofNum(c.limite_disponivel)))}</p>` : ''}</div>
     <div class="cc-list">${cardsF.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(c => { const lim = ofNum(c.limite), usado = Math.max(0, ofNum(c.saldo)), tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lg = ofLogo(c.banco), band = bandeira(c);
-      return `<details class="cc" style="--bk:${bankColor(c.banco)}"><summary>
+      return `<details class="cc" style="--bk:${bankColor(c.banco)}"${FAT && FAT.k === ccKey(c) ? ' open' : ''}><summary>
         <div class="cc-banner"><span class="cc-logo">${lg ? `<img src="${esc(lg)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=${esc(JSON.stringify(c.banco))}">` : esc(c.banco)}</span>${c.numero ? `<span class="cc-num">${band ? esc(band) + ' ' : ''}•••• ${esc(String(c.numero).slice(-4))}</span>` : ''}</div>
         <div class="cc-info"><span class="cc-name"><b>${esc(c.banco)}</b><small>${esc(quandoB(c))}</small></span><span class="cc-val"><b class="wl-money">${fmt0(usado)}</b>${lim ? `<small class="wl-money">de ${fmt0(lim)}</small>` : ''}</span><i class="bk-chev" aria-hidden="true"></i></div></summary>
         <div class="wl-bills">
-          <div class="wl-bill${tem && !paga ? ' due' : ''}"><span>Fatura fechada</span><b class="wl-money">${tem ? fmt(ofNum(c.fatura_fechada)) : '-'}</b><small>${tem ? (paga ? 'paga' : `vence ${brDate(c.fatura_fechada_vencimento)}`) : (c.vencimento ? `vencimento ${brDate(c.vencimento)}` : 'sem dado ainda')}</small></div>
-          <div class="wl-bill"><span>${tem ? 'Fatura aberta' : 'Limite usado'}</span><b class="wl-money">${fmt(tem ? ofNum(c.fatura_aberta) : usado)}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : (tem ? 'compras depois do fechamento' : '')}</small></div>
-        </div>${lim ? `<p class="cc-lim wl-money">Disponível ${fmt0(ofNum(c.limite_disponivel))} de ${fmt0(lim)}</p>` : ''}</details>`; }).join('')}</div>`;
+          <button type="button" class="wl-bill${tem && !paga ? ' due' : ''}${FAT && FAT.k === ccKey(c) && FAT.q === 'fechada' ? ' on' : ''}" data-fat="${esc(ccKey(c))}|fechada"><span>Fatura fechada</span><b class="wl-money">${tem ? fmt(ofNum(c.fatura_fechada)) : '-'}</b><small>${tem ? (paga ? 'paga' : `vence ${brDate(c.fatura_fechada_vencimento)}`) : (c.vencimento ? `vencimento ${brDate(c.vencimento)}` : 'sem dado ainda')}</small><i class="bk-chev" aria-hidden="true"></i></button>
+          <button type="button" class="wl-bill${FAT && FAT.k === ccKey(c) && FAT.q === 'aberta' ? ' on' : ''}" data-fat="${esc(ccKey(c))}|aberta"><span>${tem ? 'Fatura aberta' : 'Limite usado'}</span><b class="wl-money">${fmt(tem ? ofNum(c.fatura_aberta) : usado)}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : (tem ? 'compras depois do fechamento' : '')}</small><i class="bk-chev" aria-hidden="true"></i></button>
+        </div>${lim ? `<p class="cc-lim wl-money">Disponível ${fmt0(ofNum(c.limite_disponivel))} de ${fmt0(lim)}</p>` : ''}</details>`; }).join('')}</div>${fatHTML(cardsF)}`;
 }
+// chave de um cartão (banco, forma e final) e o painel com as compras da fatura escolhida
+const bandeira = c => { const b = String(c.bandeira || '').toLowerCase(); return b.includes('master') ? 'Mastercard' : b.includes('visa') ? 'Visa' : b.includes('elo') ? 'Elo' : b.includes('amex') || b.includes('american') ? 'Amex' : b.includes('hiper') ? 'Hipercard' : ''; };
+const ccKey = c => `${c.banco}~${c.forma_pagamento || ''}~${String(c.numero || '').slice(-4)}`;
+let FAT = null;
+function fatHTML(cardsF){ if (!FAT) return ''; const c = cardsF.find(x => ccKey(x) === FAT.k); if (!c) return '';
+  const rows = ((X.OF && X.OF.fat) || []).filter(r => r.banco === c.banco && (r.forma_pagamento || '') === (c.forma_pagamento || '') && String(r.numero || '').slice(-4) === String(c.numero || '').slice(-4) && r.fatura === FAT.q)
+    .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+  const fech = FAT.q === 'fechada', tot = fech ? ofNum(c.fatura_fechada) : ofNum(c.fatura_aberta), soma = sum(rows, r => ofNum(r.valor)), band = bandeira(c);
+  const dia = d => { const m = String(d || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}` : ''; };
+  const sub = fech ? (c.fatura_fechada_paga === 'sim' ? 'Paga' : (c.fatura_fechada_vencimento ? `Vence ${brDate(c.fatura_fechada_vencimento)}` : '')) : 'Compras depois do fechamento';
+  return `<div class="panel fat-det" id="fatDet" style="--bk:${bankColor(c.banco)}">
+    <div class="fat-head"><button type="button" class="fat-back" data-fat-close aria-label="Voltar para os cartões"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="fat-tit"><b>Fatura ${fech ? 'fechada' : 'aberta'}</b><small>${esc(c.banco)}${c.numero ? ` · ${band ? esc(band) + ' ' : ''}•••• ${esc(String(c.numero).slice(-4))}` : ''}${sub ? ' · ' + esc(sub) : ''}</small></div>
+      <b class="fat-tot wl-money">${fmt(tot)}</b></div>
+    ${rows.length ? `<ul class="wl-list fat-list">${rows.map(r => `<li><span class="wl-li-main"><b title="${esc(r.descricao)}">${esc(String(r.descricao || '').replace(/ - Parcela \d+\/\d+$/, ''))}</b><small>${esc([dia(r.data), r.parcela ? 'parcela ' + r.parcela : '', r.categoria || '', r.status === 'pendente' ? 'pendente' : ''].filter(Boolean).join(' · '))}</small></span><span class="wl-li-val"><b class="wl-money${ofNum(r.valor) < 0 ? ' good' : ''}">${ofNum(r.valor) < 0 ? '−' : ''}${fmt(Math.abs(ofNum(r.valor)))}</b></span></li>`).join('')}</ul>
+      ${Math.abs(soma - tot) > 1 ? `<p class="fat-note wl-money">As compras listadas somam ${fmt(soma)}.</p>` : ''}`
+      : `<p class="fat-note">${(X.OF && X.OF.fat && X.OF.fat.length) || !fech ? 'Nenhuma compra nesta fatura até a última atualização.' : 'O detalhe das compras aparece a partir da próxima rodada do robô.'}</p>`}
+    <button type="button" class="btn-ghost fat-close" data-fat-close>Voltar para os cartões</button></div>`; }
 let WF = '', WO = '';
 document.addEventListener('click', e => { if (STATE.page !== 'contas') return;
-  const f = e.target.closest('[data-wf]'); if (f) { WF = WF === f.dataset.wf ? '' : f.dataset.wf; WO = ''; renderContas(); return; }
+  const fa = e.target.closest('[data-fat]'); if (fa) { e.preventDefault(); const [k, q] = fa.dataset.fat.split('|'); FAT = FAT && FAT.k === k && FAT.q === q ? null : { k, q }; renderContas();
+    const p = $('fatDet'); if (p) p.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+  if (e.target.closest('[data-fat-close]')) { const k = FAT && FAT.k; FAT = null; renderContas(); const back = k && [...document.querySelectorAll('#wealthCards details.cc')].find(d => d.querySelector(`[data-fat^="${CSS.escape(k)}|"]`)); if (back) back.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  if (e.target.closest('#bkDet') && WO) { const n = WO; WO = ''; renderContas(); const cd = document.querySelector(`.bk-card[data-wo="${CSS.escape(n)}"]`); if (cd && cd.getBoundingClientRect().top < 80) cd.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  const f = e.target.closest('[data-wf]'); if (f) { WF = WF === f.dataset.wf ? '' : f.dataset.wf; WO = ''; FAT = null; renderContas(); return; }
   const o = e.target.closest('[data-wo]'); if (o) { WO = WO === o.dataset.wo ? '' : o.dataset.wo; renderContas();
     const it = WO && document.querySelector('.bk-item.open'); if (it) { const r = it.getBoundingClientRect(); if (r.bottom > innerHeight - 90) window.scrollBy({ top:Math.min(r.bottom - innerHeight + 110, r.top - 140), behavior:'smooth' }); } } });
 PAGES.contas = { title:'Contas e investimentos', sub:'', fn:renderContas };

@@ -496,6 +496,14 @@ details.more .more-body{padding:0 22px 20px}
   .kpis:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpis:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.more-note{margin-top:10px;font-size:12.5px;color:var(--faint)}
+details.more .more-body .table-scroll{border:0}
+/* rosca: centro com total ou categoria escolhida */
+.donut-center .dc-name{order:0}
+.donut-center b{order:1;font-size:26px}
+.donut-center .dc-val{order:2}
+.legend-btn.is-active{background:var(--pri-soft)}
+.legend-btn.is-active .lg-name{color:var(--ink);font-weight:700}
 
 
 /* ═══════════════ EDITAR LANÇAMENTOS ═══════════════ */
@@ -1411,7 +1419,7 @@ details.more .more-body{padding:0 14px 16px}
       <div class="ch"><h2 class="ch-q">Onde o cartão foi usado?</h2><p class="ch-a" id="ansCcWhere"></p></div>
       <div class="row row-eq">
         <div class="panel panel-center">
-          <div class="panel-head"><div><div class="panel-title">Cartão por categoria</div><div class="panel-hint">Toque para filtrar</div></div></div>
+          <div class="panel-head"><div><div class="panel-title">Cartão por categoria</div><div class="panel-hint">Toque numa categoria para ver o valor</div></div></div>
           <div class="donut-layout"><div class="donut-wrap"><canvas id="cvCcDonut" role="img" aria-label="Gastos no cartão por categoria"></canvas><div class="donut-center" id="donutCenter"></div></div><ul class="legend-list" id="ccLegend"></ul></div>
         </div>
         <div class="panel"><div class="panel-head"><div><div class="panel-title">Maiores estabelecimentos</div><div class="panel-hint">Parcelas do mesmo lugar são somadas</div></div></div><div class="rank" id="rankCcEstab"></div></div>
@@ -1459,17 +1467,13 @@ details.more .more-body{padding:0 14px 16px}
 
     <div class="block">
       <div class="ch"><h2 class="ch-q">Qual é o plano, mês a mês?</h2><p class="ch-a" id="ansProjPlan"></p></div>
-      <div class="row row-2">
-        <div class="panel"><div class="panel-head"><div><div class="panel-title">Plano mês a mês</div><div class="panel-hint" id="tblPlanHint"></div></div></div><div id="tblPlan"></div></div>
-        <div>
-          <div class="panel" style="margin-bottom:14px"><div class="panel-head"><div><div class="panel-title">Ano a ano</div></div></div><div id="tblYears"></div></div>
-          <div class="panel"><div class="panel-head"><div><div class="panel-title">Entradas extras previstas</div><div class="panel-hint">Editáveis na aba eventos_renda da planilha</div></div></div><div id="tblEv"></div></div>
-        </div>
-      </div>
+      <details class="more" data-keep="proj-plano"><summary>Plano mês a mês</summary><div class="more-body"><span id="tblPlanHint" hidden></span><div id="tblPlan"></div></div></details>
+      <details class="more" data-keep="proj-anos"><summary>Ano a ano</summary><div class="more-body"><div id="tblYears"></div></div></details>
+      <details class="more" data-keep="proj-extras"><summary>Entradas extras previstas</summary><div class="more-body"><div id="tblEv"></div><p class="more-note">Editáveis na aba eventos_renda da planilha.</p></div></details>
     </div>
 
-    <details class="more"><summary>Gastos por categoria, ano a ano</summary><div class="more-body" id="tblCats"></div></details>
-    <details class="more"><summary>Como a projeção é feita</summary><div class="more-body"><ul class="ins-list" id="insPrem"></ul></div></details>
+    <details class="more" data-keep="proj-cats"><summary>Gastos por categoria, ano a ano</summary><div class="more-body" id="tblCats"></div></details>
+    <details class="more" data-keep="proj-como"><summary>Como a projeção é feita</summary><div class="more-body"><ul class="ins-list" id="insPrem"></ul></div></details>
   </section>
 
   <!-- ═════════ EDITAR LANÇAMENTOS ═════════ -->
@@ -1883,7 +1887,8 @@ function renderTable(el, hintEl, rows, pg, cols, label){
 /* ═══════════════ GRÁFICOS ═══════════════ */
 applyTheme(themeName(), false);
 Chart.defaults.font.family = "'Nu Sans Text','Figtree',system-ui,-apple-system,'Segoe UI',sans-serif"; Chart.defaults.font.size = 12;
-Chart.defaults.devicePixelRatio = Math.min(Math.max((window.devicePixelRatio || 1) * 2, 2), 3);
+// no computador desenha em 2x para ficar nítido; no celular, até 2,5x (mais que isso só gasta memória e o Android apaga os gráficos)
+Chart.defaults.devicePixelRatio = (window.devicePixelRatio || 1) >= 2 ? Math.min(window.devicePixelRatio, 2.5) : 2;
 if (REDUCED) Chart.defaults.animation = false;
 const TIPF = () => { const t = T().tip; return { backgroundColor:t.bg, titleColor:t.title, bodyColor:t.body, footerColor:t.foot, borderColor:t.border, borderWidth:1, padding:12, cornerRadius:12, boxPadding:5, titleFont:{weight:'700', size:13}, footerFont:{weight:'500'} }; };
 // dica fixa no topo da coluna: não pula atrás do dedo nem cobre as barras
@@ -1895,6 +1900,15 @@ function stripe(hex, soft){ const key = themeName() + hex + (soft ? 's' : ''); i
   g.strokeStyle = T().stripe; g.lineWidth = 2; g.beginPath(); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(-2, 10); g.lineTo(10, -2); g.moveTo(6, 10); g.lineTo(10, 6); g.stroke();
   return (PAT[key] = g.createPattern(c, 'repeat')); }
 const LEGEND_GAP = { id:'legendGap', beforeInit(chart){ const l = chart.legend; if (!l) return; const fit = l.fit; l.fit = function(){ fit.call(this); this.height += 12; }; } };
+// o Android (Chrome) apaga o desenho dos gráficos quando o app vai para segundo plano ou a tela bloqueia; redesenha ao voltar
+function redrawCharts(){ Object.values(CHARTS).forEach(c => { try { if (c && c.canvas && c.canvas.isConnected && c.canvas.offsetParent) { c.resize(); c.update('none'); } } catch (e) {} }); }
+window.nvRedraw = () => setTimeout(redrawCharts, 80);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) window.nvRedraw(); });
+window.addEventListener('pageshow', window.nvRedraw); window.addEventListener('focus', window.nvRedraw);
+document.addEventListener('contextrestored', window.nvRedraw, true);
+// blocos recolhíveis lembram se você deixou abertos ou fechados
+document.querySelectorAll('details[data-keep]').forEach(d => { try { if (localStorage.getItem('nv-open-' + d.dataset.keep) === '1') d.open = true; } catch (e) {}
+  d.addEventListener('toggle', () => { try { localStorage.setItem('nv-open-' + d.dataset.keep, d.open ? '1' : '0'); } catch (e) {} if (d.open) window.nvRedraw(); }); });
 function mkChart(key, canvasId, cfg){ if (CHARTS[key]) CHARTS[key].destroy(); const c = $(canvasId); if (!c) return null; return (CHARTS[key] = new Chart(c.getContext('2d'), cfg)); }
 const legendCfg = narrow => ({ position:'top', align:'start', labels:{ usePointStyle:true, pointStyle:'rectRounded', boxWidth:10, boxHeight:10, padding:narrow ? 10 : 16, color:T().legend, font:{size:narrow ? 11 : 12, weight:'600'}, filter:(item, data) => data.datasets[item.datasetIndex].data.some(v => v) } });
 const BASE_OPTS = () => ({ responsive:true, maintainAspectRatio:false, animation:REDUCED || NOANIM ? false : { duration:700, easing:'easeOutQuart', delay:c => c.type === 'data' && c.mode === 'default' ? c.dataIndex * 22 : 0 }, transitions:{ resize:{ animation:{ duration:0 } } }, interaction:{ mode:'index', intersect:false } });
@@ -2110,6 +2124,7 @@ function renderApt(){
 TABLES.apt = () => { const rows = tblScope('apt', filt(['cat', 'desc', 'sub', 'year', 'month']).filter(isApt)); renderTable($('tblApt'), $('tblAptHint'), rows, 'apt', [COL.desc, COL.sub, COL.date, COL.fp, COL.val], tblLabel('apt')); };
 
 /* ═══════════════ CARTÃO ═══════════════ */
+let DONUT_SEL = '';
 const donutColor = (i, n) => n === 'Outras' ? T().other : T().cat[i % T().cat.length];
 function renderCartao(){
   const d = filt().filter(isCard), allExp = sum(filt().filter(t => t.t === 'Gasto')), total = sum(d), share = allExp > 0 ? total / allExp * 100 : 0;
@@ -2135,20 +2150,24 @@ function renderCartao(){
     { footer:i => sPr[i] ? [X.incCartao.includes(axis[i].k) ? 'Compras do mês estimadas pela média do cartão' : 'Total previsto do mês: ' + fmt(sCc[i] + sPr[i])] : [] });
   $('footCc').textContent = warnFoot(axis);
   const catAll = group(filt(['cat']).filter(isCard), t => t.c), top = catAll.slice(0, 6), rest = sum(catAll.slice(6), e => e[1]), slices = rest > 0 ? top.concat([['Outras', rest]]) : top, tot = sum(slices, e => e[1]) || 1;
-  // rosca: anel fino, pontas arredondadas; o centro mostra a categoria escolhida (ou a maior), a lista filtra
-  const selI = Math.max(0, slices.findIndex(e => e[0] === STATE.cat)), hasSel = !!STATE.cat && slices.some(e => e[0] === STATE.cat);
-  const center = i => { const e = slices[i]; if (!e) return; $('donutCenter').innerHTML = `<b>${pct(e[1] / tot * 100)}</b><span class="dc-name">${esc(e[0])}</span><span class="dc-val wl-money">${fmt0(e[1])}</span>`; };
+  // rosca: anel cheio com cantos suaves; o centro mostra o total e, ao tocar numa fatia ou na lista, a categoria
+  if (!slices.some(e => e[0] === DONUT_SEL)) DONUT_SEL = slices.some(e => e[0] === STATE.cat) ? STATE.cat : '';
+  const paint = () => { const si = slices.findIndex(e => e[0] === DONUT_SEL), ch = CHARTS.ccDonut;
+    $('donutCenter').innerHTML = !slices.length ? '<span class="dc-name">Sem dados</span>' : si < 0
+      ? `<span class="dc-name">No cartão</span><b class="wl-money">${fmtK(tot)}</b><span class="dc-val">${slices.length} categorias</span>`
+      : `<span class="dc-name" style="color:${donutColor(si, slices[si][0])}">${esc(slices[si][0])}</span><b>${pct(slices[si][1] / tot * 100)}</b><span class="dc-val wl-money">${fmt0(slices[si][1])}</span>`;
+    document.querySelectorAll('#ccLegend .legend-btn').forEach(b => b.classList.toggle('is-active', +b.dataset.i === si));
+    if (ch) { const ds = ch.data.datasets[0]; ds.backgroundColor = slices.map((e, i) => si >= 0 && i !== si ? donutColor(i, e[0]) + '40' : donutColor(i, e[0])); ch.update(); } };
+  const pick = i => { const n = slices[i] ? slices[i][0] : ''; DONUT_SEL = DONUT_SEL === n ? '' : n; paint(); };
   if (slices.length) mkChart('ccDonut', 'cvCcDonut', { type:'doughnut', data:{ labels:slices.map(s => s[0]), datasets:[{ data:slices.map(s => s[1]),
-      backgroundColor:slices.map((s, i) => { const c = donutColor(i, s[0]); return hasSel && i !== selI ? c + '4D' : c; }), borderWidth:0, borderRadius:8, spacing:3, hoverOffset:5, offset:slices.map((s, i) => hasSel && i === selI ? 6 : 0) }] },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'78%', layout:{ padding:8 }, animation:REDUCED || NOANIM ? false : { animateRotate:true, animateScale:false, duration:900, easing:'easeOutCubic' }, transitions:{ resize:{ animation:{ duration:0 } } },
-      onHover:(e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; center(els.length ? els[0].index : selI); },
-      onClick:(e, els) => { if (els.length) { const n = slices[els[0].index][0]; if (n !== 'Outras') setTimeout(() => toggle('cat', n), 0); } }, plugins:{ legend:{ display:false }, tooltip:{ enabled:false } } } });
+      backgroundColor:slices.map((s, i) => donutColor(i, s[0])), borderColor:T().surface, borderWidth:2, borderRadius:4, hoverOffset:0 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'64%', layout:{ padding:12 }, animation:REDUCED || NOANIM ? false : { animateRotate:true, animateScale:false, duration:850, easing:'easeOutCubic' }, transitions:{ resize:{ animation:{ duration:0 } }, active:{ animation:{ duration:180 } } },
+      onHover:(e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      onClick:(e, els) => { if (els.length) pick(els[0].index); else if (DONUT_SEL) pick(-1); }, plugins:{ legend:{ display:false }, tooltip:{ enabled:false } } } });
   else if (CHARTS.ccDonut) { CHARTS.ccDonut.destroy(); CHARTS.ccDonut = null; }
-  if (slices.length) center(selI); else $('donutCenter').innerHTML = '<span>Sem dados</span>';
-  $('cvCcDonut').onmouseleave = () => center(selI);
-  $('ccLegend').innerHTML = slices.length ? slices.map(([n, v], i) => `<li><button type="button" class="legend-btn${STATE.cat === n ? ' is-active' : ''}" ${n === 'Outras' ? 'disabled' : `data-act="cat" data-v="${esc(n)}"`} data-i="${i}"><i class="sw" style="background:${donutColor(i, n)}"></i><span class="lg-name" title="${esc(n)}">${esc(n)}</span><span class="lg-val wl-money">${fmtK(v)}</span><span class="lg-pct">${pct(v / tot * 100)}</span></button></li>`).join('') : '<li class="empty"><strong>Sem dados</strong></li>';
-  $('ccLegend').onmouseover = e => { const b = e.target.closest('[data-i]'); if (b) center(+b.dataset.i); };
-  $('ccLegend').onmouseleave = () => center(selI);
+  $('ccLegend').innerHTML = slices.length ? slices.map(([n, v], i) => `<li><button type="button" class="legend-btn" data-i="${i}"><i class="sw" style="background:${donutColor(i, n)}"></i><span class="lg-name" title="${esc(n)}">${esc(n)}</span><span class="lg-val wl-money">${fmtK(v)}</span><span class="lg-pct">${pct(v / tot * 100)}</span></button></li>`).join('') : '<li class="empty"><strong>Sem dados</strong></li>';
+  $('ccLegend').onclick = e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); };
+  paint();
   renderRank($('rankCcEstab'), group(filt(['desc']).filter(t => isCard(t) && t.c !== 'Cartões sem Detalhe'), t => norm(t.desc)), 'desc', STATE.desc, 12);
   const ins = [], dSubs = group(d, t => t.s);
   if (projOn && pend.length) ins.push({ tone:'alert', title:`${pend.map(kLabel).join(' e ')} sem compras lançadas`, text:`Estimativa de ${fmt(media)} pela média do cartão, já descontada do saldo previsto.` });
@@ -2960,7 +2979,7 @@ function lkMostrar(modo = 'entrar', semDigital){ LK.modo = modo; LK.digitado = '
   document.getElementById('lkBio').hidden = !(modo === 'entrar' && LK.cfg && LK.cfg.cred);
   document.getElementById('lkEsqueci').hidden = modo !== 'entrar';
   if (modo === 'entrar' && LK.cfg && LK.cfg.cred && !semDigital && !document.hidden) lkDigital(); }
-function lkFechar(){ const eraEntrar = LK.modo === 'entrar'; LK.aberto = false; LK.telaBloq = false; const el = document.getElementById('lkTela'); if (el) el.hidden = true; document.documentElement.classList.remove('lk-on', 'lk-pre'); LK.saiuEm = 0; if (eraEntrar || LK.modo === 'confirmar') lkSes(true); }
+function lkFechar(){ const eraEntrar = LK.modo === 'entrar'; LK.aberto = false; LK.telaBloq = false; const el = document.getElementById('lkTela'); if (el) el.hidden = true; document.documentElement.classList.remove('lk-on', 'lk-pre'); LK.saiuEm = 0; if (window.nvRedraw) window.nvRedraw(); if (eraEntrar || LK.modo === 'confirmar') lkSes(true); }
 async function lkTecla(n){ if (Date.now() < LK.ate) return; if (LK.digitado.length >= lkTam()) return; LK.digitado += n; lkDots(); if (LK.digitado.length < lkTam()) return;
   const pin = LK.digitado; await new Promise(r => setTimeout(r, 120));
   if (LK.modo === 'criar') { LK.nova = pin; return lkMostrar('confirmar'); }

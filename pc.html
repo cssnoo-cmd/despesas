@@ -902,6 +902,20 @@ details.ev-more .ev-body{margin-top:14px}
 .bk-card-foot b{font-weight:700;font-size:13.5px;white-space:nowrap}
 
 .bk-card-sync{font-size:11.5px;opacity:.85;margin-top:-2px}
+
+/* banco aberto: o cartão ganha a seta para baixo e os detalhes aparecem logo abaixo, na cor do banco */
+.bk-item{display:flex;flex-direction:column;min-width:0}
+.bk-card .bk-chev{transition:transform .25s ease}
+.bk-item.open .bk-card .bk-chev{transform:rotate(45deg)}
+.bk-item.open .bk-card{border-bottom-left-radius:10px;border-bottom-right-radius:10px}
+.bk-det{margin-top:6px;padding:4px 16px 8px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--bk);border-radius:10px 10px 22px 22px;box-shadow:var(--shadow);animation:bkDetIn .25s ease-out}
+@keyframes bkDetIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bk-det{animation:none}.bk-card .bk-chev{transition:none}}
+.bk-det-sec{padding:10px 0 4px}
+.bk-det-sec + .bk-det-sec{border-top:1px solid var(--line)}
+.bk-det-sec h3{font-size:12px;font-weight:700;letter-spacing:.01em;color:var(--muted);margin:0 0 2px}
+.bk-det .wl-list li{padding:8px 0}
+.bk-det-empty{padding:14px 0;font-size:13.5px;color:var(--muted)}
 /* ═══════════════ APP NO DRIVE ═══════════════ */
 .nv-login{display:grid;place-items:center;min-height:62vh;padding:24px 0}
 .nv-card{max-width:420px;text-align:center;padding:34px 28px;border-radius:var(--r-xl);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -2348,6 +2362,8 @@ function invNome(r){ const n = String(r.nome || r.subtipo || 'Aplicação'); con
 const quandoSync = q => { const m = String(q || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return '';
   const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = new Date().toISOString().slice(0, 10), ontem = new Date(Date.now() - 864e5).toISOString().slice(0, 10), h = `${m[4]}:${m[5]}`;
   return d === hoje ? `hoje às ${h}` : d === ontem ? `ontem às ${h}` : `em ${m[3]}/${m[2]} às ${h}`; };
+const fmtTaxa = t => String(t || '').replace(/(\d+(?:[.,]\d+)?)\s*%/g, (m, n) => pct(parseFloat(n.replace(',', '.'))));
+const contaNome = c => /poupan/i.test(`${c.nome} ${c.subtipo}`) ? 'Poupança' : /pr[ée]-?pag/i.test(`${c.nome} ${c.subtipo}`) ? 'Conta pré-paga' : /SAVINGS/i.test(c.subtipo) ? 'Poupança' : 'Conta corrente';
 const ofQuando = () => { const c = (X.OF && (X.OF.contas[0] || X.OF.inv[0])) || {}, q = String(c.atualizado_em || ''), m = q.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]} às ${m[4]}h${m[5]}` : q; };
 function ofTotais(){ const contas = (X.OF && X.OF.contas) || [], inv = (X.OF && X.OF.inv) || []; if (!contas.length && !inv.length) return null;
@@ -2384,13 +2400,14 @@ function renderContas(){
   $('ansBanks').innerHTML = topB ? '' : 'Nenhuma conta neste banco.';
   // cada banco vira um cartão na cor dele: ícone, nome, total e a divisão conta x investido
   $('wealthBanks').innerHTML = bl.map(b => { const t = b.conta + b.inv, pi = t > 0 ? b.inv / t * 100 : 0;
-    return `<button type="button" class="bk-card${WF === b.n ? ' on' : ''}" data-wf="${esc(b.n)}" style="--bk:${bankColor(b.n)}" aria-label="${esc(b.n)}: ${fmt(t)}. Toque para ver só este banco">
+    const ab = WO === b.n;
+    return `<div class="bk-item${ab ? ' open' : ''}" style="--bk:${bankColor(b.n)}"><button type="button" class="bk-card" data-wo="${esc(b.n)}" aria-expanded="${ab}" aria-label="${esc(b.n)}: ${fmt(t)}. ${ab ? 'Fechar' : 'Ver'} os detalhes">
       <span class="bk-card-top">${bankBadge(b.n)}<b>${esc(b.n)}</b><i class="bk-chev" aria-hidden="true"></i></span>
       <span class="bk-card-val wl-money">${fmt(t)}</span>
       <span class="bk-card-bar" aria-hidden="true"><i style="width:${pi.toFixed(1)}%"></i></span>
       <span class="bk-card-foot"><span><small>Em conta</small><b class="wl-money">${fmt0(b.conta)}</b></span><span><small>Investido</small><b class="wl-money">${fmt0(b.inv)}</b></span></span>
       ${b.sync ? `<span class="bk-card-sync">Sincronizado ${quandoSync(b.sync)}</span>` : ''}
-    </button>`; }).join('');
+    </button>${ab ? '<div class="bk-det" id="bkDet"></div>' : ''}</div>`; }).join('');
   // 3. investimentos por banco
   const invF = inv.filter(fb), totInv = sum(invF, r => ofNum(r.saldo));
   const gr = {}; invF.forEach(r => { const g = invGroup(r); (gr[g] = gr[g] || { v:0, n:0 }); gr[g].v += ofNum(r.saldo); gr[g].n++; });
@@ -2402,13 +2419,24 @@ function renderContas(){
       <ul class="wl-legend">${grl.map(([g, x]) => `<li><i style="background:${INV_COLORS[g]}"></i>${esc(g)} <b class="wl-money">${fmt0(x.v)}</b></li>`).join('')}</ul>
       ${Object.entries(porBanco).sort((a, b) => sum(b[1], r => ofNum(r.saldo)) - sum(a[1], r => ofNum(r.saldo))).map(([bn, rs]) => `<details class="wl-bank-inv" style="--bk:${bankColor(bn)}"><summary>${bankBadge(bn, true)}<b>${esc(bn)}</b><span>${rs.length} ${rs.length === 1 ? 'aplicação' : 'aplicações'}</span><strong class="wl-money">${fmt(sum(rs, r => ofNum(r.saldo)))}</strong></summary>
         <ul class="wl-list">${rs.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(r => { const ganho = ofNum(r.rendimento) || (ofHas(r.valor_aplicado) ? ofNum(r.saldo) - ofNum(r.valor_aplicado) : 0);
-          return `<li><span class="wl-li-main"><b title="${esc(r.nome)}">${esc(r.tipo === 'MANUAL' ? r.nome : invNome(r))}</b><small>${esc([r.tipo === 'MANUAL' ? r.emissor : (r.taxa || ''), r.vencimento ? 'vence ' + brDateY(r.vencimento) : ''].filter(Boolean).join(' · '))}</small></span><span class="wl-li-val"><b class="wl-money">${fmt(ofNum(r.saldo))}</b>${ganho > 0.5 ? `<small class="good wl-money">+${fmt0(ganho)}</small>` : ''}</span></li>`; }).join('')}</ul></details>`).join('')}</div>`;
+          return `<li><span class="wl-li-main"><b title="${esc(r.nome)}">${esc(r.tipo === 'MANUAL' ? r.nome : invNome(r))}</b><small>${esc([r.tipo === 'MANUAL' ? r.emissor : fmtTaxa(r.taxa), r.vencimento ? 'vence ' + brDateY(r.vencimento) : ''].filter(Boolean).join(' · '))}</small></span><span class="wl-li-val"><b class="wl-money">${fmt(ofNum(r.saldo))}</b>${ganho > 0.5 ? `<small class="good wl-money">+${fmt0(ganho)}</small>` : ''}</span></li>`; }).join('')}</ul></details>`).join('')}</div>`;
   // 4. cartões no estilo cartão físico: faixa na cor do banco, usado x limite, detalhe ao tocar
   const cardsF = cards.filter(fb), usadoT = sum(cardsF, c => Math.max(0, ofNum(c.saldo))), limT = sum(cardsF, c => ofNum(c.limite)), nB = new Set(cardsF.map(c => c.banco)).size;
   const aPagarF = sum(cardsF.filter(c => c.fatura_fechada_paga === 'não'), c => ofNum(c.fatura_fechada));
   $('ansCards').innerHTML = cardsF.length ? '' : 'Nenhum cartão neste banco.';
   const quandoB = c => { const t = quandoSync(c.banco_atualizado || c.atualizado_em); return t ? `Atualizado ${t}` : ""; };
   const bandeira = c => { const b = String(c.bandeira || '').toLowerCase(); return b.includes('master') ? 'Mastercard' : b.includes('visa') ? 'Visa' : b.includes('elo') ? 'Elo' : b.includes('amex') || b.includes('american') ? 'Amex' : b.includes('hiper') ? 'Hipercard' : ''; };
+  if (WO && $('bkDet')) { const n = WO, cB = cb.filter(c => c.banco === n), iB = inv.filter(r => r.banco === n).sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)), kB = cards.filter(c => c.banco === n);
+    const sec = (t, rows) => rows.length ? `<div class="bk-det-sec"><h3>${t}</h3><ul class="wl-list">${rows.join('')}</ul></div>` : '';
+    const li = (nome, sub, val, extra) => `<li><span class="wl-li-main"><b title="${esc(nome)}">${esc(nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="wl-li-val"><b class="wl-money">${val}</b>${extra || ''}</span></li>`;
+    $('bkDet').innerHTML = sec('Conta', cB.map(c => li(contaNome(c), '', fmt(ofNum(c.saldo)))))
+      + sec('Investimentos', iB.map(r => { const g = ofNum(r.rendimento) || (ofHas(r.valor_aplicado) ? ofNum(r.saldo) - ofNum(r.valor_aplicado) : 0);
+          return li(r.tipo === 'MANUAL' ? r.nome : invNome(r), [r.tipo === 'MANUAL' ? r.emissor : fmtTaxa(r.taxa), r.vencimento ? 'vence ' + brDateY(r.vencimento) : ''].filter(Boolean).join(' · '), fmt(ofNum(r.saldo)), g > 0.5 ? `<small class="good wl-money">+${fmt0(g)}</small>` : ''); }))
+      + sec('Cartão de crédito', kB.flatMap(c => { const band = bandeira(c), nome = `${band || 'Cartão'}${c.numero ? ' •••• ' + String(c.numero).slice(-4) : ''}`, tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lim = ofNum(c.limite);
+          return [tem ? li(`${nome} · fatura fechada`, paga ? 'paga' : (c.fatura_fechada_vencimento ? 'vence ' + brDate(c.fatura_fechada_vencimento) : ''), fmt(ofNum(c.fatura_fechada))) : '',
+            li(`${nome} · ${tem ? 'fatura aberta' : 'limite usado'}`, c.fechamento ? 'fecha ' + brDate(c.fechamento) : '', fmt(tem ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo)))),
+            lim ? li(`${nome} · disponível`, '', fmt0(ofNum(c.limite_disponivel)), `<small class="wl-money">de ${fmt0(lim)}</small>`) : ''].filter(Boolean); }))
+      || '<p class="bk-det-empty">O banco não mandou detalhes desta conta.</p>'; }
   $('wealthCards').innerHTML = !cardsF.length ? '' : `<div class="panel cc-sum"><p class="cc-big">Você usou <b class="wl-money">${fmt0(usadoT)}</b> do limite dos cartões${nB > 1 ? ` em ${nB} bancos` : ''}</p>
       ${limT ? `<div class="cc-bar"><i style="width:${Math.min(100, usadoT / limT * 100).toFixed(2)}%"></i></div><p class="cc-lim wl-money">Limite total de ${fmt0(limT)} · disponível ${fmt0(sum(cardsF, c => ofNum(c.limite_disponivel)))}</p>` : ''}</div>
     <div class="cc-list">${cardsF.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(c => { const lim = ofNum(c.limite), usado = Math.max(0, ofNum(c.saldo)), tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lg = ofLogo(c.banco), band = bandeira(c);
@@ -2420,8 +2448,11 @@ function renderContas(){
           <div class="wl-bill"><span>${tem ? 'Fatura aberta' : 'Limite usado'}</span><b class="wl-money">${fmt(tem ? ofNum(c.fatura_aberta) : usado)}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : (tem ? 'compras depois do fechamento' : '')}</small></div>
         </div>${lim ? `<p class="cc-lim wl-money">Disponível ${fmt0(ofNum(c.limite_disponivel))} de ${fmt0(lim)}</p>` : ''}</details>`; }).join('')}</div>`;
 }
-let WF = '';
-document.addEventListener('click', e => { const t = e.target.closest('[data-wf]'); if (!t || STATE.page !== 'contas') return; WF = WF === t.dataset.wf ? '' : t.dataset.wf; renderContas(); if (t.classList.contains('bk-card')) $('wealthChips').scrollIntoView({ behavior:'smooth', block:'start' }); });
+let WF = '', WO = '';
+document.addEventListener('click', e => { if (STATE.page !== 'contas') return;
+  const f = e.target.closest('[data-wf]'); if (f) { WF = WF === f.dataset.wf ? '' : f.dataset.wf; WO = ''; renderContas(); return; }
+  const o = e.target.closest('[data-wo]'); if (o) { WO = WO === o.dataset.wo ? '' : o.dataset.wo; renderContas();
+    const it = WO && document.querySelector('.bk-item.open'); if (it) { const r = it.getBoundingClientRect(); if (r.bottom > innerHeight - 90) window.scrollBy({ top:Math.min(r.bottom - innerHeight + 110, r.top - 140), behavior:'smooth' }); } } });
 PAGES.contas = { title:'Contas e investimentos', sub:'', fn:renderContas };
 
 /* ═══════════════ OCULTAR VALORES (como no app do banco) ═══════════════ */

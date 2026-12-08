@@ -2513,7 +2513,7 @@ function renderEditor(){
 /* ── painel de edição ── */
 const optHTML = (list, cur, extra) => (extra || '') + list.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
 function edOpen(mode, ids){ ED.mode = mode; ED.ids = ids || []; const d = $('edDrawer'), f = $('edForm'), one = mode === 'one' ? ED.rows.find(r => r._id === ED.ids[0]) : null, bulk = mode === 'bulk';
-  const r = one || { tipo:'Gasto', categoria:'', subcategoria:'', descricao:'', valor:'', forma_pagamento:'', status:'valido', data:isoSerial(new Date().toISOString().slice(0, 10)) };
+  const r = one || { tipo:'Gasto', categoria:'', subcategoria:'', descricao:'', valor:'', forma_pagamento:'', status:'valido', data:isoSerial((d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date())) };
   const same = one ? ED.rows.filter(x => x._id !== one._id && sameKey(x) === sameKey(one)) : [];
   const tipo = bulk ? (ED.rows.filter(x => ED.ids.includes(x._id)).every(x => x.tipo === 'Recebido') ? 'Recebido' : 'Gasto') : (r.tipo === 'Recebido' ? 'Recebido' : 'Gasto');
   $('edTitle').textContent = mode === 'new' ? 'Nova linha' : bulk ? `Editar ${ED.ids.length} linhas juntas` : 'Editar lançamento';
@@ -2663,8 +2663,9 @@ function invNome(r){ const n = String(r.nome || r.subtipo || 'Aplicação'); con
   const em = m[2].split(/\s+-\s+|\s+S\/?A\b|\s+S\.A\.?/)[0].replace(/\b(sociedade|financeira de|instituição)\b.*$/i, '').trim();
   return `${m[1].toUpperCase()} ${titleCase(em)}`; }
 // hora da última sincronização do banco (lastUpdatedAt da Pluggy, gravado pelo robô)
+const diaLocal = (ms = Date.now()) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const quandoSync = q => { const m = String(q || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return '';
-  const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = new Date().toISOString().slice(0, 10), ontem = new Date(Date.now() - 864e5).toISOString().slice(0, 10), h = `${m[4]}:${m[5]}`;
+  const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = diaLocal(), ontem = diaLocal(Date.now() - 864e5), h = `${m[4]}:${m[5]}`;
   return d === hoje ? `hoje às ${h}` : d === ontem ? `ontem às ${h}` : `em ${m[3]}/${m[2]} às ${h}`; };
 const fmtTaxa = t => String(t || '').replace(/(\d+(?:[.,]\d+)?)\s*%/g, (m, n) => pct(parseFloat(n.replace(',', '.'))));
 const contaNome = c => /poupan/i.test(`${c.nome} ${c.subtipo}`) ? 'Poupança' : /pr[ée]-?pag/i.test(`${c.nome} ${c.subtipo}`) ? 'Conta pré-paga' : /SAVINGS/i.test(c.subtipo) ? 'Poupança' : 'Conta corrente';
@@ -2792,7 +2793,7 @@ COL.desc.cell = t => `<div class="tx"><span class="tx-ico" style="--ci:${txColor
 COL.cat.cell = t => `<button type="button" class="cat-chip" data-act="cat" data-v="${esc(t.c)}" title="Filtrar por categoria" style="--ci:${txColor(t)}"><i></i>${esc(t.c)}</button>`;
 COL.val.cell = t => t.t === 'Recebido' ? `<span class="amt-in">+ ${fmt(t.v)}</span>` : `<span class="amt-out">- ${fmt(t.v)}</span>`;
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const dayLabel = iso => { const d = new Date(iso + 'T12:00:00'), hoje = new Date(); const h = hoje.toISOString().slice(0, 10), o = new Date(hoje - 864e5).toISOString().slice(0, 10);
+const dayLabel = iso => { const d = new Date(iso + 'T12:00:00'), hoje = new Date(); const h = diaLocal(), o = diaLocal(Date.now() - 864e5);
   if (iso === h) return 'Hoje'; if (iso === o) return 'Ontem'; return `${cap(DIAS[d.getDay()])}, ${d.getDate()} de ${M_PT[d.getMonth() + 1]}${d.getFullYear() !== hoje.getFullYear() ? ' de ' + d.getFullYear() : ''}`; };
 
 

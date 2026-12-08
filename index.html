@@ -2665,8 +2665,11 @@ function invNome(r){ const n = String(r.nome || r.subtipo || 'Aplicação'); con
 // hora da última sincronização do banco (lastUpdatedAt da Pluggy, gravado pelo robô)
 const diaLocal = (ms = Date.now()) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const quandoSync = q => { const m = String(q || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return '';
-  const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = diaLocal(), ontem = diaLocal(Date.now() - 864e5), h = `${m[4]}:${m[5]}`;
-  return d === hoje ? `hoje às ${h}` : d === ontem ? `ontem às ${h}` : `em ${m[3]}/${m[2]} às ${h}`; };
+  const d = `${m[1]}-${m[2]}-${m[3]}`, hoje = diaLocal(), ontem = diaLocal(Date.now() - 864e5), amanha = diaLocal(Date.now() + 864e5), h = `${m[4]}:${m[5]}`;
+  return d === hoje ? `hoje às ${h}` : d === ontem ? `ontem às ${h}` : d === amanha ? `amanhã às ${h}` : `em ${m[3]}/${m[2]} às ${h}`; };
+// quando os bancos sincronizaram de verdade (a mais recente) e quando sincronizam de novo (a mais próxima)
+const ofSync = () => { const cs = (X && X.OF && X.OF.contas) || []; let ult = '', prox = '';
+  cs.forEach(c => { const u = String(c.banco_atualizado || ''), p = String(c.banco_proxima || ''); if (u > ult) ult = u; if (p && (!prox || p < prox)) prox = p; }); return { ult, prox }; };
 const fmtTaxa = t => String(t || '').replace(/(\d+(?:[.,]\d+)?)\s*%/g, (m, n) => pct(parseFloat(n.replace(',', '.'))));
 const contaNome = c => /poupan/i.test(`${c.nome} ${c.subtipo}`) ? 'Poupança' : /pr[ée]-?pag/i.test(`${c.nome} ${c.subtipo}`) ? 'Conta pré-paga' : /SAVINGS/i.test(c.subtipo) ? 'Poupança' : 'Conta corrente';
 const ofQuando = () => { const c = (X.OF && (X.OF.contas[0] || X.OF.inv[0])) || {}, q = String(c.atualizado_em || ''), m = q.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
@@ -2698,8 +2701,8 @@ function renderContas(){
   const fb = r => !WF || r.banco === WF;
   $('wealthChips').innerHTML = `<button type="button" class="bk-chip${WF ? '' : ' on'}" data-wf="">Todos</button>` + nomesB.map(n => `<button type="button" class="bk-chip${WF === n ? ' on' : ''}" data-wf="${esc(n)}" style="--bk:${bankColor(n)}">${bankBadge(n, true)}${esc(n)}</button>`).join('');
   // 2. bancos: lista no estilo app de banco, conta e investimento separados
-  const bancos = {}; const B = n => bancos[n] || (bancos[n] = { n, conta:0, inv:0, aPagar:0, temCard:false, sync:'' });
-  cb.forEach(c => { const b = B(c.banco); b.conta += ofNum(c.saldo); const t = String(c.banco_atualizado || ''); if (t > b.sync) b.sync = t; }); inv.forEach(r => { B(r.banco).inv += ofNum(r.saldo); });
+  const bancos = {}; const B = n => bancos[n] || (bancos[n] = { n, conta:0, inv:0, aPagar:0, temCard:false, sync:'', prox:'' });
+  cb.forEach(c => { const b = B(c.banco); b.conta += ofNum(c.saldo); const t = String(c.banco_atualizado || ''), p = String(c.banco_proxima || ''); if (t > b.sync) b.sync = t; if (p && (!b.prox || p < b.prox)) b.prox = p; }); inv.forEach(r => { B(r.banco).inv += ofNum(r.saldo); });
   cards.forEach(c => { const b = B(c.banco); b.temCard = true; if (c.fatura_fechada_paga === 'não') b.aPagar += ofNum(c.fatura_fechada); });
   const bl = Object.values(bancos).filter(b => !WF || b.n === WF).sort((a, b) => (b.conta + b.inv) - (a.conta + a.inv)), topB = bl[0];
   $('ansBanks').innerHTML = topB ? '' : 'Nenhuma conta neste banco.';
@@ -2711,7 +2714,7 @@ function renderContas(){
       <span class="bk-card-val wl-money">${fmt(t)}</span>
       <span class="bk-card-bar" aria-hidden="true"><i style="width:${pi.toFixed(1)}%"></i></span>
       <span class="bk-card-foot"><span><small>Em conta</small><b class="wl-money">${fmt0(b.conta)}</b></span><span><small>Investido</small><b class="wl-money">${fmt0(b.inv)}</b></span></span>
-      ${b.sync ? `<span class="bk-card-sync">Sincronizado ${quandoSync(b.sync)}</span>` : ''}
+      ${b.sync ? `<span class="bk-card-sync">Sincronizado ${quandoSync(b.sync)}${b.prox ? ` · próxima ${quandoSync(b.prox)}` : ''}</span>` : ''}
     </button>${ab ? '<div class="bk-det" id="bkDet"></div>' : ''}</div>`; }).join('');
   // 3. investimentos por banco
   const invF = inv.filter(fb), totInv = sum(invF, r => ofNum(r.saldo));
@@ -2956,9 +2959,11 @@ async function edSave(){ const bytes = wbBytes(), n = ED.n;
 
 // ── avisos do robô (aba log_atualizacoes): autorização vencendo, erro na última rodada
 function nvLog(){ try { const ws = ED.wb && ED.wb.Sheets.log_atualizacoes; if (!ws) return null; const r = XLSX.utils.sheet_to_json(ws, { defval:null }); return r[r.length - 1] || null; } catch (e) { return null; } }
-function nvAvisos(){ const l = nvLog(); if (!l) return; const chave = String(l.quando) + (l.status || '');
+function nvAvisos(){ const sy0 = typeof ofSync === 'function' ? ofSync() : { ult:'' }; if (sy0.ult && $('navNote')) $('navNote').textContent = `Bancos: ${quandoSync(sy0.ult)}`;
+  const l = nvLog(); if (!l) return; const chave = String(l.quando) + (l.status || '');
   const quando = String(l.quando || '').replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}).*/, '$3/$2 às $4:$5');
-  const nota = $('navNote'); if (nota) nota.textContent = `Bancos: ${quando}`;
+  // no topo: quando os bancos mandaram dados de verdade (não a hora em que o robô rodou)
+  const sy = typeof ofSync === 'function' ? ofSync() : { ult:'' }, nota = $('navNote'); if (nota) nota.textContent = sy.ult ? `Bancos: ${quandoSync(sy.ult)}` : `Bancos: ${quando}`;
   const ruim = /^erro/i.test(l.status || ''), horas = (Date.now() - new Date(String(l.quando).replace(' ', 'T') + ':00-03:00')) / 36e5;
   let msg = ruim ? `O robô não conseguiu buscar os bancos em ${quando}: ${String(l.status).replace(/^erro:\s*/i, '')}` : (horas > 36 ? `O robô não roda desde ${quando}. Confira o GitHub Actions.` : (l.avisos ? `Robô: ${String(l.avisos).split(' | ')[0]}` : ''));
   if (msg && NV.avisoVisto !== chave) { NV.avisoVisto = chave; setTimeout(() => edToast(msg), 1200); } }

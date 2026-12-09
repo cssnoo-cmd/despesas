@@ -945,6 +945,73 @@ button.wl-bill:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .fat-note{margin:10px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
 .hide-money .fat-tot{filter:blur(7px)}
 
+/* ═══════════════ CARTÕES PARA CLASSIFICAR ═══════════════ */
+.dk{margin-bottom:22px}
+.dk-tabs{display:flex;width:100%;max-width:520px;margin:0 auto 14px}
+.dk-tabs .seg-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:6px 12px;font-size:14px}
+.dk-tabs .seg-btn b{min-width:24px;height:22px;padding:0 7px;display:inline-grid;place-items:center;border-radius:99px;background:var(--surface-3);color:var(--muted);font-size:12px}
+.dk-tabs .seg-btn[aria-pressed="true"] b{background:rgba(255,255,255,.22);color:inherit}
+.dk-stack{position:relative;max-width:520px;margin:0 auto}
+.dk-next{position:absolute;left:16px;right:16px;bottom:-9px;height:48px;border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--line);z-index:0}
+.dk-card{position:relative;z-index:1;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);padding:14px 14px 14px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.dk-card.drag{cursor:grabbing}
+.dk-card.entra{animation:dkIn .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes dkIn{from{transform:translateY(10px) scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.dk-card.shake{animation:dkShake .35s}
+@keyframes dkShake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.dk-stamp{position:absolute;top:16px;z-index:2;padding:3px 12px;border:2px solid;border-radius:9px;font-style:normal;font-weight:800;font-size:17px;pointer-events:none;background:var(--surface)}
+.dk-stamp.ok{left:14px;color:var(--good);border-color:var(--good);transform:rotate(-9deg);opacity:var(--ok,0)}
+.dk-stamp.later{right:14px;color:var(--warn);border-color:var(--warn);transform:rotate(9deg);opacity:var(--later,0)}
+.dk-top{display:flex;align-items:center;gap:10px}
+.dk-who{min-width:0;flex:1}
+.dk-who b{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-who small{display:block;font-size:12.5px;color:var(--muted)}
+.dk-main{padding:12px 0}
+.dk-tt{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dk-main h3{margin:0;min-width:0;font-family:var(--display);font-size:18px;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dk-raw{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-val{flex:none;font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink);white-space:nowrap}
+.dk-val.in{color:var(--good)}
+.dk-desc{display:block;width:100%;height:42px;margin:0 0 12px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+.dk-desc::placeholder{color:var(--muted);opacity:1}
+.dk-desc:focus{outline:2px solid var(--pri);outline-offset:1px}
+.dk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dk-subs{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-2)}
+.dk-chip{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.dk-chip:hover{border-color:var(--pri);color:var(--pri)}
+.dk-chip.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.dk-subs .dk-chip{min-height:32px;font-size:13px;font-weight:500}
+.dk-subs .dk-chip.on{font-weight:600}
+.dk-chip.more{color:var(--pri);border-style:dashed}
+.dk-chip:focus-visible,.dk-btn:focus-visible,.dk-mais:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.dk-sem{font-size:12.5px;color:var(--muted)}
+.dk-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.dk-pill{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.dk-pill input{position:absolute;opacity:0;width:1px;height:1px}
+.dk-pill span::before{content:'';display:inline-block;width:13px;height:13px;margin:0 6px -2px 0;border-radius:4px;border:1.5px solid currentColor;box-sizing:border-box}
+.dk-pill.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
+.dk-pill.on span::before{background:var(--pri) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 6.2 2.2 2.2 4.8-4.8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;border-color:var(--pri)}
+.dk-pill:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+.dk-pill small{font-weight:500;opacity:.85}
+.dk-mais{flex:none;background:none;border:0;padding:8px 0 8px 8px;color:var(--pri);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.dk-acts{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:18px}
+.dk-btn{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);box-shadow:var(--shadow);cursor:pointer;transition:transform .12s}
+.dk-btn:active{transform:scale(.93)}
+.dk-btn svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dk-btn.later{color:var(--warn)}
+.dk-btn.ok{background:var(--good);border-color:var(--good);color:#fff}
+.dk-btn.back{width:46px;height:46px;color:var(--muted)}
+.dk-btn.back svg{width:20px;height:20px;stroke-width:2.2}
+.dk-btn:disabled{opacity:.35;cursor:default;transform:none}
+.dk-vazio{max-width:520px;margin:0 auto;padding:28px 18px;text-align:center;border:1px dashed var(--line-2);border-radius:var(--r-lg)}
+.dk-vazio b{display:block;color:var(--ink);font-size:15px}
+.dk-vazio span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.hide-money .dk-val,.hide-money .dk-pill small{filter:blur(7px)}
+@media (prefers-reduced-motion:reduce){.dk-card.entra,.dk-card.shake{animation:none}}
+.ed-save:has(.ed-dot.ok){padding:10px 14px}
+.ed-save:has(.ed-dot.ok) .ed-save-txt div > span{display:none}
+.ed-save:has(.ed-dot.ok) .ed-dot{margin-top:4px}
+
 /* ═══════════════ VERSÃO CELULAR (Galaxy S24 Ultra, 412 px) ═══════════════
    Vem depois do CSS do desktop e só sobrescreve o que muda no celular. */
 :root{--ab-h:58px;--bn-h:68px;--safe-t:env(safe-area-inset-top,0px);--safe-b:max(env(safe-area-inset-bottom,0px),4px)}
@@ -1521,6 +1588,7 @@ details.more .more-body{padding:0 14px 16px}
     <div class="ed-save glass" id="edSave"></div>
     <div class="ed-preview" id="edPreview" hidden></div>
     <div class="ed-orphan" id="edOrphan" hidden></div>
+    <div class="dk" id="edDeck"></div>
     <div class="ed-chips" id="edChips" aria-label="Atalhos"></div>
     <div class="panel ed-panel">
       <div class="ed-tools">
@@ -2379,6 +2447,9 @@ const ED_CHIPS = [
   ['editados', 'Editados por você', r => !!r.editado_em],
   ['todos', 'Todos', () => true]];
 const excl = r => String(r.status || '').trim().toLowerCase() === 'excluido';
+// a tela Editar só trabalha com 2026 em diante: 2024 e 2025 ficam como estão
+const ED_DESDE = '2026-01-01';
+const edAno = r => edIso(r.data) >= ED_DESDE;
 const edIso = v => { if (v == null || v === '') return ''; if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
   if (v instanceof Date) return new Date(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate())).toISOString().slice(0, 10);
   let m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0]; m = String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
@@ -2392,6 +2463,8 @@ const hojeBR = () => new Date().toLocaleDateString('pt-BR');
 // texto mais curto para a lista: o que importa num Pix é para quem foi
 const tc = s => s.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Da|Do|Dos|Das|E) /g, m => m.toLowerCase()).replace(/\b(Ltda|Me|Sa|S a|Eireli)\b/gi, m => m.toUpperCase());
 function shortDesc(s){ s = String(s || '').trim(); let m;
+  if ((m = s.match(/^Transfer[eê]ncia (enviada|recebida) pelo Pix\s*\|\s*(.+)$/i)) || (m = s.match(/^Transfer[eê]ncia (Recebida)\s*\|\s*(.+)$/i))) return `Pix ${/envi/i.test(m[1]) ? 'para' : 'de'} ${tc(m[2].trim())}`;
+  if ((m = s.match(/^(.+?)\s*\|\s*(.+)$/))) return `${m[1].trim()}: ${tc(m[2].trim())}`;
   if ((m = s.match(/^Transfer[eê]ncia (enviada|recebida) pelo Pix\s*-?\s*(.+?)\s+(?:-\s|•|\d{2}\.\d{3}|\d{3}\.\d{3})/i))) return `Pix ${/envi/i.test(m[1]) ? 'para' : 'de'} ${tc(m[2].trim())}`;
   if ((m = s.match(/^Transfer[eê]ncia Recebida\s*-?\s*(.+?)\s+(?:-\s|•|\d{2}\.\d{3}|\d{3}\.\d{3})/i))) return `Pix de ${tc(m[1].trim())}`;
   if ((m = s.match(/^Pagamento de boleto efetuado\s*-?\s*(.+)$/i))) return `Boleto ${tc(m[1].trim())}`;
@@ -2485,7 +2558,7 @@ function restore(copies){ copies.forEach(c => { const i = ED.rows.findIndex(r =>
 
 /* ── lista ── */
 function edFiltered(){ const f = ED_CHIPS.find(c => c[0] === ED.chip)[2], q = edNd(ED.q), words = q ? q.split(' ') : [];
-  let rows = ED.rows.filter(r => f(r) && (ED.showExcl || ED.chip === 'editados' || !excl(r)) && (!ED.year || edIso(r.data).startsWith(ED.year)));
+  let rows = ED.rows.filter(r => edAno(r) && f(r) && (ED.showExcl || ED.chip === 'editados' || !excl(r)) && (!ED.year || edIso(r.data).startsWith(ED.year)));
   if (words.length) rows = rows.filter(r => { const s = edNd([isoBR(edIso(r.data)), r.descricao, r.descricao_original, r.categoria, r.subcategoria, r.forma_pagamento, r.tipo === 'Recebido' ? 'entrada' : 'gasto', edNum(r.valor) != null ? edNum(r.valor).toFixed(2) + ' ' + qBR(Math.abs(edNum(r.valor))) : ''].join(' ')); return words.every(w => s.includes(w)); });
   const key = ED.sort;
   rows.sort(key === 'val' ? (a, b) => Math.abs(edNum(b.valor) || 0) - Math.abs(edNum(a.valor) || 0) : key === 'old' ? (a, b) => edIso(a.data).localeCompare(edIso(b.data)) : (a, b) => edIso(b.data).localeCompare(edIso(a.data)));
@@ -2495,10 +2568,9 @@ function catCell(r){ if (!r.categoria) return '<span class="ed-pill warn">Sem ca
   return `<span class="ed-cat${pend(r) ? ' warn' : ''}">${esc(r.categoria)}</span>${r.subcategoria ? `<span class="ed-sub">${esc(r.subcategoria)}</span>` : ''}`; }
 function edBadge(){ document.querySelectorAll('[data-page="editar"]').forEach(b => b.classList.toggle('has-dot', ED.n > 0)); }
 function renderEditor(){
-  const all = ED.rows, counts = ED_CHIPS.map(([k, , f]) => [k, all.filter(r => f(r) && (ED.showExcl || k === 'editados' || !excl(r)) && (!ED.year || edIso(r.data).startsWith(ED.year)))]);
+  const all = ED.rows.filter(edAno), counts = ED_CHIPS.map(([k, , f]) => [k, all.filter(r => f(r) && (ED.showExcl || k === 'editados' || !excl(r)) && (!ED.year || edIso(r.data).startsWith(ED.year)))]);
   const sem = counts[0][1], semV = sum(sem.filter(r => r.tipo !== 'Recebido'), r => Math.abs(edNum(r.valor) || 0));
-  $('edHero').innerHTML = `<div class="hero-txt"><h2 class="hero-h">${sem.length ? `Faltam informações em <strong>${sem.length.toLocaleString('pt-BR')} ${sem.length === 1 ? 'lançamento' : 'lançamentos'}</strong>${semV ? `, somando <strong>${fmt0(semV)}</strong>` : ''}.` : 'Tudo classificado. <strong>Nenhum lançamento pendente.</strong>'}</h2>
-    <p class="hero-p">Toque numa linha para dizer o que foi. Quando várias linhas vêm do mesmo lugar, dá para preencher todas de uma vez.</p></div>`;
+  $('edHero').hidden = true; // as contagens ficam nas abas dos cartões
   // situação do salvamento
   const fileName = HANDLE ? HANDLE.name : 'Controle_Financeiro.xlsx';
   $('edSave').innerHTML = ED.n ? `<div class="ed-save-txt"><span class="ed-dot"></span><div><b>${ED.n} ${ED.n === 1 ? 'alteração ainda não salva' : 'alterações ainda não salvas'} na planilha</b><span>Já aparecem no dashboard e ficam guardadas neste ${matchMedia('(max-width:760px)').matches ? 'celular' : 'navegador'}.</span></div></div><button type="button" class="btn-pri" data-ed="save">${'Salvar no Google Drive'}</button>`
@@ -2513,7 +2585,8 @@ function renderEditor(){
     return `<button type="button" class="ed-chip${ED.chip === k ? ' on' : ''}" data-ed="chip" data-v="${k}" aria-pressed="${ED.chip === k}">${esc(lbl)}<b>${rows.length.toLocaleString('pt-BR')}</b></button>`; }).join('');
   // ano
   const ys = [...new Set(all.map(r => edIso(r.data).slice(0, 4)).filter(Boolean))].sort().reverse();
-  const ysel = $('edYear'); ysel.innerHTML = '<option value="">Todos os anos</option>' + ys.map(y => `<option value="${y}"${ED.year === y ? ' selected' : ''}>${y}</option>`).join('');
+  if (ED.year && !ys.includes(ED.year)) ED.year = '';
+  const ysel = $('edYear'); ysel.closest('.field').hidden = ys.length < 2; ysel.innerHTML = '<option value="">Todos os anos</option>' + ys.map(y => `<option value="${y}"${ED.year === y ? ' selected' : ''}>${y}</option>`).join('');
   $('edSort').value = ED.sort; $('edExcl').checked = ED.showExcl;
   // linhas
   const rows = edFiltered(), vis = rows.slice(0, ED.limit), allSel = rows.length && rows.every(r => ED.sel.has(r._id));
@@ -2533,14 +2606,14 @@ function renderEditor(){
   // barra de seleção
   const n = ED.sel.size; $('edBulk').hidden = !n;
   if (n) $('edBulkTxt').textContent = `${n} ${n === 1 ? 'linha selecionada' : 'linhas selecionadas'}`;
-  edBadge();
+  edBadge(); if (typeof renderDeck === 'function') renderDeck();
 }
 
 /* ── painel de edição ── */
 const optHTML = (list, cur, extra) => (extra || '') + list.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
 function edOpen(mode, ids){ ED.mode = mode; ED.ids = ids || []; const d = $('edDrawer'), f = $('edForm'), one = mode === 'one' ? ED.rows.find(r => r._id === ED.ids[0]) : null, bulk = mode === 'bulk';
   const r = one || { tipo:'Gasto', categoria:'', subcategoria:'', descricao:'', valor:'', forma_pagamento:'', status:'valido', data:isoSerial((d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date())) };
-  const same = one ? ED.rows.filter(x => x._id !== one._id && sameKey(x) === sameKey(one)) : [];
+  const same = one ? ED.rows.filter(x => x._id !== one._id && edAno(x) && sameKey(x) === sameKey(one)) : [];
   const tipo = bulk ? (ED.rows.filter(x => ED.ids.includes(x._id)).every(x => x.tipo === 'Recebido') ? 'Recebido' : 'Gasto') : (r.tipo === 'Recebido' ? 'Recebido' : 'Gasto');
   $('edTitle').textContent = mode === 'new' ? 'Nova linha' : bulk ? `Editar ${ED.ids.length} linhas juntas` : 'Editar lançamento';
   const keep = bulk ? '<option value="__keep" selected>Deixar como está</option>' : '';
@@ -2593,7 +2666,7 @@ function edSubmit(){ const f = $('edForm'), bulk = ED.mode === 'bulk', g = n => 
     edApply(r, ch); ED.rows.push(r); edClose(); edCommit('Linha adicionada.', () => { ED.rows = ED.rows.filter(x => x._id !== r._id); sheetBack(sh0); }); return; }
   let targets = ED.rows.filter(r => ED.ids.includes(r._id));
   if (!bulk && f.querySelector('input[name=scope]:checked') && f.querySelector('input[name=scope]:checked').value === 'same') {
-    const one = targets[0], k = sameKey(one), others = ED.rows.filter(x => x._id !== one._id && sameKey(x) === k), common = {}; ['descricao', 'categoria', 'subcategoria', 'status'].forEach(x => { if (ch[x] !== undefined) common[x] = ch[x]; });
+    const one = targets[0], k = sameKey(one), others = ED.rows.filter(x => x._id !== one._id && edAno(x) && sameKey(x) === k), common = {}; ['descricao', 'categoria', 'subcategoria', 'status'].forEach(x => { if (ch[x] !== undefined) common[x] = ch[x]; });
     const before = snap([one].concat(others)); edApply(one, ch); others.forEach(x => edApply(x, common));
     if (f.rule && f.rule.checked && ch.categoria) edAddRule(one, ch.categoria, ch.subcategoria);
     edClose(); edCommit(`${others.length + 1} linhas atualizadas.`, () => { restore(before); sheetBack(sh0); }); return; }
@@ -2862,6 +2935,138 @@ COL.val.cell = t => t.t === 'Recebido' ? `<span class="amt-in">+ ${fmt(t.v)}</sp
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const dayLabel = iso => { const d = new Date(iso + 'T12:00:00'), hoje = new Date(); const h = diaLocal(), o = diaLocal(Date.now() - 864e5);
   if (iso === h) return 'Hoje'; if (iso === o) return 'Ontem'; return `${cap(DIAS[d.getDay()])}, ${d.getDate()} de ${M_PT[d.getMonth() + 1]}${d.getFullYear() !== hoje.getFullYear() ? ' de ' + d.getFullYear() : ''}`; };
+/* ═══════════════ CARTÕES PARA CLASSIFICAR (estilo Tinder) ═══════════════
+   Duas filas, só de 2026 em diante:
+   - Pendentes: lançamentos sem categoria (ou com subcategoria "A classificar");
+   - Revisar: lançamentos que já têm categoria e você ainda não conferiu.
+   Arrastar para a direita (ou ✓) salva o que está no cartão e traz o próximo.
+   Arrastar para a esquerda (ou ✕) deixa para depois: o cartão vai para o fim da fila
+   e volta quando os outros acabarem. A ordem do "depois" fica guardada no aparelho. */
+const DK = { aba:'pend', draft:null, hist:[], front:null, ignoraToque:0 };
+const DK_FORA = ['A classificar', 'Pix sem Classificação', 'Cartões sem Detalhe'];
+const DK_SKIP = 'nv-dk-depois';
+const dkSkips = () => { try { return JSON.parse(localStorage.getItem(DK_SKIP) || '{}') || {}; } catch (e) { return {}; } };
+const dkSetSkip = (k, ts) => { try { const o = dkSkips(); if (ts) o[k] = ts; else delete o[k]; localStorage.setItem(DK_SKIP, JSON.stringify(o)); } catch (e) {} };
+const dkKey = r => r.id_transacao ? 'id:' + r.id_transacao : [edIso(r.data), edNum(r.valor), r.descricao_original || r.descricao, r.forma_pagamento].join('|');
+const dkPend = r => edAno(r) && pend(r);
+const dkRev = r => edAno(r) && !excl(r) && !pend(r) && !r.editado_em;
+const dkFiltro = () => DK.aba === 'pend' ? dkPend : dkRev;
+function dkFila(aba){ const f = aba === 'pend' ? dkPend : dkRev, sk = dkSkips();
+  const rows = ED.rows.filter(f).sort((a, b) => (sk[dkKey(a)] || 0) - (sk[dkKey(b)] || 0) || edIso(b.data).localeCompare(edIso(a.data)) || Math.abs(edNum(b.valor) || 0) - Math.abs(edNum(a.valor) || 0));
+  if (DK.front) { const i = rows.findIndex(r => dkKey(r) === DK.front); if (i > 0) rows.unshift(rows.splice(i, 1)[0]); }
+  return rows; }
+const dkIguais = r => { const k = sameKey(r), f = dkFiltro(); return k ? ED.rows.filter(x => x !== r && f(x) && sameKey(x) === k) : []; };
+// categoria que você mais usou para a mesma descrição (em qualquer ano)
+function dkSugestao(r){ const k = sameKey(r), cnt = new Map(); if (!k) return null;
+  ED.rows.forEach(x => { if (x === r || excl(x) || pend(x) || x.tipo !== r.tipo || !x.categoria || DK_FORA.includes(x.categoria) || sameKey(x) !== k) return;
+    const c = x.categoria + '\u0001' + (x.subcategoria || ''); cnt.set(c, (cnt.get(c) || 0) + 1); });
+  let best = null, n = 0; cnt.forEach((v, c) => { if (v > n) { n = v; best = c; } });
+  return best ? { cat:best.split('\u0001')[0], sub:best.split('\u0001')[1] } : null; }
+// categorias e subcategorias na ordem de uso em 2026
+function dkRank(list, chave){ const f = new Map(); ED.rows.forEach(x => { if (edAno(x) && !pend(x)) { const v = chave(x); if (v) f.set(v, (f.get(v) || 0) + 1); } });
+  return list.filter(v => !DK_FORA.includes(v)).sort((a, b) => (f.get(b) || 0) - (f.get(a) || 0) || a.localeCompare(b, 'pt-BR')); }
+const dkCats = tipo => dkRank(catsOf(tipo), x => x.tipo === tipo ? x.categoria : null);
+const dkSubs = (tipo, cat) => dkRank(subsOf(tipo, cat), x => x.tipo === tipo && x.categoria === cat ? x.subcategoria : null);
+function dkDraft(r){ const k = dkKey(r); if (DK.draft && DK.draft.k === k) return DK.draft;
+  const p = DK.aba === 'pend', s = p ? dkSugestao(r) : null, ig = dkIguais(r);
+  const cat = s ? s.cat : (r.categoria && !DK_FORA.includes(r.categoria) ? r.categoria : ''), sub = s ? s.sub : (r.subcategoria && !DK_FORA.includes(r.subcategoria) ? r.subcategoria : '');
+  DK.draft = { k, cat, sub, sug:!!s, desc:'', nao:false, regra:false, todasCats:false,
+    todos: ig.length > 0 && (p || ig.every(x => x.categoria === r.categoria && x.subcategoria === r.subcategoria)) };
+  return DK.draft; }
+const dkBanco = fp => { const s = String(fp || '').replace(/^(conta|cart[aã]o de cr[eé]dito|cart[aã]o)\s*/i, '').trim(); return s || (/cart[aã]o de cr[eé]dito/i.test(fp || '') ? 'Nubank' : String(fp || '')); };
+const dkDia = iso => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? isoBR(iso) : d.toLocaleDateString('pt-BR', { weekday:'short', day:'2-digit', month:'2-digit' }).replace('.,', ','); };
+const DK_ICO = { x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>', ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>', back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>' };
+
+function renderDeck(){ const box = $('edDeck'); if (!box) return;
+  const filas = { pend:dkFila('pend'), rev:dkFila('rev') }, q = filas[DK.aba], r = q[0];
+  if (DK.draft && (!r || DK.draft.k !== dkKey(r))) DK.draft = null;
+  const tabs = `<div class="seg dk-tabs" role="tablist" aria-label="Fila de cartões">${[['pend', 'Pendentes'], ['rev', 'Revisar']].map(([k, l]) =>
+    `<button type="button" class="seg-btn" role="tab" data-dk="aba" data-v="${k}" aria-selected="${DK.aba === k}" aria-pressed="${DK.aba === k}">${l}<b>${filas[k].length.toLocaleString('pt-BR')}</b></button>`).join('')}</div>`;
+  if (!r) { box.innerHTML = tabs + `<div class="dk-vazio"><b>${DK.aba === 'pend' ? 'Nada pendente em 2026' : 'Tudo revisado'}</b><span>${DK.aba === 'pend' ? 'Quando chegar um lançamento sem categoria, ele aparece aqui.' : 'Você já conferiu todos os lançamentos de 2026 que têm categoria.'}</span></div>`; return; }
+  const novo = DK.ultimo !== dkKey(r); DK.ultimo = dkKey(r);
+  const d = dkDraft(r), ig = d && dkIguais(r), v = Math.abs(edNum(r.valor) || 0), rec = r.tipo === 'Recebido';
+  const titulo = r.descricao_original ? r.descricao : (shortDesc(r.descricao) || '(sem descrição)');
+  const bruto = r.descricao_original || ''; // o texto do banco só aparece quando você já deu outro nome
+  const cats = dkCats(r.tipo), top = d.todasCats ? cats : cats.slice(0, 6); if (d.cat && !top.includes(d.cat)) top.push(d.cat);
+  const subs = d.cat ? dkSubs(r.tipo, d.cat) : []; if (d.sub && d.cat && !subs.includes(d.sub)) subs.push(d.sub);
+  const chip = (tipo, val, on) => `<button type="button" class="dk-chip${on ? ' on' : ''}" data-dk="${tipo}" data-v="${esc(val)}" aria-pressed="${on}">${esc(val)}</button>`;
+  const pill = (k, on, txt) => `<label class="dk-pill${on ? ' on' : ''}"><input type="checkbox" data-dk="${k}"${on ? ' checked' : ''}><span>${txt}</span></label>`;
+  box.innerHTML = tabs + `<div class="dk-stack">
+    <article class="dk-card${novo ? ' entra' : ''}" id="dkCard" aria-label="Lançamento para ${DK.aba === 'pend' ? 'classificar' : 'conferir'}">
+      <i class="dk-stamp ok" aria-hidden="true">Salvar</i><i class="dk-stamp later" aria-hidden="true">Depois</i>
+      <header class="dk-top">${bankBadge(dkBanco(r.forma_pagamento), true)}<span class="dk-who"><b>${esc(r.forma_pagamento || '')}</b><small>${esc(dkDia(edIso(r.data)))}</small></span><button type="button" class="dk-mais" data-dk="mais">Mais opções</button></header>
+      <div class="dk-main"><div class="dk-tt"><h3>${esc(titulo)}</h3><b class="dk-val wl-money${rec ? ' in' : ''}">${rec ? '+' : ''}${fmt(v)}</b></div>${bruto ? `<p class="dk-raw">${esc(bruto)}</p>` : ''}</div>
+      <input class="dk-desc" type="text" data-dk="desc" value="${esc(d.desc)}" placeholder="${r.descricao_original ? 'O que foi: ' + esc(r.descricao) : 'O que foi? (opcional)'}" aria-label="O que foi" autocomplete="off" enterkeyhint="done">
+      <div class="dk-chips" role="group" aria-label="Categoria">${top.map(c => chip('cat', c, c === d.cat)).join('')}${!d.todasCats && cats.length > top.length ? `<button type="button" class="dk-chip more" data-dk="todas">Outras</button>` : ''}</div>
+      ${d.cat ? `<div class="dk-chips dk-subs" role="group" aria-label="Subcategoria">${subs.map(c => chip('sub', c, c === d.sub)).join('') || '<small class="dk-sem">Sem subcategoria cadastrada. Use Mais opções para criar.</small>'}</div>` : ''}
+      <div class="dk-pills">${ig.length ? pill('todos', d.todos, `Aplicar nas ${ig.length + 1} iguais <small class="wl-money">${fmt(v + sum(ig, x => Math.abs(edNum(x.valor) || 0)))}</small>`) : ''}${pill('nao', d.nao, 'Não conta')}${pill('regra', d.regra, 'Sempre classificar assim')}</div>
+    </article>${q.length > 1 ? '<div class="dk-next" aria-hidden="true"></div>' : ''}</div>
+    <div class="dk-acts">
+      <button type="button" class="dk-btn later" data-dk="depois" aria-label="Deixar para depois">${DK_ICO.x}</button>
+      <button type="button" class="dk-btn back" data-dk="voltar" aria-label="Desfazer o último"${DK.hist.length ? '' : ' disabled'}>${DK_ICO.back}</button>
+      <button type="button" class="dk-btn ok" data-dk="salvar" aria-label="${DK.aba === 'pend' ? 'Salvar e ir para o próximo' : 'Está certo, ir para o próximo'}">${DK_ICO.ok}</button>
+    </div>`; }
+
+/* ── ações ── */
+function dkMove(c, dx, volta){ c.style.transition = volta ? 'transform .28s cubic-bezier(.34,1.36,.5,1)' : 'none'; c.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 24}deg)` : '';
+  const o = Math.min(1, Math.abs(dx) / 110); c.style.setProperty('--ok', dx > 0 ? o : 0); c.style.setProperty('--later', dx < 0 ? o : 0); }
+function dkVoa(dir, depois){ const c = $('dkCard'); if (!c || REDUCED) { depois(); return; }
+  c.style.transition = 'transform .22s ease-in, opacity .22s ease-in'; c.style.setProperty(dir > 0 ? '--ok' : '--later', 1);
+  c.style.transform = `translateX(${dir * 120}%) rotate(${dir * 14}deg)`; c.style.opacity = '0'; setTimeout(depois, 190); }
+function dkTreme(c){ if (!c) return; dkMove(c, 0, true); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+function dkSalvar(){ const r = dkFila(DK.aba)[0]; if (!r) return; const d = dkDraft(r);
+  if (!d.nao && (!d.cat || !d.sub)) { dkTreme($('dkCard')); edToast(d.cat ? 'Escolha a subcategoria.' : 'Escolha a categoria, ou marque que não conta.'); return; }
+  dkVoa(1, () => {
+    const alvo = [r].concat(d.todos ? dkIguais(r) : []), ch = {};
+    if (d.desc.trim()) ch.descricao = d.desc.trim();
+    if (d.cat && d.sub) { ch.categoria = d.cat; ch.subcategoria = d.sub; }
+    ch.status = d.nao ? 'excluido' : 'valido';
+    const sh0 = sheetSnap(), before = snap(alvo), k = dkKey(r);
+    if (ch.categoria) edEnsureCat(r.tipo, ch.categoria, ch.subcategoria);
+    alvo.forEach(x => edApply(x, ch));
+    if (d.regra && ch.categoria) edAddRule(r, ch.categoria, ch.subcategoria);
+    const skips = alvo.map(x => [dkKey(x), dkSkips()[dkKey(x)] || 0]); skips.forEach(([kk]) => dkSetSkip(kk, 0));
+    const undo = () => { if (undo.feito) return; undo.feito = true; restore(before); sheetBack(sh0); skips.forEach(([kk, ts]) => dkSetSkip(kk, ts)); DK.front = k; DK.draft = null; };
+    DK.hist.push(() => { if (undo.feito) return false; undo(); edWriteSheet(); ED.n = Math.max(0, ED.n - 1); edReparse(); edSaveDraft(); edToast('Desfeito.'); return true; });
+    DK.draft = null; if (DK.front === k) DK.front = null;
+    const msg = DK.aba === 'pend' ? (alvo.length > 1 ? `${alvo.length} lançamentos classificados.` : 'Classificado.') : (alvo.length > 1 ? `${alvo.length} lançamentos conferidos.` : 'Conferido.');
+    edCommit(msg, undo); }); }
+function dkDepois(){ const r = dkFila(DK.aba)[0]; if (!r) return; const k = dkKey(r), prev = dkSkips()[k] || 0;
+  dkVoa(-1, () => { dkSetSkip(k, Date.now()); DK.draft = null; if (DK.front === k) DK.front = null;
+    DK.hist.push(() => { dkSetSkip(k, prev); DK.front = k; DK.draft = null; renderDeck(); return true; }); renderDeck(); }); }
+function dkVoltar(){ while (DK.hist.length) { if (DK.hist.pop()()) return; } renderDeck(); }
+
+/* ── toques, teclado e arrastar ── */
+document.addEventListener('click', e => { const el = e.target.closest('[data-dk]'); if (!el || !$('edDeck').contains(el)) return; const a = el.dataset.dk, d = DK.draft;
+  if (a === 'aba') { if (DK.aba !== el.dataset.v) { DK.aba = el.dataset.v; DK.draft = null; renderDeck(); } return; }
+  if (a === 'salvar') { dkSalvar(); return; }
+  if (a === 'depois') { dkDepois(); return; }
+  if (a === 'voltar') { dkVoltar(); return; }
+  if (a === 'mais') { const r = dkFila(DK.aba)[0]; if (r) edOpen('one', [r._id]); return; }
+  if (!d) return;
+  const r = dkFila(DK.aba)[0];
+  if (a === 'cat' && r) { d.cat = el.dataset.v; const s = dkSubs(r.tipo, d.cat); d.sub = s.includes(d.sub) ? d.sub : s.length === 1 ? s[0] : ''; d.sug = false; renderDeck(); return; }
+  if (a === 'sub') { d.sub = el.dataset.v; d.sug = false; renderDeck(); return; }
+  if (a === 'todas') { d.todasCats = true; renderDeck(); return; } });
+document.addEventListener('change', e => { const el = e.target, k = el.dataset && el.dataset.dk; if (!k || !DK.draft || !['nao', 'todos', 'regra'].includes(k)) return; DK.draft[k] = el.checked; const l = el.closest('.dk-pill'); if (l) l.classList.toggle('on', el.checked); });
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.dk === 'desc' && DK.draft) DK.draft.desc = e.target.value; });
+document.addEventListener('keydown', e => { if (STATE.page !== 'editar' || !$('dkCard') || !$('edDrawer').hidden) return;
+  if (e.target.closest && e.target.closest('input, select, textarea')) { if (e.key === 'Enter' && e.target.dataset.dk === 'desc') { e.preventDefault(); e.target.blur(); } return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); dkSalvar(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); dkDepois(); } });
+(function(){ let st = null;
+  document.addEventListener('pointerdown', e => { const c = e.target.closest('#dkCard'); if (!c || e.button > 0 || e.target.closest('input[type=text]')) return;
+    st = { c, x:e.clientX, y:e.clientY, t:performance.now(), dx:0, on:false, id:e.pointerId }; });
+  document.addEventListener('pointermove', e => { if (!st || e.pointerId !== st.id) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.on) { if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { st = null; return; } if (Math.abs(dx) < 10) return;
+      st.on = true; st.c.classList.add('drag'); try { st.c.setPointerCapture(e.pointerId); } catch (_) {} }
+    e.preventDefault(); st.dx = dx; dkMove(st.c, dx); }, { passive:false });
+  document.addEventListener('pointerup', e => { if (!st || e.pointerId !== st.id) return; const s = st; st = null; if (!s.on) return;
+    s.c.classList.remove('drag'); DK.ignoraToque = performance.now();
+    const vel = s.dx / Math.max(1, performance.now() - s.t), lim = s.c.offsetWidth * .3;
+    if (s.dx > lim || (vel > .6 && s.dx > 50)) dkSalvar(); else if (s.dx < -lim || (vel < -.6 && s.dx < -50)) dkDepois(); else dkMove(s.c, 0, true); });
+  document.addEventListener('pointercancel', () => { if (!st) return; const c = st.c, on = st.on; st = null; if (on) { c.classList.remove('drag'); dkMove(c, 0, true); } });
+  document.addEventListener('click', e => { if (DK.ignoraToque && performance.now() - DK.ignoraToque < 400 && e.target.closest('#dkCard')) { e.preventDefault(); e.stopPropagation(); } }, true);
+})();
 
 
 /* ═══════════════ VERSÃO CELULAR ═══════════════ */

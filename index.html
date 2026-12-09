@@ -928,20 +928,22 @@ details.ev-more .ev-body{margin-top:14px}
 .wl-stats small.wl-rend + small.wl-rend{margin-top:0}
 /* faturas viram botões: tocar abre as compras logo abaixo dos cartões */
 button.wl-bill{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding-right:28px;transition:border-color .15s,box-shadow .15s}
-button.wl-bill .bk-chev{position:absolute;right:12px;top:50%;margin-top:-4px;border-color:var(--muted);transform:rotate(-45deg)}
+button.wl-bill .bk-chev,.cc[open] button.wl-bill .bk-chev{position:absolute;right:12px;top:50%;margin-top:-4px;border-color:var(--muted);transform:rotate(-45deg)}
 button.wl-bill:hover{border-color:color-mix(in srgb,var(--bk,var(--pri)) 45%,var(--line))}
-button.wl-bill.on{border-color:var(--bk,var(--pri));box-shadow:0 0 0 1px var(--bk,var(--pri))}
 button.wl-bill:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-.fat-det{margin-top:12px;border-top:3px solid var(--bk);animation:bkDetIn .25s ease-out}
-.fat-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.fat-back{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
-.fat-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.fat-tit{min-width:0}.fat-tit b{display:block;font-size:15.5px}.fat-tit small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted)}
-.fat-tot{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.02em}
-.fat-list li{padding:10px 0}
+.cc-focus{scroll-margin-top:84px;animation:bkDetIn .25s ease-out}
+.cc-focus > .cc-banner{width:100%;border:0;font:inherit;cursor:pointer;text-align:left}
+.cc-focus > .cc-banner:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
+.cc-left{position:relative;z-index:1;display:flex;align-items:center;gap:10px;min-width:0}
+.cc-backi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.22);flex:none}
+.cc-backi svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fat-det{padding:4px 6px 0}
+.fat-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.fat-tit{min-width:0}.fat-tit b{display:block;font-size:16px;color:var(--ink)}.fat-tit small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.fat-tot{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.fat-list li{padding:11px 0}
 .fat-list .good{color:var(--good)}
 .fat-note{margin:10px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
-.fat-close{margin-top:12px;width:100%}
 .hide-money .fat-tot{filter:blur(7px)}
 
 /* ═══════════════ VERSÃO CELULAR (Galaxy S24 Ultra, 412 px) ═══════════════
@@ -2773,47 +2775,55 @@ function renderContas(){
           return li(r.tipo === 'MANUAL' ? r.nome : invNome(r), [r.tipo === 'MANUAL' ? r.emissor : fmtTaxa(r.taxa), r.vencimento ? 'vence ' + brDateY(r.vencimento) : ''].filter(Boolean).join(' · '), fmt(ofNum(r.saldo)), g > 0.5 ? `<small class="good wl-money">+${fmt0(g)}</small>` : ''); }))
       + sec('Cartão de crédito', kB.flatMap(c => { const band = bandeira(c), nome = `${band || 'Cartão'}${c.numero ? ' •••• ' + String(c.numero).slice(-4) : ''}`, tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lim = ofNum(c.limite);
           return [tem ? li(`${nome} · fatura fechada`, paga ? 'paga' : (c.fatura_fechada_vencimento ? 'vence ' + brDate(c.fatura_fechada_vencimento) : ''), fmt(ofNum(c.fatura_fechada))) : '',
-            li(`${nome} · ${tem ? 'fatura aberta' : 'limite usado'}`, c.fechamento ? 'fecha ' + brDate(c.fechamento) : '', fmt(tem ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo)))),
+            li(`${nome} · ${tem ? 'fatura em aberto' : 'limite usado'}`, c.fechamento ? 'fecha ' + brDate(c.fechamento) : '', fmt(tem ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo)))),
             lim ? li(`${nome} · disponível`, '', fmt0(ofNum(c.limite_disponivel)), `<small class="wl-money">de ${fmt0(lim)}</small>`) : ''].filter(Boolean); }))
       || '<p class="bk-det-empty">O banco não mandou detalhes desta conta.</p>'; }
-  $('wealthCards').innerHTML = !cardsF.length ? '' : `<div class="panel cc-sum"><p class="cc-big">Você usou <b class="wl-money">${fmt0(usadoT)}</b> do limite dos cartões${nB > 1 ? ` em ${nB} bancos` : ''}</p>
+  const foco = FAT && cardsF.find(c => ccKey(c) === FAT.k);
+  $('wealthCards').innerHTML = !cardsF.length ? '' : foco ? fatFoco(foco) : `<div class="panel cc-sum"><p class="cc-big">Você usou <b class="wl-money">${fmt0(usadoT)}</b> do limite dos cartões${nB > 1 ? ` em ${nB} bancos` : ''}</p>
       ${limT ? `<div class="cc-bar"><i style="width:${Math.min(100, usadoT / limT * 100).toFixed(2)}%"></i></div><p class="cc-lim wl-money">Limite total de ${fmt0(limT)} · disponível ${fmt0(sum(cardsF, c => ofNum(c.limite_disponivel)))}</p>` : ''}</div>
     <div class="cc-list">${cardsF.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(c => { const lim = ofNum(c.limite), usado = Math.max(0, ofNum(c.saldo)), tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lg = ofLogo(c.banco), band = bandeira(c);
-      return `<details class="cc" style="--bk:${bankColor(c.banco)}"${FAT && FAT.k === ccKey(c) ? ' open' : ''}><summary>
-        <div class="cc-banner"><span class="cc-logo">${lg ? `<img src="${esc(lg)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=${esc(JSON.stringify(c.banco))}">` : esc(c.banco)}</span>${c.numero ? `<span class="cc-num">${band ? esc(band) + ' ' : ''}•••• ${esc(String(c.numero).slice(-4))}</span>` : ''}</div>
+      return `<details class="cc" data-cc="${esc(ccKey(c))}" style="--bk:${bankColor(c.banco)}"${CC_OPEN === ccKey(c) ? ' open' : ''}><summary>
+        <div class="cc-banner">${ccBanner(c)}</div>
         <div class="cc-info"><span class="cc-name"><b>${esc(c.banco)}</b><small>${esc(quandoB(c))}</small></span><span class="cc-val"><b class="wl-money">${fmt0(usado)}</b>${lim ? `<small class="wl-money">de ${fmt0(lim)}</small>` : ''}</span><i class="bk-chev" aria-hidden="true"></i></div></summary>
         <div class="wl-bills">
-          <button type="button" class="wl-bill${tem && !paga ? ' due' : ''}${FAT && FAT.k === ccKey(c) && FAT.q === 'fechada' ? ' on' : ''}" data-fat="${esc(ccKey(c))}|fechada"><span>Fatura fechada</span><b class="wl-money">${tem ? fmt(ofNum(c.fatura_fechada)) : '-'}</b><small>${tem ? (paga ? 'paga' : `vence ${brDate(c.fatura_fechada_vencimento)}`) : (c.vencimento ? `vencimento ${brDate(c.vencimento)}` : 'sem dado ainda')}</small><i class="bk-chev" aria-hidden="true"></i></button>
-          <button type="button" class="wl-bill${FAT && FAT.k === ccKey(c) && FAT.q === 'aberta' ? ' on' : ''}" data-fat="${esc(ccKey(c))}|aberta"><span>${tem ? 'Fatura aberta' : 'Limite usado'}</span><b class="wl-money">${fmt(tem ? ofNum(c.fatura_aberta) : usado)}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : (tem ? 'compras depois do fechamento' : '')}</small><i class="bk-chev" aria-hidden="true"></i></button>
-        </div>${lim ? `<p class="cc-lim wl-money">Disponível ${fmt0(ofNum(c.limite_disponivel))} de ${fmt0(lim)}</p>` : ''}</details>`; }).join('')}</div>${fatHTML(cardsF)}`;
+          <button type="button" class="wl-bill${tem && !paga ? ' due' : ''}" data-fat="${esc(ccKey(c))}|fechada"><span>Fatura fechada</span><b class="wl-money">${tem ? fmt(ofNum(c.fatura_fechada)) : '-'}</b><small>${tem ? (paga ? 'paga' : `vence ${brDate(c.fatura_fechada_vencimento)}`) : (c.vencimento ? `vencimento ${brDate(c.vencimento)}` : 'sem dado ainda')}</small><i class="bk-chev" aria-hidden="true"></i></button>
+          <button type="button" class="wl-bill" data-fat="${esc(ccKey(c))}|aberta"><span>${tem ? 'Fatura em aberto' : 'Limite usado'}</span><b class="wl-money">${fmt(tem ? ofNum(c.fatura_aberta) : usado)}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : ''}</small><i class="bk-chev" aria-hidden="true"></i></button>
+        </div></details>`; }).join('')}</div>`;
 }
 // chave de um cartão (banco, forma e final) e o painel com as compras da fatura escolhida
 const bandeira = c => { const b = String(c.bandeira || '').toLowerCase(); return b.includes('master') ? 'Mastercard' : b.includes('visa') ? 'Visa' : b.includes('elo') ? 'Elo' : b.includes('amex') || b.includes('american') ? 'Amex' : b.includes('hiper') ? 'Hipercard' : ''; };
 const ccKey = c => `${c.banco}~${c.forma_pagamento || ''}~${String(c.numero || '').slice(-4)}`;
 let FAT = null;
-function fatHTML(cardsF){ if (!FAT) return ''; const c = cardsF.find(x => ccKey(x) === FAT.k); if (!c) return '';
+let CC_OPEN = '';
+const ccLogo = c => { const lg = ofLogo(c.banco); return `<span class="cc-logo">${lg ? `<img src="${esc(lg)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=${esc(JSON.stringify(c.banco))}">` : esc(c.banco)}</span>`; };
+const ccNum = c => { const band = bandeira(c); return c.numero ? `<span class="cc-num">${band ? esc(band) + ' ' : ''}•••• ${esc(String(c.numero).slice(-4))}</span>` : ''; };
+const ccBanner = c => ccLogo(c) + ccNum(c);
+// cartão em foco: só o card do banco e, logo abaixo, as compras da fatura escolhida; tocar no card volta para a lista
+function fatFoco(c){
   const rows = ((X.OF && X.OF.fat) || []).filter(r => r.banco === c.banco && (r.forma_pagamento || '') === (c.forma_pagamento || '') && String(r.numero || '').slice(-4) === String(c.numero || '').slice(-4) && r.fatura === FAT.q)
     .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
-  const fech = FAT.q === 'fechada', tot = fech ? ofNum(c.fatura_fechada) : ofNum(c.fatura_aberta), soma = sum(rows, r => ofNum(r.valor)), band = bandeira(c);
+  const fech = FAT.q === 'fechada', tem = ofHas(c.fatura_fechada), tot = fech ? ofNum(c.fatura_fechada) : (tem ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo))), soma = sum(rows, r => ofNum(r.valor)), falta = tot - soma;
   const dia = d => { const m = String(d || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}` : ''; };
-  const sub = fech ? (c.fatura_fechada_paga === 'sim' ? 'Paga' : (c.fatura_fechada_vencimento ? `Vence ${brDate(c.fatura_fechada_vencimento)}` : '')) : 'Compras depois do fechamento';
-  return `<div class="panel fat-det" id="fatDet" style="--bk:${bankColor(c.banco)}">
-    <div class="fat-head"><button type="button" class="fat-back" data-fat-close aria-label="Voltar para os cartões"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <div class="fat-tit"><b>Fatura ${fech ? 'fechada' : 'aberta'}</b><small>${esc(c.banco)}${c.numero ? ` · ${band ? esc(band) + ' ' : ''}•••• ${esc(String(c.numero).slice(-4))}` : ''}${sub ? ' · ' + esc(sub) : ''}</small></div>
-      <b class="fat-tot wl-money">${fmt(tot)}</b></div>
-    ${rows.length ? `<ul class="wl-list fat-list">${rows.map(r => `<li><span class="wl-li-main"><b title="${esc(r.descricao)}">${esc(String(r.descricao || '').replace(/ - Parcela \d+\/\d+$/, ''))}</b><small>${esc([dia(r.data), r.parcela ? 'parcela ' + r.parcela : '', r.categoria || '', r.status === 'pendente' ? 'pendente' : ''].filter(Boolean).join(' · '))}</small></span><span class="wl-li-val"><b class="wl-money${ofNum(r.valor) < 0 ? ' good' : ''}">${ofNum(r.valor) < 0 ? '−' : ''}${fmt(Math.abs(ofNum(r.valor)))}</b></span></li>`).join('')}</ul>
-      ${Math.abs(soma - tot) > 1 ? `<p class="fat-note wl-money">As compras listadas somam ${fmt(soma)}.</p>` : ''}`
-      : `<p class="fat-note">${(X.OF && X.OF.fat && X.OF.fat.length) || !fech ? 'Nenhuma compra nesta fatura até a última atualização.' : 'O detalhe das compras aparece a partir da próxima rodada do robô.'}</p>`}
-    <button type="button" class="btn-ghost fat-close" data-fat-close>Voltar para os cartões</button></div>`; }
+  const sub = fech ? (c.fatura_fechada_paga === 'sim' ? 'Paga' : (c.fatura_fechada_vencimento ? `Vence ${brDate(c.fatura_fechada_vencimento)}` : '')) : (c.fechamento ? `Fecha ${brDate(c.fechamento)}` : '');
+  const nota = !rows.length ? '' : falta > 1 ? `${fmt(falta)} do total ainda não veio detalhado pelo banco.` : falta < -1 ? `As compras listadas somam ${fmt(soma)}.` : '';
+  return `<div class="cc cc-focus" style="--bk:${bankColor(c.banco)}">
+    <button type="button" class="cc-banner" data-fat-close aria-label="Voltar para os cartões"><span class="cc-left"><i class="cc-backi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></i>${ccLogo(c)}</span>${ccNum(c)}</button>
+    <div class="fat-det" id="fatDet">
+      <div class="fat-head"><div class="fat-tit"><b>Fatura ${fech ? 'fechada' : 'em aberto'}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><b class="fat-tot wl-money">${fmt(tot)}</b></div>
+      ${rows.length ? `<ul class="wl-list fat-list">${rows.map(r => `<li><span class="wl-li-main"><b title="${esc(r.descricao)}">${esc(String(r.descricao || '').replace(/ - Parcela \d+\/\d+$/, ''))}</b><small>${esc([dia(r.data), r.parcela ? 'parcela ' + r.parcela : '', r.categoria || ''].filter(Boolean).join(' · '))}</small></span><span class="wl-li-val"><b class="wl-money${ofNum(r.valor) < 0 ? ' good' : ''}">${ofNum(r.valor) < 0 ? '−' : ''}${fmt(Math.abs(ofNum(r.valor)))}</b></span></li>`).join('')}</ul>`
+        : `<p class="fat-note">${(X.OF && X.OF.fat && X.OF.fat.length) || !fech ? 'Nenhuma compra nesta fatura até a última atualização.' : 'O detalhe das compras aparece a partir da próxima rodada do robô.'}</p>`}
+      ${nota ? `<p class="fat-note wl-money">${nota}</p>` : ''}
+    </div></div>`; }
 let WF = '', WO = '';
 document.addEventListener('click', e => { if (STATE.page !== 'contas') return;
-  const fa = e.target.closest('[data-fat]'); if (fa) { e.preventDefault(); const [k, q] = fa.dataset.fat.split('|'); FAT = FAT && FAT.k === k && FAT.q === q ? null : { k, q }; renderContas();
-    const p = $('fatDet'); if (p) p.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
-  if (e.target.closest('[data-fat-close]')) { const k = FAT && FAT.k; FAT = null; renderContas(); const back = k && [...document.querySelectorAll('#wealthCards details.cc')].find(d => d.querySelector(`[data-fat^="${CSS.escape(k)}|"]`)); if (back) back.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  const fa = e.target.closest('[data-fat]'); if (fa) { e.preventDefault(); const [k, q] = fa.dataset.fat.split('|'); FAT = { k, q }; CC_OPEN = k; renderContas();
+    const f = document.querySelector('.cc-focus'); if (f) f.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+  if (e.target.closest('[data-fat-close]')) { FAT = null; renderContas(); const back = CC_OPEN && document.querySelector(`#wealthCards details.cc[data-cc="${CSS.escape(CC_OPEN)}"]`); if (back) back.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
   if (e.target.closest('#bkDet') && WO) { const n = WO; WO = ''; renderContas(); const cd = document.querySelector(`.bk-card[data-wo="${CSS.escape(n)}"]`); if (cd && cd.getBoundingClientRect().top < 80) cd.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
   const f = e.target.closest('[data-wf]'); if (f) { WF = WF === f.dataset.wf ? '' : f.dataset.wf; WO = ''; FAT = null; renderContas(); return; }
   const o = e.target.closest('[data-wo]'); if (o) { WO = WO === o.dataset.wo ? '' : o.dataset.wo; renderContas();
     const it = WO && document.querySelector('.bk-item.open'); if (it) { const r = it.getBoundingClientRect(); if (r.bottom > innerHeight - 90) window.scrollBy({ top:Math.min(r.bottom - innerHeight + 110, r.top - 140), behavior:'smooth' }); } } });
+document.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.cc[data-cc]')) return; const k = d.dataset.cc; if (d.open) CC_OPEN = k; else if (CC_OPEN === k) CC_OPEN = ''; }, true);
 PAGES.contas = { title:'Contas e investimentos', sub:'', fn:renderContas };
 
 /* ═══════════════ OCULTAR VALORES (como no app do banco) ═══════════════ */

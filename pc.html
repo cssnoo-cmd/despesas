@@ -1725,8 +1725,12 @@ function monthChart(key, canvasId, axis, series, o = {}){
     plugins:{ legend:legendCfg(window.innerWidth < 560), tooltip:{ ...TIPB(), filter:it => it.parsed.y !== 0 && it.parsed.y != null,
       callbacks:{ title:items => axis[items[0].dataIndex].title || items[0].label, label:c => ` ${c.dataset.label}  ${fmtS(c.parsed.y)}`,
         footer:items => { const i = items[0].dataIndex, f = o.footer ? o.footer(i) : []; const l = (Array.isArray(f) ? f : (f ? [f] : [])).slice(0, 1); if (axis[i].warn) l.push('Atenção: ' + axis[i].warn); return l; } } } },
-    scales:{ x:{ stacked:true, grid:{display:false}, border:{display:false}, ticks:{ color:T().tick, maxRotation:0, autoSkip:true } }, y:{ stacked:true, border:{display:false, dash:[3, 4]}, ticks:{ callback:v => fmtK(v), maxTicksLimit:6 }, grid:{ color:T().grid } } } } });
+    scales:{ x:{ stacked:true, grid:{display:false}, border:{display:false}, ticks:{ color:T().tick, maxRotation:0, ...TICK_FIM } }, y:{ stacked:true, border:{display:false, dash:[3, 4]}, ticks:{ callback:v => fmtK(v), maxTicksLimit:6 }, grid:{ color:T().grid } } } } });
 }
+// rótulos dos meses: quando não cabem todos, pula de trás para frente, para o mês mais recente (o atual) sempre aparecer
+const TICK_FIM = { autoSkip:false, callback(v, i, ts){ const lab = this.getLabelForValue(v), labs = ts.map(t => String(this.getLabelForValue(t.value)));
+  const lw = Math.max(...labs.map(l => l.length)) * 6.8 + 10, passo = Math.max(1, Math.ceil(ts.length * lw / Math.max(80, (this.width || 300) * .86)));
+  return (ts.length - 1 - i) % passo === 0 ? lab : ''; } };
 function growBars(){ void document.body.offsetWidth; document.querySelectorAll('[data-w]').forEach(e => { e.style.width = e.dataset.w + '%'; }); document.querySelectorAll('[data-fg]').forEach(e => { e.style.flexGrow = e.dataset.fg; }); }
 function monthAxis(toKey = 0, warnOn = true){
   let list;
@@ -1871,7 +1875,7 @@ function renderEv(){
           setTimeout(() => $('tblMain').closest('.panel').scrollIntoView({ behavior:'smooth', block:'start' }), 80); }, 0); },
       plugins:{ legend:{ display:false }, tooltip:{ ...TIPB(), filter:it => it.dataset.label === 'Gasto',
       callbacks:{ title:items => kLabel(ks[items[0].dataIndex]), label:c => `Gasto: ${fmt(c.parsed.y)}`, footer:items => { if (!temMeta) return []; const v = vals[items[0].dataIndex], d = evDelta(v, meta); return [`${d.txt} ${d.up ? 'acima' : 'abaixo'} da meta (${fmt0(Math.abs(v - meta))})`]; } } } },
-      scales:{ x:{ grid:{ display:false }, border:{ display:false }, ticks:{ maxRotation:0, autoSkip:true } }, y:{ beginAtZero:true, border:{ display:false }, ticks:{ callback:v => fmtK(v), maxTicksLimit:5 }, grid:{ color:T().grid } } } } });
+      scales:{ x:{ grid:{ display:false }, border:{ display:false }, ticks:{ maxRotation:0, ...TICK_FIM } }, y:{ beginAtZero:true, border:{ display:false }, ticks:{ callback:v => fmtK(v), maxTicksLimit:5 }, grid:{ color:T().grid } } } } });
   // onde mais gastou (segue os filtros de ano e mês)
   const d = filt(['cat', 'sub']).filter(t => t.ev), top = group(d, t => norm(t.desc)).slice(0, 5);
   $('evTopTitle').textContent = `Onde mais gastou · ${periodPhrase().replace(/^Em /, '').replace(/^Somando todos os anos, em /, '')} (${fmt0(sum(d))})`;
@@ -2016,7 +2020,7 @@ function renderProj(){
       { label:'Meta', data:sv.map(() => X.META), borderColor:T().good, borderDash:[6, 5], borderWidth:2, pointRadius:0, fill:false }] }, plugins:[LEGEND_GAP],
     options:{ ...BASE_OPTS(), plugins:{ legend:legendCfg(window.innerWidth < 560), tooltip:{ ...TIPF(), callbacks:{ title:items => items[0].dataIndex === 0 ? 'Hoje' : kLabel(fut[items[0].dataIndex - 1]), label:c => `${c.dataset.label}: ${fmt(c.parsed.y)}`,
       } } },
-      scales:{ x:{ grid:{display:false}, border:{display:false}, ticks:{ maxRotation:0, autoSkip:true } }, y:{ border:{display:false, dash:[3, 4]}, ticks:{ callback:v => fmtK(v), maxTicksLimit:6 }, grid:{ color:T().grid } } } } });
+      scales:{ x:{ grid:{display:false}, border:{display:false}, ticks:{ maxRotation:0, ...TICK_FIM } }, y:{ border:{display:false, dash:[3, 4]}, ticks:{ callback:v => fmtK(v), maxTicksLimit:6 }, grid:{ color:T().grid } } } } });
   /* entradas x gastos mês a mês */
   const k0 = Math.floor(X.MESATUAL / 100 - 1) * 100 + 1, mks = ks.filter(k => k >= k0 && k <= X.FIM);
   const ax = mks.map(k => ({ k, m:k % 100, future:k > X.MESATUAL, label:kShort(k) + (incompleto(k) ? '*' : ''), title:kLabel(k) + (k > X.MESATUAL ? ' (previsto)' : ''), warn:incompleto(k) ? cap(incompleto(k)) : '' }));
@@ -2133,7 +2137,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Ob
    1) muda a linha na planilha em memória e recalcula o dashboard na hora;
    2) fica guardada neste navegador (IndexedDB) até você salvar na planilha.
    O texto original do banco vai para a coluna descricao_original, para as próximas importações continuarem reconhecendo a linha. */
-const ED = { wb:null, headers:[], rows:[], cats:[], base:'', n:0, orphan:null, chip:'semclass', q:'', year:'', showExcl:false, sort:'date', sel:new Set(), limit:50, mode:null, ids:[], seq:0, undo:null };
+const ED = { wb:null, headers:[], rows:[], cats:[], base:'', n:0, apagados:new Set(), orphan:null, chip:'semclass', q:'', year:'', showExcl:false, sort:'date', sel:new Set(), limit:50, mode:null, ids:[], seq:0, undo:null };
 const ED_CHIPS = [
   ['semclass', 'Sem classificação', r => !excl(r) && (!r.categoria || ['A classificar', 'Pix sem Classificação'].includes(r.categoria) || r.subcategoria === 'A classificar')],
   ['geral', 'Compras em geral', r => !excl(r) && r.categoria === 'Compras' && r.subcategoria === 'Compras em geral'],
@@ -2176,13 +2180,14 @@ ED.load = wb => { ED.wb = wb; const ws = wb.Sheets.lancamentos; if (!ws) return;
   ED.sel.clear(); };
 
 /* grava as linhas de volta na aba, preservando largura das colunas e formatos */
-function edWriteSheet(){ const H = ED.headers, old = ED.wb.Sheets.lancamentos;
-  const ws = XLSX.utils.aoa_to_sheet([H].concat(ED.rows.map(r => H.map(h => r[h] === undefined ? null : r[h]))));
+function edWriteSheet(){ edEscreve(ED.wb, ED.headers, ED.rows); }
+function edEscreve(wb, H, rows){ const old = wb.Sheets.lancamentos;
+  const ws = XLSX.utils.aoa_to_sheet([H].concat(rows.map(r => H.map(h => r[h] === undefined ? null : r[h]))));
   const ci = H.indexOf('data'), vi = H.indexOf('valor');
-  for (let i = 1; i <= ED.rows.length; i++) { const d = ws[XLSX.utils.encode_cell({ r:i, c:ci })], v = ws[XLSX.utils.encode_cell({ r:i, c:vi })]; if (d && d.t === 'n') d.z = 'yyyy-mm-dd'; if (v && v.t === 'n') v.z = '0.00'; }
+  for (let i = 1; i <= rows.length; i++) { const d = ws[XLSX.utils.encode_cell({ r:i, c:ci })], v = ws[XLSX.utils.encode_cell({ r:i, c:vi })]; if (d && d.t === 'n') d.z = 'yyyy-mm-dd'; if (v && v.t === 'n') v.z = '0.00'; }
   if (old && old['!cols']) ws['!cols'] = old['!cols'];
-  ws['!autofilter'] = { ref:XLSX.utils.encode_range({ s:{ r:0, c:0 }, e:{ r:ED.rows.length, c:H.length - 1 } }) };
-  ED.wb.Sheets.lancamentos = ws; }
+  ws['!autofilter'] = { ref:XLSX.utils.encode_range({ s:{ r:0, c:0 }, e:{ r:rows.length, c:H.length - 1 } }) };
+  wb.Sheets.lancamentos = ws; }
 function edAppend(sheet, obj){ const ws = ED.wb.Sheets[sheet]; if (!ws) return; const H = XLSX.utils.sheet_to_json(ws, { header:1, range:0 })[0];
   XLSX.utils.sheet_add_aoa(ws, [H.map(h => obj[h] === undefined ? null : obj[h])], { origin:-1 }); }
 
@@ -2191,16 +2196,52 @@ function edReparse(){ try { X = parseBase(ED.wb); TX = X.tx; YEARS = [...new Set
     const last = TX.reduce((a, t) => t.iso > a ? t.iso : a, ''); $('navNote').textContent = `Dados até ${isoBR(last)}`;
     $('foot').textContent = ''; render(); } catch (err) { showError(err); } }
 let edDraftT = 0;
-function edSaveDraft(now){ clearTimeout(edDraftT); const go = () => idb.set('rascunho', { buf:wbBytes(), base:ED.base, n:ED.n, ts:Date.now() }); if (now) go(); else edDraftT = setTimeout(go, 700); }
+function edSaveDraft(now){ clearTimeout(edDraftT); const go = () => idb.set('rascunho', { buf:wbBytes(), base:ED.base, n:ED.n, apagados:[...ED.apagados], ts:Date.now() }); if (now) go(); else edDraftT = setTimeout(go, 700); }
 function edCommit(msg, undo){ edWriteSheet(); ED.n++; FONTE = 'suas edições, ainda não salvas na planilha'; edReparse(); edSaveDraft(); edToast(msg, undo); }
 
+/* ── juntar as suas edições numa versão mais nova da planilha ──
+   Quando o robô grava a planilha antes de você salvar, as suas edições não se perdem: cada linha que você editou
+   (tem editado_em) passa para a versão nova, a não ser que ela tenha uma edição mais recente da mesma linha.
+   Linhas que você criou entram, as que você apagou saem, e categorias e regras novas entram. */
+const edChave = r => r.id_transacao ? 'id:' + r.id_transacao : [edIso(r.data), edNum(r.valor), String(r.descricao_original || r.descricao || '').trim(), r.forma_pagamento || ''].join('|');
+function edChaves(rows){ const vis = new Map(), m = new Map(); rows.forEach(r => { const b = edChave(r), n = (vis.get(b) || 0) + 1; vis.set(b, n); m.set(b + '#' + n, r); }); return m; }
+const edDiaEd = v => { if (v == null || v === '') return 0; if (typeof v === 'number') return Math.floor(v); const m = String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? Math.floor(Date.UTC(+m[3], m[2] - 1, +m[1]) / 864e5) + 25569 : 0; };
+function edJunta(bufNovo, bufMeu, apagados){
+  const wb = XLSX.read(bufNovo, { type:'array', cellNF:true, cellStyles:true }), meu = XLSX.read(bufMeu, { type:'array' });
+  if (!wb.Sheets.lancamentos || !meu.Sheets.lancamentos) return { bytes:bufNovo, n:0 };
+  const H = (XLSX.utils.sheet_to_json(wb.Sheets.lancamentos, { header:1, range:0, blankrows:false })[0] || []).map(String);
+  ['descricao_original', 'editado_em'].forEach(h => { if (!H.includes(h)) H.push(h); });
+  let rows = XLSX.utils.sheet_to_json(wb.Sheets.lancamentos, { defval:null, raw:true });
+  const deles = edChaves(rows); let n = 0;
+  edChaves(XLSX.utils.sheet_to_json(meu.Sheets.lancamentos, { defval:null, raw:true })).forEach((m, k) => {
+    if (!m.editado_em) return; const r = deles.get(k);
+    if (!r) { const novo = {}; H.forEach(h => { novo[h] = m[h] === undefined ? null : m[h]; }); rows.push(novo); n++; return; }
+    if (edDiaEd(r.editado_em) > edDiaEd(m.editado_em)) return; // a versão nova já tem uma edição mais recente desta linha
+    let mudou = false; H.forEach(h => { if (h in m && !(m[h] == null && r[h] == null) && m[h] !== r[h]) { r[h] = m[h]; mudou = true; } }); if (mudou) n++; });
+  if (apagados && apagados.length) { const fora = new Set(apagados), sai = new Set(); edChaves(rows).forEach((r, k) => { if (fora.has(k)) sai.add(r); });
+    if (sai.size) { rows = rows.filter(r => !sai.has(r)); n += sai.size; } }
+  ['categorias', 'regras_categoria'].forEach(sh => { const a = meu.Sheets[sh], b = wb.Sheets[sh]; if (!a || !b) return;
+    const ja = new Set(XLSX.utils.sheet_to_json(b, { header:1, blankrows:false }).map(x => JSON.stringify(x)));
+    XLSX.utils.sheet_to_json(a, { header:1, blankrows:false }).forEach(x => { const t = JSON.stringify(x); if (!ja.has(t) && x.some(v => v != null && v !== '')) { XLSX.utils.sheet_add_aoa(b, [x], { origin:-1 }); ja.add(t); n++; } }); });
+  if (n) edEscreve(wb, H, rows);
+  return { bytes:n ? XLSX.write(wb, { type:'array', bookType:'xlsx', compression:true }) : bufNovo, n }; }
+
 /* ── origem da planilha e rascunho ── */
-async function edBootPick(buf){ ED.base = fpOf(buf); const dr = await idb.get('rascunho'), old = await idb.get('rascunho_antigo'); if (old && old.n) ED.orphan = old;
-  if (dr && dr.buf && dr.base === ED.base) { ED.n = dr.n || 0; FONTE = ED.n ? 'suas edições, ainda não salvas na planilha' : 'planilha com as suas edições'; return dr.buf; }
-  if (dr && dr.n) { ED.orphan = dr; idb.set('rascunho_antigo', dr); } if (dr) idb.del('rascunho'); return buf; }
-function edNewSource(buf){ if (ED.n > 0 && ED.wb) { const dr = { buf:wbBytes(), base:ED.base, n:ED.n, ts:Date.now() }; ED.orphan = dr; idb.set('rascunho_antigo', dr); }
-  idb.del('rascunho'); ED.base = fpOf(buf); ED.n = 0; }
-function startNew(buf){ edNewSource(buf); start(buf); }
+async function edBootPick(buf){ ED.base = fpOf(buf); const dr = await idb.get('rascunho'), old = await idb.get('rascunho_antigo');
+  if (dr && dr.buf && dr.base === ED.base && !(old && old.n)) { ED.n = dr.n || 0; ED.apagados = new Set(dr.apagados || []); FONTE = ED.n ? 'suas edições, ainda não salvas na planilha' : 'planilha com as suas edições'; return dr.buf; }
+  // edições feitas sobre uma versão anterior: entram na versão atual
+  let b = buf, n = 0; const ap = new Set();
+  for (const d of [old, dr]) { if (!d || !d.buf || !d.n) continue; try { const j = edJunta(b, d.buf, d.apagados || []); b = j.bytes; n += j.n; (d.apagados || []).forEach(k => ap.add(k)); } catch (e) { console.error(e); ED.orphan = d; } }
+  if (old) idb.del('rascunho_antigo'); if (dr) idb.del('rascunho');
+  if (n) { ED.n = n; ED.apagados = ap; FONTE = 'suas edições, ainda não salvas na planilha'; ED.juntou = n; }
+  return b; }
+function edNewSource(buf){ if (ED.n > 0 && ED.wb) { const dr = { buf:wbBytes(), base:ED.base, n:ED.n, apagados:[...ED.apagados], ts:Date.now() }; ED.orphan = dr; idb.set('rascunho_antigo', dr); }
+  idb.del('rascunho'); ED.base = fpOf(buf); ED.n = 0; ED.apagados = new Set(); }
+// versão nova da planilha (o robô gravou): se há edições não salvas, elas são juntadas na versão nova
+function startNew(buf){ if (!(ED.n > 0 && ED.wb)) { edNewSource(buf); start(buf); return 0; }
+  let j; try { j = edJunta(buf, wbBytes(), [...ED.apagados]); } catch (e) { console.error(e); edNewSource(buf); start(buf); return 0; }
+  ED.base = fpOf(buf); ED.n = j.n; if (!j.n) ED.apagados = new Set(); start(j.bytes); if (j.n) edSaveDraft(true); else idb.del('rascunho'); return j.n; }
+
 
 /* ── salvar ── */
 function edDownload(bytes, name){ const url = URL.createObjectURL(new Blob([bytes], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -2209,7 +2250,7 @@ const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) {
 const canWrite = () => true;
 ED.persist = null; (async () => { try { await idb.open(); ED.persist = true; } catch (e) { ED.persist = false; } })();
 async function edSave(){ const bytes = wbBytes(), n = ED.n;
-  const done = msg => { ED.n = 0; FONTE = 'planilha com as suas edições'; edSaveDraft(true); edToast(msg); if (STATE.page === 'editar') renderEditor(); edBadge(); };
+  const done = msg => { ED.n = 0; ED.apagados = new Set(); FONTE = 'planilha com as suas edições'; edSaveDraft(true); edToast(msg); if (STATE.page === 'editar') renderEditor(); edBadge(); };
   if (!canWrite()) { try { edDownload(bytes); } catch (err) { console.error(err); }
     if (IN_FRAME) { edToast('Esta pré-visualização pode bloquear o download. Se nada baixar, abra o arquivo direto no Chrome e salve de lá.', null, ['Tentar de novo', () => edDownload(bytes)]); ED.n = 0; FONTE = 'planilha com as suas edições'; if (STATE.page === 'editar') renderEditor(); edBadge(); return; }
     return done(`Planilha baixada com ${n} ${n === 1 ? 'alteração' : 'alterações'}. As edições continuam guardadas neste aparelho.`); }
@@ -2373,8 +2414,9 @@ function edInvalid(el, msg){ el.hidden = false; const box = el.closest('.ed-f') 
   m.textContent = msg; el.classList.add('is-bad'); el.scrollIntoView({ block:'center', behavior:'smooth' }); try { el.focus({ preventScroll:true }); } catch (e) {}
   const clear = () => { el.classList.remove('is-bad'); if (m.isConnected) m.remove(); }; el.addEventListener('input', clear, { once:true }); el.addEventListener('change', clear, { once:true }); }
 function edDelete(ids){ const pos = []; ED.rows.forEach((r, i) => { if (ids.includes(r._id)) pos.push([i, r]); });
-  if (!pos.length) return; ED.rows = ED.rows.filter(r => !ids.includes(r._id)); ids.forEach(id => ED.sel.delete(id));
-  edCommit(pos.length === 1 ? 'Linha excluída da planilha.' : `${pos.length} linhas excluídas da planilha.`, () => { pos.forEach(([i, r]) => ED.rows.splice(i, 0, r)); }); }
+  if (!pos.length) return; const ks = []; edChaves(ED.rows).forEach((r, k) => { if (ids.includes(r._id)) ks.push(k); }); ks.forEach(k => ED.apagados.add(k));
+  ED.rows = ED.rows.filter(r => !ids.includes(r._id)); ids.forEach(id => ED.sel.delete(id));
+  edCommit(pos.length === 1 ? 'Linha excluída da planilha.' : `${pos.length} linhas excluídas da planilha.`, () => { pos.forEach(([i, r]) => ED.rows.splice(i, 0, r)); ks.forEach(k => ED.apagados.delete(k)); }); }
 
 /* ── aviso com desfazer ── */
 let edToastT = 0;
@@ -2811,7 +2853,7 @@ async function nvAtualizar(interativo){
     const buf = await (await nvFetch(`${NV_API}/files/${m.id}?alt=media&supportsAllDrives=true`, {}, interativo)).arrayBuffer();
     NV.mod = m.modifiedTime; await idb.set('nuvem_xlsx', { buf, mod:m.modifiedTime, id:m.id, ts:Date.now() });
     FONTE = `Google Drive · planilha de ${nvQuando(m.modifiedTime)}`; nvTelaLogin(false);
-    const tinha = !!X; startNew(buf); if (tinha) edToast('Dados atualizados.'); nvAvisos();
+    const tinha = !!X, junt = startNew(buf); if (tinha || junt) edToast(junt ? `Dados atualizados. ${junt === 1 ? 'Sua edição foi mantida e vai' : `Suas ${junt} edições foram mantidas e vão`} para o Google Drive.` : 'Dados atualizados.'); if (junt) nvAutoSalvar(); nvAvisos();
   } catch (e) {
     if (e.semLogin) { if (!X) nvTelaLogin(true); else nvBtn(false, true); return; }
     console.error(e); if (X) edToast(e.message); else nvTelaLogin(true, e.message);
@@ -2821,7 +2863,8 @@ async function boot(){
   if (!nvCfg().googleClientId || /COLE/.test(nvCfg().googleClientId)) throw new Error('Falta o Client ID do Google no arquivo config.js (passo 6 do guia).');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   const c = await idb.get('nuvem_xlsx');
-  if (c && c.buf) { NV.id = c.id; NV.mod = c.mod; const b = await edBootPick(c.buf); if (!ED.n) FONTE = `cópia guardada no aparelho · planilha de ${nvQuando(c.mod)}`; start(b); nvAvisos(); }
+  if (c && c.buf) { NV.id = c.id; NV.mod = c.mod; const b = await edBootPick(c.buf); if (!ED.n) FONTE = `cópia guardada no aparelho · planilha de ${nvQuando(c.mod)}`; start(b); nvAvisos();
+    if (ED.juntou) { const j = ED.juntou; ED.juntou = 0; edSaveDraft(true); setTimeout(() => edToast(`${j === 1 ? 'Uma edição que estava' : j + ' edições que estavam'} só neste aparelho ${j === 1 ? 'entrou' : 'entraram'} na planilha.`), 900); } }
   if (nvTemToken()) nvAtualizar(false); else if (!c) nvTelaLogin(true); else nvBtn(false, true);
 }
 async function pickFile(){ return nvAtualizar(true); }
@@ -2842,18 +2885,34 @@ function nvTelaLogin(mostrar, erro){ let el = $('nvLogin');
   $('nvGo').onclick = () => nvAtualizar(true); }
 
 // ── salvar as edições de volta no Drive
-async function edSave(){ const bytes = wbBytes(), n = ED.n;
-  const done = (mod, msg) => { NV.mod = mod; idb.set('nuvem_xlsx', { buf:bytes.buffer || bytes, mod, id:NV.id, ts:Date.now() }); ED.n = 0; ED.base = fpOf(bytes.buffer || bytes);
-    FONTE = `Google Drive · planilha de ${nvQuando(mod)}`; edSaveDraft(true); edToast(msg); if (STATE.page === 'editar') renderEditor(); edBadge(); };
-  const grava = async () => { const r = await nvFetch(`${NV_UP}/files/${NV.id}?uploadType=media&fields=id,modifiedTime&supportsAllDrives=true`, { method:'PATCH', headers:{ 'Content-Type':NV_MIME }, body:bytes });
-    const j = await r.json(); done(j.modifiedTime, `Salvo no Google Drive: ${n} ${n === 1 ? 'alteração' : 'alterações'}.`); };
+// Se o robô gravou a planilha depois que você abriu o app, as suas edições são juntadas na versão nova antes de subir,
+// então nada do robô nem nada seu se perde. Depois de cada edição o app salva sozinho em alguns segundos.
+let nvAutoT = 0;
+function nvAutoSalvar(){ clearTimeout(nvAutoT); nvAutoT = setTimeout(() => { if (ED.n > 0 && nvTemToken() && navigator.onLine !== false) edSave(true); }, 3500); }
+const _nvSaveDraft = edSaveDraft;
+edSaveDraft = now => { _nvSaveDraft(now); NV.ver = (NV.ver || 0) + 1; if (ED.n > 0) nvAutoSalvar(); };
+async function edSave(silencioso){
+  if (NV.salvando) { NV.deNovo = true; return; }
+  NV.salvando = true; const n = ED.n, ver = NV.ver || 0; let bytes = wbBytes(), juntou = false;
   try {
-    const m = await nvAchar(true);
+    const m = await nvAchar(!silencioso);
     if (NV.mod && m.modifiedTime !== NV.mod) {
-      edToast(`A planilha mudou no Drive ${nvQuando(m.modifiedTime)} (o robô buscou os bancos). Se salvar assim mesmo, as transações novas voltam na próxima rodada do robô.`, null, ['Salvar mesmo assim', () => grava().catch(e => edToast(e.message))]);
-      return; }
-    await grava();
-  } catch (e) { console.error(e); edToast(e.message || 'Não consegui salvar no Google Drive.', null, ['Baixar uma cópia', () => edDownload(bytes)]); }
+      const novo = await (await nvFetch(`${NV_API}/files/${m.id}?alt=media&supportsAllDrives=true`, {}, !silencioso)).arrayBuffer();
+      bytes = edJunta(novo, bytes, [...ED.apagados]).bytes; juntou = true; }
+    const r = await nvFetch(`${NV_UP}/files/${NV.id}?uploadType=media&fields=id,modifiedTime&supportsAllDrives=true`, { method:'PATCH', headers:{ 'Content-Type':NV_MIME }, body:bytes }, !silencioso);
+    const jr = await r.json(), buf = bytes.buffer || bytes;
+    NV.mod = jr.modifiedTime; await idb.set('nuvem_xlsx', { buf, mod:jr.modifiedTime, id:NV.id, ts:Date.now() });
+    ED.base = fpOf(buf); FONTE = `Google Drive · planilha de ${nvQuando(jr.modifiedTime)}`;
+    if ((NV.ver || 0) !== ver) {
+      // você continuou editando enquanto salvava: essas edições continuam pendentes, já em cima da versão salva
+      const j2 = edJunta(buf, wbBytes(), [...ED.apagados]); start(j2.bytes); ED.n = j2.n; if (!j2.n) { ED.apagados = new Set(); idb.del('rascunho'); } else edSaveDraft(true);
+    } else { ED.n = 0; ED.apagados = new Set(); idb.del('rascunho'); if (juntou) start(bytes); }
+    if (!silencioso) edToast(`Salvo no Google Drive: ${n} ${n === 1 ? 'alteração' : 'alterações'}${juntou ? ', junto com o que o robô trouxe' : ''}.`);
+    if (STATE.page === 'editar') renderEditor(); edBadge();
+  } catch (e) {
+    console.error(e);
+    if (!silencioso || !e.semLogin) edToast(silencioso ? 'Não consegui salvar no Google Drive agora. As edições continuam guardadas neste aparelho.' : (e.message || 'Não consegui salvar no Google Drive.'), null, ['Baixar uma cópia', () => edDownload(bytes)]);
+  } finally { NV.salvando = false; if (NV.deNovo) { NV.deNovo = false; if (ED.n > 0) nvAutoSalvar(); } }
 }
 
 // ── avisos do robô (aba log_atualizacoes): autorização vencendo, erro na última rodada

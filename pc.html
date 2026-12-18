@@ -941,26 +941,8 @@ button.wl-bill:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .fat-note{margin:10px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
 .hide-money .fat-tot{filter:blur(7px)}
 
-/* rendimento dia a dia */
-.rd-head{display:flex;align-items:center;gap:10px}
-.rd-tot{flex:1;min-width:0;text-align:center}
-.rd-tot b{display:block;font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
-.rd-tot small{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
-.rd-nav{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);cursor:pointer}
-.rd-nav .bk-chev{position:static;margin:0;border-color:var(--ink-2);transform:rotate(135deg)}
-.rd-nav.prox .bk-chev{transform:rotate(-45deg)}
-.rd-nav:disabled{opacity:.3;cursor:default}
-.rd-nav:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-.rd-leg{justify-content:center;margin:12px 0 4px}
-.rd-chart{position:relative;height:210px;margin-top:6px}
-.rd-dia{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;justify-content:center;margin:10px 0 0;min-height:22px;font-size:13.5px;color:var(--ink-2)}
-.rd-dia em{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;width:100%;font-style:normal;font-size:12.5px;color:var(--muted)}
-.rd-dia em i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
-.rd-dia small{color:var(--muted);font-size:12.5px}
-.rd-dia .rd-est{width:100%;text-align:center;font-size:12px}
-.rd-nota{margin:10px 0 0;text-align:center;font-size:12px;line-height:1.45;color:var(--muted)}
-.rd-vazio{margin:16px 0 4px;text-align:center;font-size:13px;color:var(--muted)}
-.hide-money .rd-chart canvas{filter:blur(6px)}
+/* aberto: o valor da fatura já aparece nos botões, então some da linha do banco */
+.cc[open] .cc-val{display:none}
 
 /* ═══════════════ CARTÕES PARA CLASSIFICAR ═══════════════ */
 .dk{margin-bottom:22px}
@@ -1195,10 +1177,6 @@ button.wl-bill:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
       <div class="block">
         <div class="ch"><h2 class="ch-q">Onde está investido?</h2><p class="ch-a" id="ansInv"></p></div>
         <div id="wealthInv"></div>
-      </div>
-      <div class="block" id="blkRend" hidden>
-        <div class="ch"><h2 class="ch-q">Quanto rendeu cada dia?</h2><p class="ch-a" id="ansRend"></p></div>
-        <div id="wealthRend"></div>
       </div>
       <div class="block">
         <div class="ch"><h2 class="ch-q">Quanto falta pagar nos cartões?</h2><p class="ch-a" id="ansCards"></p></div>
@@ -1557,7 +1535,7 @@ function parseBase(wb){
         if (hit && hit.acao === 'excluir') status = 'excluido'; else { status = 'valido'; c = hit ? hit.categoria : 'A classificar'; s = hit ? hit.subcategoria : 'A classificar'; } }
     }
     { const dn = nd(r.descricao), m2 = dn.match(/^(aplicacao|resgate) (rdb|cdb)\b/); if (m2) { const kk = kOf(iso); rdb[kk] = (rdb[kk] || 0) + (m2[1] === 'aplicacao' ? v : -v); } }
-    if (tipo === 'Recebido' && /^rendimentos?\b/.test(nd(r.descricao))) rendTx.push({ iso, v, f:r.forma_pagamento || '' }); // rendimento que cai na conta (ex.: Cofrinhos do Mercado Pago)
+    if (tipo === 'Recebido' && /^rendimentos?\b/.test(nd(r.descricao))) rendTx.push({ iso, v }); // rendimento que cai na conta (ex.: Mercado Pago)
     if (status === 'excluido') { excl++; return; }
     c = c || 'A classificar'; s = s || 'A classificar';
     const key = `${iso}|${nd(r.descricao).replace(/ /g, '')}|${v.toFixed(2)}|${tipo}`; if (novo && seen.has(key)) { dups++; return; } seen.add(key); // só linha nova (sem status) é descartada como duplicada
@@ -2536,45 +2514,23 @@ const contaNome = c => /poupan/i.test(`${c.nome} ${c.subtipo}`) ? 'Poupança' : 
 // rendimento por período: cada aplicação cresce do valor aplicado (na data da aplicação) até o saldo de hoje;
 // o que rendeu entre duas datas é a diferença dessa curva. Soma os rendimentos que caem na conta (ex.: Mercado Pago).
 const ofDia = v => { const m = String(v || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null; };
-/* Rendimento por período e por dia.
-   Aplicações com valor aplicado e data (CDB, RDB, caixinhas): o saldo cresce como juros compostos só nos dias úteis,
-   do dia da aplicação até a data de referência do saldo; cada dia útil rende a mesma taxa. É uma estimativa.
-   Cofrinhos do Mercado Pago: vale o "Rendimentos" creditado no extrato, no dia em que caiu. */
-const FERIADOS = new Set(['2025-01-01','2025-03-03','2025-03-04','2025-04-18','2025-04-21','2025-05-01','2025-06-19','2025-09-07','2025-10-12','2025-11-02','2025-11-15','2025-11-20','2025-12-25',
-  '2026-01-01','2026-02-16','2026-02-17','2026-04-03','2026-04-21','2026-05-01','2026-06-04','2026-09-07','2026-10-12','2026-11-02','2026-11-15','2026-11-20','2026-12-25',
-  '2027-01-01','2027-02-08','2027-02-09','2027-03-26','2027-04-21','2027-05-01','2027-05-27','2027-09-07','2027-10-12','2027-11-02','2027-11-15','2027-11-20','2027-12-25']);
-const dnum = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 6e4) / 864e5); // dia (no fuso do aparelho) como número inteiro
-const dIso = n => new Date(n * 864e5).toISOString().slice(0, 10);
-const diaUtil = n => { const w = new Date(n * 864e5).getUTCDay(); return w !== 0 && w !== 6 && !FERIADOS.has(dIso(n)); };
-const bancoDaForma = f => { const s = String(f || '').replace(/^(conta|cart[aã]o de cr[eé]dito|cart[aã]o)\s*/i, '').trim(); return s || (/cart[aã]o de cr[eé]dito/i.test(f || '') ? 'Nubank' : String(f || '')); };
-function rendPeriodo(){
-  const hoje = dnum(Date.now());
-  const inv = ((X.OF && X.OF.inv) || []).map(r => ({ b:r.banco, A:ofNum(r.valor_aplicado), S:ofNum(r.saldo), d0:ofDia(r.data_aplicacao), T:ofDia(r.data_ref) || Date.now() }))
-    .filter(r => r.A > 0 && r.S > 0 && r.d0 && r.T > r.d0).map(r => ({ ...r, d0:dnum(r.d0), T:dnum(r.T) }));
-  const tr = (X.rendTx || []).map(t => ({ d:ofDia(t.iso), v:t.v, b:bancoDaForma(t.f) })).filter(t => t.d).map(t => ({ ...t, d:dnum(t.d) }));
-  if (!inv.length && !tr.length) return { ok:false };
-  const lo = Math.min(hoje, ...inv.map(r => r.d0), ...tr.map(t => t.d)), hi = Math.max(hoje, ...inv.map(r => r.T)) + 1;
-  const pre = new Int32Array(hi - lo + 2); for (let n = lo; n <= hi; n++) pre[n - lo + 1] = pre[n - lo] + (diaUtil(n) ? 1 : 0);
-  const ix = n => Math.max(0, Math.min(n, hi + 1) - lo), bd = (a, b) => pre[ix(b)] - pre[ix(a)]; // dias úteis em [a, b)
-  inv.forEach(r => { r.N = bd(r.d0, r.T); });
-  // depois da data de referência do saldo (normalmente ontem), segue a mesma taxa até hoje
-  const val = (r, x) => { x = Math.min(Math.max(x, r.d0), hoje); return r.N > 0 ? r.A * Math.pow(r.S / r.A, bd(r.d0, x) / r.N) : r.A; };
-  // Cofrinhos: o extrato chega com um dia de atraso; os dias úteis ainda sem crédito usam a média dos últimos 5 créditos
-  const cofre = new Set(((X.OF && X.OF.inv) || []).filter(r => /cofrinho/i.test(r.tipo + ' ' + r.subtipo) && ofNum(r.saldo) > 0).map(r => r.banco)), est = new Set();
-  [...new Set(tr.map(t => t.b))].filter(b => cofre.has(b)).forEach(b => { const pd = new Map(); tr.filter(t => t.b === b).forEach(t => pd.set(t.d, (pd.get(t.d) || 0) + t.v));
-    const ds = [...pd.keys()].sort((a, c) => a - c), L = ds[ds.length - 1]; if (!(L >= hoje - 10)) return;
-    const ult5 = ds.slice(-5), media = ult5.reduce((t, d) => t + pd.get(d), 0) / ult5.length;
-    for (let n = L + 1; n < hoje; n++) if (diaUtil(n)) { tr.push({ d:n, v:media, b }); est.add(b + '|' + n); } });
-  const de = (a, b, banco) => inv.reduce((t, r) => t + (!banco || r.b === banco ? val(r, b) - val(r, a) : 0), 0) + tr.reduce((t, x) => t + (x.d >= a && x.d < b && (!banco || x.b === banco) ? x.v : 0), 0);
-  return { ok:true, de:(a, b) => de(dnum(a), dnum(b)), dia:(n, banco) => de(n, n + 1, banco), hoje, inicio:lo, estimado:(n, banco) => est.has(banco + '|' + n),
-    bancos:[...new Set(inv.map(r => r.b).concat(tr.map(t => t.b)))] }; }
+function rendPeriodo(){ const inv = ((X.OF && X.OF.inv) || []).map(r => ({ A:ofNum(r.valor_aplicado), S:ofNum(r.saldo), d0:ofDia(r.data_aplicacao), T:ofDia(r.data_ref) || Date.now() }))
+    .filter(r => r.A > 0 && r.S > 0 && r.d0 && r.T > r.d0), tr = (X.rendTx || []).map(t => ({ d:ofDia(t.iso), v:t.v })).filter(t => t.d);
+  const val = (r, x) => r.A * Math.pow(r.S / r.A, (Math.min(Math.max(x, r.d0), r.T) - r.d0) / (r.T - r.d0));
+  return { ok:inv.length > 0, de:(a, b) => inv.reduce((t, r) => t + val(r, b) - val(r, a), 0) + tr.filter(t => t.d >= a && t.d < b).reduce((t, x) => t + x.v, 0) }; }
 const ofQuando = () => { const c = (X.OF && (X.OF.contas[0] || X.OF.inv[0])) || {}, q = String(c.atualizado_em || ''), m = q.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]} às ${m[4]}h${m[5]}` : q; };
+// Fatura em aberto só com o que é deste mês. O "saldo" que o banco manda é o limite usado, que inclui as parcelas
+// dos próximos meses; por isso vale a soma das compras da fatura atual, sem passar do limite usado.
+const fatRows = (c, q) => ((X.OF && X.OF.fat) || []).filter(r => r.banco === c.banco && (r.forma_pagamento || '') === (c.forma_pagamento || '') && String(r.numero || '').slice(-4) === String(c.numero || '').slice(-4) && r.fatura === q);
+function abertaMes(c){ const usado = Math.max(0, ofNum(c.saldo)), rows = fatRows(c, 'aberta');
+  if (rows.length) return Math.min(usado, Math.max(0, sum(rows, r => ofNum(r.valor))));
+  return ofHas(c.fatura_aberta) ? Math.min(usado, ofNum(c.fatura_aberta)) : usado; }
 function ofTotais(){ const contas = (X.OF && X.OF.contas) || [], inv = (X.OF && X.OF.inv) || []; if (!contas.length && !inv.length) return null;
   const cb = contas.filter(c => c.tipo === 'Conta'), cards = contas.filter(c => c.tipo === 'Cartão');
   const conta = sum(cb, c => ofNum(c.saldo)), investido = sum(inv, r => ofNum(r.saldo));
   const aPagar = sum(cards.filter(c => c.fatura_fechada_paga === 'não'), c => ofNum(c.fatura_fechada));
-  const aberta = sum(cards, c => ofHas(c.fatura_aberta) ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo)));
+  const aberta = sum(cards, c => abertaMes(c));
   return { contas, inv, cb, cards, conta, investido, total:conta + investido, aPagar, aberta, limite:sum(cards, c => ofNum(c.limite)), disp:sum(cards, c => ofNum(c.limite_disponivel)) }; }
 
 function renderContas(){
@@ -2624,9 +2580,8 @@ function renderContas(){
     `<div class="panel"><div class="wl-stack" role="img" aria-label="Investimentos por tipo">${grl.map(([g, x]) => `<i style="width:${(x.v / (totInv || 1) * 100).toFixed(2)}%;background:${INV_COLORS[g]}" title="${esc(g)}: ${fmt(x.v)}"></i>`).join('')}</div>
       <ul class="wl-legend">${grl.map(([g, x]) => `<li><i style="background:${INV_COLORS[g]}"></i>${esc(g)} <b class="wl-money">${fmt0(x.v)}</b></li>`).join('')}</ul>
       </div>`;
-  renderRendDia();
   // 4. cartões no estilo cartão físico: faixa na cor do banco, usado x limite, detalhe ao tocar
-  const cardsF = cards.filter(fb), usadoT = sum(cardsF, c => Math.max(0, ofNum(c.saldo))), limT = sum(cardsF, c => ofNum(c.limite)), nB = new Set(cardsF.map(c => c.banco)).size;
+  const cardsF = cards.filter(fb), usadoT = sum(cardsF, c => Math.max(0, ofNum(c.saldo))), abertoT = sum(cardsF, c => abertaMes(c)), limT = sum(cardsF, c => ofNum(c.limite)), nB = new Set(cardsF.map(c => c.banco)).size;
   const aPagarF = sum(cardsF.filter(c => c.fatura_fechada_paga === 'não'), c => ofNum(c.fatura_fechada));
   $('ansCards').innerHTML = cardsF.length ? '' : 'Nenhum cartão neste banco.';
   const quandoB = c => { const t = quandoSync(c.banco_atualizado || c.atualizado_em); return t ? `Atualizado ${t}` : ""; };
@@ -2638,19 +2593,19 @@ function renderContas(){
           return li(r.tipo === 'MANUAL' ? r.nome : invNome(r), [r.tipo === 'MANUAL' ? r.emissor : fmtTaxa(r.taxa), r.vencimento ? 'vence ' + brDateY(r.vencimento) : ''].filter(Boolean).join(' · '), fmt(ofNum(r.saldo)), g > 0.5 ? `<small class="good wl-money">+${fmt0(g)}</small>` : ''); }))
       + sec('Cartão de crédito', kB.flatMap(c => { const band = bandeira(c), nome = `${band || 'Cartão'}${c.numero ? ' •••• ' + String(c.numero).slice(-4) : ''}`, tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lim = ofNum(c.limite);
           return [tem ? li(`${nome} · fatura fechada`, paga ? 'paga' : (c.fatura_fechada_vencimento ? 'vence ' + brDate(c.fatura_fechada_vencimento) : ''), fmt(ofNum(c.fatura_fechada))) : '',
-            li(`${nome} · ${tem ? 'fatura em aberto' : 'limite usado'}`, c.fechamento ? 'fecha ' + brDate(c.fechamento) : '', fmt(tem ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo)))),
+            li(`${nome} · fatura em aberto`, c.fechamento ? 'fecha ' + brDate(c.fechamento) : '', fmt(abertaMes(c))),
             lim ? li(`${nome} · disponível`, '', fmt0(ofNum(c.limite_disponivel)), `<small class="wl-money">de ${fmt0(lim)}</small>`) : ''].filter(Boolean); }))
       || '<p class="bk-det-empty">O banco não mandou detalhes desta conta.</p>'; }
   const foco = FAT && cardsF.find(c => ccKey(c) === FAT.k);
-  $('wealthCards').innerHTML = !cardsF.length ? '' : foco ? fatFoco(foco) : `<div class="panel cc-sum"><p class="cc-big">Você usou <b class="wl-money">${fmt0(usadoT)}</b> do limite dos cartões${nB > 1 ? ` em ${nB} bancos` : ''}</p>
-      ${limT ? `<div class="cc-bar"><i style="width:${Math.min(100, usadoT / limT * 100).toFixed(2)}%"></i></div><p class="cc-lim wl-money">Limite total de ${fmt0(limT)} · disponível ${fmt0(sum(cardsF, c => ofNum(c.limite_disponivel)))}</p>` : ''}</div>
+  $('wealthCards').innerHTML = !cardsF.length ? '' : foco ? fatFoco(foco) : `<div class="panel cc-sum"><p class="cc-big">Faturas deste mês: <b class="wl-money">${fmt0(abertoT)}</b>${nB > 1 ? ` em ${nB} bancos` : ''}</p>
+      ${limT ? `<div class="cc-bar"><i style="width:${Math.min(100, abertoT / limT * 100).toFixed(2)}%"></i></div><p class="cc-lim wl-money">Limite total de ${fmt0(limT)} · disponível ${fmt0(sum(cardsF, c => ofNum(c.limite_disponivel)))}</p>` : ''}</div>
     <div class="cc-list">${cardsF.sort((a, b) => ofNum(b.saldo) - ofNum(a.saldo)).map(c => { const lim = ofNum(c.limite), usado = Math.max(0, ofNum(c.saldo)), tem = ofHas(c.fatura_fechada), paga = c.fatura_fechada_paga === 'sim', lg = ofLogo(c.banco), band = bandeira(c);
       return `<details class="cc" data-cc="${esc(ccKey(c))}" style="--bk:${bankColor(c.banco)}"${CC_OPEN === ccKey(c) ? ' open' : ''}><summary>
         <div class="cc-banner">${ccBanner(c)}</div>
-        <div class="cc-info"><span class="cc-name"><b>${esc(c.banco)}</b><small>${esc(quandoB(c))}</small></span><span class="cc-val"><b class="wl-money">${fmt0(usado)}</b>${lim ? `<small class="wl-money">de ${fmt0(lim)}</small>` : ''}</span><i class="bk-chev" aria-hidden="true"></i></div></summary>
+        <div class="cc-info"><span class="cc-name"><b>${esc(c.banco)}</b><small>${esc(quandoB(c))}</small></span><span class="cc-val"><b class="wl-money">${fmt0(abertaMes(c))}</b><small>em aberto</small></span><i class="bk-chev" aria-hidden="true"></i></div></summary>
         <div class="wl-bills">
           <button type="button" class="wl-bill${tem && !paga ? ' due' : ''}" data-fat="${esc(ccKey(c))}|fechada"><span>Fatura fechada</span><b class="wl-money">${tem ? fmt(ofNum(c.fatura_fechada)) : '-'}</b><small>${tem ? (paga ? 'paga' : `vence ${brDate(c.fatura_fechada_vencimento)}`) : (c.vencimento ? `vencimento ${brDate(c.vencimento)}` : 'sem dado ainda')}</small></button>
-          <button type="button" class="wl-bill" data-fat="${esc(ccKey(c))}|aberta"><span>${tem ? 'Fatura em aberto' : 'Limite usado'}</span><b class="wl-money">${fmt(tem ? ofNum(c.fatura_aberta) : usado)}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : ''}</small></button>
+          <button type="button" class="wl-bill" data-fat="${esc(ccKey(c))}|aberta"><span>Fatura em aberto</span><b class="wl-money">${fmt(abertaMes(c))}</b><small>${c.fechamento ? `fecha ${brDate(c.fechamento)}` : ''}</small></button>
         </div></details>`; }).join('')}</div>`;
 }
 // chave de um cartão (banco, forma e final) e o painel com as compras da fatura escolhida
@@ -2663,9 +2618,9 @@ const ccNum = c => { const band = bandeira(c); return c.numero ? `<span class="c
 const ccBanner = c => ccLogo(c) + ccNum(c);
 // cartão em foco: só o card do banco e, logo abaixo, as compras da fatura escolhida; tocar no card volta para a lista
 function fatFoco(c){
-  const rows = ((X.OF && X.OF.fat) || []).filter(r => r.banco === c.banco && (r.forma_pagamento || '') === (c.forma_pagamento || '') && String(r.numero || '').slice(-4) === String(c.numero || '').slice(-4) && r.fatura === FAT.q)
+  const rows = fatRows(c, FAT.q)
     .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
-  const fech = FAT.q === 'fechada', tem = ofHas(c.fatura_fechada), tot = fech ? ofNum(c.fatura_fechada) : (tem ? ofNum(c.fatura_aberta) : Math.max(0, ofNum(c.saldo))), soma = sum(rows, r => ofNum(r.valor)), falta = tot - soma;
+  const fech = FAT.q === 'fechada', tem = ofHas(c.fatura_fechada), tot = fech ? ofNum(c.fatura_fechada) : abertaMes(c), soma = sum(rows, r => ofNum(r.valor)), falta = tot - soma;
   const dia = d => { const m = String(d || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}` : ''; };
   const sub = fech ? (c.fatura_fechada_paga === 'sim' ? 'Paga' : (c.fatura_fechada_vencimento ? `Vence ${brDate(c.fatura_fechada_vencimento)}` : '')) : (c.fechamento ? `Fecha ${brDate(c.fechamento)}` : '');
   const nota = !rows.length ? '' : falta > 1 ? `${fmt(falta)} do total ainda não veio detalhado pelo banco.` : falta < -1 ? `As compras listadas somam ${fmt(soma)}.` : '';
@@ -2681,46 +2636,6 @@ function fatFoco(c){
 const ccTop = el => { const bn = el && el.querySelector('.cc-banner'); return bn ? bn.getBoundingClientRect().top : null; };
 function ccFixa(el, y){ const t = ccTop(el); if (t === null || y === null) return; const d = t - y; if (Math.abs(d) > 0.5) window.scrollTo({ top: window.scrollY + d, behavior: 'instant' }); }
 let WF = '', WO = '';
-/* ── rendimento dia a dia: barras por dia do mês, empilhadas por banco ── */
-let WR = '', WR_DIA = null;
-const rdDiaTxt = n => new Date(n * 864e5).toLocaleDateString('pt-BR', { timeZone:'UTC', weekday:'long', day:'2-digit', month:'2-digit' }).replace(/^(\S+?)(-feira)?,\s*(.+)$/, '$3, $1').toLowerCase();
-function renderRendDia(){ const box = $('wealthRend'), blk = $('blkRend'); if (!box || !blk) return;
-  const R = rendPeriodo(); if (!R.ok) { blk.hidden = true; return; } blk.hidden = false;
-  const agora = new Date(), atual = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`; if (!WR || WR > atual) WR = atual;
-  const [y, m] = WR.split('-').map(Number), ini = dnum(new Date(y, m - 1, 1).getTime()), fim = dnum(new Date(y, m, 1).getTime());
-  const ult = Math.min(fim, R.hoje + 1), dias = []; for (let n = ini; n < ult; n++) dias.push(n);
-  const primeiro = new Date(R.inicio * 864e5), mesIni = `${primeiro.getUTCFullYear()}-${String(primeiro.getUTCMonth() + 1).padStart(2, '0')}`;
-  const bancos = R.bancos.filter(b => !WF || b === WF).map(b => ({ b, s:dias.map(n => Math.round(R.dia(n, b) * 100) / 100) })).map(x => ({ ...x, t:sum(x.s, v => v) })).filter(x => x.t > 0.005).sort((a, b) => b.t - a.t);
-  const tot = dias.map((n, i) => bancos.reduce((t, x) => t + x.s[i], 0)), totMes = sum(tot, v => v);
-  const uteis = dias.filter(n => n < R.hoje && diaUtil(n)).length, nomeMes = new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month:'long' }) + (y !== agora.getFullYear() ? ' de ' + y : '');
-  if (WR_DIA === null || WR_DIA < ini || WR_DIA >= ult) { let k = -1; tot.forEach((v, i) => { if (v > 0) k = i; }); WR_DIA = k >= 0 ? dias[k] : null; }
-  box.innerHTML = `<div class="panel rd">
-    <div class="rd-head"><button type="button" class="rd-nav" data-rd="-1" aria-label="Mês anterior"${WR <= mesIni ? ' disabled' : ''}><i class="bk-chev"></i></button>
-      <div class="rd-tot"><b class="wl-money">${fmt(totMes)}</b><small>em ${esc(nomeMes)}${uteis && totMes ? ` · média de <span class="wl-money">${fmt(totMes / uteis)}</span> por dia útil` : ''}</small></div>
-      <button type="button" class="rd-nav prox" data-rd="1" aria-label="Próximo mês"${WR >= atual ? ' disabled' : ''}><i class="bk-chev"></i></button></div>
-    ${bancos.length ? `<ul class="wl-legend rd-leg">${bancos.map(x => `<li><i style="background:${bankColor(x.b)}"></i>${esc(x.b)} <b class="wl-money">${fmt(x.t)}</b></li>`).join('')}</ul>
-    <div class="rd-chart"><canvas id="rdChart" role="img" aria-label="Rendimento de cada dia de ${esc(nomeMes)}, por banco"></canvas></div>
-    <p class="rd-dia" id="rdDia" aria-live="polite"></p>` : '<p class="rd-vazio">Nenhum rendimento neste mês.</p>'}
-    <p class="rd-nota">Aplicações: estimativa pelo saldo líquido de IR, só em dias úteis. Cofrinhos: o rendimento creditado no extrato.</p></div>`;
-  if (!bancos.length) return;
-  const pinta = () => { const el = $('rdDia'), i = dias.indexOf(WR_DIA); if (!el) return; if (i < 0) { el.textContent = ''; return; }
-    const partes = bancos.filter(x => x.s[i] > 0.004).map(x => `<span><i style="background:${bankColor(x.b)}"></i>${esc(x.b)} <b class="wl-money">${fmt(x.s[i])}</b></span>`);
-    const estim = bancos.filter(x => R.estimado(WR_DIA, x.b)).map(x => x.b);
-    el.innerHTML = `<b>${esc(rdDiaTxt(WR_DIA))}</b> <b class="wl-money">${fmt(tot[i])}</b>${partes.length > 1 ? `<em>${partes.join('')}</em>` : ''}${!tot[i] ? ' <small>sem rendimento (fim de semana ou feriado)</small>' : ''}${estim.length ? `<small class="rd-est">${esc(estim.join(' e '))}: estimado pela média, o extrato deste dia ainda não chegou</small>` : ''}`; };
-  pinta();
-  const t = T(), sel = i => dias[i] === WR_DIA;
-  mkChart('rendDia', 'rdChart', { type:'bar',
-    data:{ labels:dias.map(n => String(new Date(n * 864e5).getUTCDate())), datasets:bancos.map((x, k) => ({ label:x.b, data:x.s, stack:'r', backgroundColor:bankColor(x.b),
-      borderColor:t.surface, borderWidth:{ top:k < bancos.length - 1 ? 1.5 : 0 }, borderSkipped:'bottom', borderRadius:k === bancos.length - 1 ? 3 : 0, barPercentage:.86, categoryPercentage:.92 })) },
-    options:{ responsive:true, maintainAspectRatio:false, animation:REDUCED ? false : { duration:350 },
-      onClick:(e, els) => { if (els.length) { WR_DIA = dias[els[0].index]; pinta(); } },
-      scales:{ x:{ stacked:true, grid:{ display:false }, border:{ display:false }, ticks:{ color:t.tick, maxRotation:0, ...TICK_FIM } },
-        y:{ stacked:true, beginAtZero:true, border:{ display:false }, grid:{ color:t.grid }, ticks:{ color:t.tick, maxTicksLimit:4, callback:v => fmt0(v) } } },
-      plugins:{ legend:{ display:false }, tooltip:{ ...TIPB(), filter:it => it.parsed.y > 0.004, itemSort:(a, b) => b.parsed.y - a.parsed.y,
-        callbacks:{ title:its => its.length ? rdDiaTxt(dias[its[0].dataIndex]) : '', label:it => ` ${it.dataset.label}: ${fmt(it.parsed.y)}`,
-          footer:its => its.length > 1 ? `Total: ${fmt(tot[its[0].dataIndex])}` : '' } } } } }); }
-document.addEventListener('click', e => { const b = e.target.closest('[data-rd]'); if (!b || b.disabled) return;
-  const [y, m] = WR.split('-').map(Number), d = new Date(y, m - 1 + Number(b.dataset.rd), 1); WR = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; WR_DIA = null; renderRendDia(); });
 document.addEventListener('click', e => { if (STATE.page !== 'contas') return;
   const fa = e.target.closest('[data-fat]'); if (fa) { e.preventDefault(); const [k, q] = fa.dataset.fat.split('|'); const y = ccTop(fa.closest('.cc')); FAT = { k, q }; CC_OPEN = k; renderContas(); ccFixa(document.querySelector('.cc-focus'), y); return; }
   const fc = e.target.closest('[data-fat-close]'); if (fc) { const y = ccTop(fc.closest('.cc')); FAT = null; renderContas(); ccFixa(CC_OPEN && document.querySelector(`#wealthCards details.cc[data-cc="${CSS.escape(CC_OPEN)}"]`), y); return; }

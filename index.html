@@ -692,7 +692,7 @@ function parseBase(wb){
   const rend = {}, saldoP = {}, pIn = {}, pOut = {}; let s = SALDO;
   months.forEach(k => { pIn[k] = sum(projLines.filter(L => L.tipo === 'Recebido'), L => L.vals[k]); pOut[k] = sum(projLines.filter(L => L.tipo === 'Gasto'), L => L.vals[k]) + (k === MA ? FATPEND : 0);
     rend[k] = k === MA ? 0 : s * TAXA; s = s + rend[k] + pIn[k] - pOut[k] - (k === MA ? PROV : 0); saldoP[k] = s; }); // a fatura em aberto ainda sai do saldo
-  if (FATPEND) projLines.push({ label:'Fatura do cartão a pagar', tipo:'Gasto', cat:'Cartões sem Detalhe', met:'ajuste', vals:{ [MA]:FATPEND } });
+  if (FATPEND) projLines.push({ label:'Fatura do cartão a pagar', tipo:'Gasto', cat:'Cartão de Crédito', met:'ajuste', vals:{ [MA]:FATPEND } });
   // mês a mês e saldo calculado pelo histórico
   const kMin = Math.min(...tx.map(t => t.k)), mensal = {}; let calc = 0;
   const rIn = {}, rOut = {}; tx.forEach(t => { const o = t.t === 'Recebido' ? rIn : rOut; o[t.k] = (o[t.k] || 0) + t.v; });
@@ -966,7 +966,7 @@ const IC = {
 const svgI = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const CAT = { 'Apartamento':['#4263EB', 'predio'], 'Carro':['#E8590C', 'carro'], 'Compras':['#C2255C', 'sacola'], 'Comida e Bebida':['#E03131', 'garfo'], 'Saúde e Bem-estar':['#0CA678', 'coracao'], 'Pix sem Classificação':['#868E96', 'pix'],
   'Contas da Casa':['#B7791F', 'raio'], 'Educação':['#7048E8', 'livro'], 'Cuidados Pessoais':['#D6336C', 'tesoura'], 'Lazer e Viagem':['#1098AD', 'mala'], 'Lazer':['#1098AD', 'mala'], 'Impostos e Taxas':['#5C677D', 'recibo'], 'Assinaturas':['#3B5BDB', 'play'],
-  'Casa':['#8D6E4B', 'casa'], 'Transporte':['#2F9E44', 'onibus'], 'Bradescard':['#5C677D', 'cartao'], 'Cartão Itaú':['#5C677D', 'cartao'], 'Cartão de Crédito':['#5C677D', 'cartao'], 'Cartões sem Detalhe':['#5C677D', 'cartao'] };
+  'Casa':['#B7791F', 'casa'], 'Transporte':['#2F9E44', 'onibus'], 'Bradescard':['#5C677D', 'cartao'], 'Cartão Itaú':['#5C677D', 'cartao'], 'Cartão de Crédito':['#5C677D', 'cartao'], 'Cartões sem Detalhe':['#5C677D', 'cartao'] };
 const catNome = c => c === 'A classificar' ? 'Sem categoria' : c === 'Cartão de Crédito' ? 'Fatura sem detalhe' : c;
 const catCor = c => (CAT[c] || ['#868E96'])[0];
 const tile = (c, t) => t === 'Recebido' ? `<i class="tile ent">${svgI(/sal[aá]rio/i.test(c) ? 'maleta' : 'entra')}</i>` : `<i class="tile" style="--c:${catCor(c)}">${svgI((CAT[c] || [0, 'duvida'])[1])}</i>`;

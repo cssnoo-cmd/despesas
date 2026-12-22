@@ -185,6 +185,10 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 .ob-u{display:flex;align-items:center;gap:7px;margin-top:6px;font-weight:500;color:var(--ink2)}.sw.jan{width:12px;height:6px;border-radius:1.500px;background:var(--janela)}
 .obra .num{margin-top:auto;padding-top:14px;font-size:46px!important}.rl-p{margin-left:.03em;font-size:.6em;font-weight:500;color:var(--ink3)}
 .ob-l{font-size:14px;line-height:1.36;font-stretch:91%;color:var(--ink2);white-space:nowrap}
+.heroi{margin:8px 0 22px}.heroi .hn{margin-top:auto;padding-top:14px;font-size:42px;font-weight:600;line-height:1.1;letter-spacing:-.04em;white-space:nowrap}.heroi h2{text-wrap:balance}#kHero .hn{font-size:34px}
+.heroi .ob-v{align-self:center}.vidro{fill:none;stroke:var(--ink3)!important;stroke-width:1.4}.tampa{fill:var(--ink2)}.moeda{fill:var(--janela)}.risco{stroke:var(--bg)!important;stroke-width:2;stroke-linecap:round}
+.alvo{stroke:var(--ink3)!important;stroke-width:1;stroke-dasharray:2 3}.mastro{stroke:var(--ink2)!important;stroke-width:1.400}.flag{fill:var(--janela)}
+.plastico{stroke:var(--sup)!important;stroke-width:1.500}.cc-chip{fill:#E8C36A}.dig{fill:#fff;font-size:9.500px;font-weight:600;text-anchor:end}.seg{fill:rgba(255,255,255,.28)}.seg.on{fill:#fff}.oculto .dig{filter:blur(3px)}
 .ob-v{flex:none;width:clamp(100px,calc(112px + (100vw - 360px)*.5),150px)}.ob-v svg{stroke:none}.ob-v>svg{display:block;width:100%;height:auto;overflow:visible}.oculto .obra .rl{filter:none}
 .jn{fill:var(--copo);transition:fill .28s}.jn.ok{fill:var(--ink)}.jn.pv{fill:var(--caixa)}.jn.eu,.jn.eu.ok,.jn.eu.pv{fill:var(--janela)}
 .acende .jn.ok{animation:acende .3s calc(var(--i)*9ms) backwards}@keyframes acende{from{fill:var(--copo)}}
@@ -355,7 +359,7 @@ select option{background:var(--sup);color:var(--ink)}
   #page-editar>.dk{grid-column:1}#page-editar>.ed-ir{grid-column:2;margin-top:60px;max-width:420px}
   .quad{grid-template-columns:repeat(4,1fr)}.quad .qd{border-top:0}.quad .qd+.qd{border-left:1px solid var(--fio)}#cLin .quad{grid-template-columns:1fr 1fr}#cLin .qd:nth-child(3){border-left:0}#cLin .qd:nth-child(n+3){border-top:1px solid var(--fio)}
   #page-apartamento{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:28px;align-items:start;align-content:start}#page-apartamento>.tit,#aLin{grid-column:1/-1}#page-apartamento>:is(.topo,.gr,.par){grid-column:1}
-  .obra{grid-column:2;grid-row:2/span 3;align-self:stretch;margin:6px 0 0;padding:24px 26px}.ob-v{width:168px;align-self:flex-end}.ob-t h2{font-size:26px}.obra .num{font-size:56px!important}.ob-l{font-size:15px}
+  .heroi{max-width:560px;padding:22px 26px}#aObra{grid-column:2;grid-row:2/span 3;align-self:stretch;margin:6px 0 0;padding:24px 26px}.ob-v{width:168px;align-self:flex-end}.ob-t h2{font-size:26px}.obra .num{font-size:56px!important}.ob-l{font-size:15px}
   .frase,.meta{max-width:640px}#pLin{max-width:640px}
   .folha-f{background:rgba(0,0,0,.28)}
   .folha-c,.folha[data-cheia] .folha-c{inset:14px 14px 14px auto;width:460px;height:auto;max-height:none;border-radius:26px;transform:translateX(calc(100% + 20px))}.folha[data-larga] .folha-c{width:620px}
@@ -382,6 +386,7 @@ select option{background:var(--sup);color:var(--ink)}
   <section class="page" id="page-main" hidden>
     <div class="topo">
       <div class="tit"><button type="button" class="ano" data-ano="main" aria-haspopup="menu"></button><button type="button" class="volta" data-tudo hidden>Ano inteiro</button></div>
+      <section class="painel obra heroi" id="mHero" hidden><div class="ob-t"><h2></h2><p class="ob-u"></p><div class="hn"></div><p class="ob-l"></p></div><div class="ob-v" role="img"></div></section>
       <div class="num" id="mNum"></div>
       <p class="leg" id="mLeg"></p>
     </div>
@@ -422,6 +427,7 @@ select option{background:var(--sup);color:var(--ink)}
   <section class="page" id="page-cartao" hidden>
     <div class="topo">
       <div class="tit"><button type="button" class="ano" data-ano="cartao" aria-haspopup="menu"></button><button type="button" class="volta" data-tudo hidden>Ano inteiro</button></div>
+      <section class="painel obra heroi" id="kHero" hidden><div class="ob-t"><h2></h2><p class="ob-u"></p><div class="hn"></div><p class="ob-l"></p></div><div class="ob-v" role="img"></div></section>
       <div class="num" id="kNum"></div>
       <p class="leg" id="kLeg"></p>
     </div>
@@ -434,8 +440,9 @@ select option{background:var(--sup);color:var(--ink)}
   </section>
 
   <section class="page" id="page-projecao" hidden>
-    <div class="topo"><div class="tit"><h1>Projeção</h1></div><div class="num" id="pNum"></div>
-      <div class="meta" id="pMeta"></div><p class="frase" id="pFrase"></p></div>
+    <div class="topo"><div class="tit"><h1>Projeção</h1></div>
+      <section class="painel obra heroi" id="pHero" hidden><div class="ob-t"><h2></h2><p class="ob-u"></p><div class="hn"></div><p class="ob-l"></p></div><div class="ob-v" role="img"></div></section>
+      <div class="num" id="pNum"></div><p class="leg" id="pLeg"></p></div>
     <div id="pRes"></div>
     <div class="col2">
       <section class="bloco"><h2>Saldo mês a mês</h2><div class="lei" id="pGrL"></div><div class="gr" id="pGr" aria-label="Saldo previsto de cada mês"></div></section>
@@ -760,6 +767,25 @@ function predio(el, p, hoje, o = {}){ const F = o.andares || 20, C = Math.max(3,
   const topo = T + H - Math.ceil(Math.max(feitas, prev) / C) * py; svg.querySelector('.cabo').style.transform = `translateY(${Math.max(2, topo - 13)}px)`; svg.classList.toggle('entregue', p >= 99.5);
   if (novo) setTimeout(() => svg.classList.remove('acende'), 30 + N * 9 + 400); }
 
+/* ═══════════════ OUTRAS ILUSTRAÇÕES ═══════════════
+   Na mesma linguagem do prédio: blocos cheios, azuis para o que ainda vem e um ponto amarelo de destaque. */
+function desenho(el, vb, pinta){ el.innerHTML = ''; const svg = sv('svg', { viewBox:vb, 'aria-hidden':'true' }, el); pinta(svg, (x, y, w, h, c, rx = 1.4, at = {}) => sv('rect', { x, y, width:w, height:h, rx, class:c, ...at }, svg)); return svg; }
+// pote de economia: enche conforme a parte das entradas que sobrou
+function pote(el, p){ const C = 5, F = 15, w = 14, h = 5.4, n = Math.round(Math.max(0, Math.min(1, p)) * C * F);
+  desenho(el, '0 0 100 138', (svg, r) => { sv('path', { class:'vidro', d:'M26 30V36C12 40 6 46 6 58V122C6 130 11 134 19 134H81C89 134 94 130 94 122V58C94 46 88 40 74 36V30' }, svg); r(22, 22, 56, 8, 'tampa', 3);
+    for (let i = 0; i < C * F; i++) r(9 + (i % C) * 16.9, 125 - Math.floor(i / C) * 5.7, w, 4.4, 'jn' + (i < n ? ' ok' : ''), 1.2);
+    sv('circle', { class:'moeda', cx:50, cy:9, r:8 }, svg); sv('path', { class:'risco', d:'M50 5v8' }, svg); }); }
+// degraus até a meta: cada coluna é um mês; branco é o que você já tem, azul é o que ainda vem
+function degraus(el, saldos, meta, chegou){ const L = 16, n = saldos.length, w = 9, px = 12, h = 5.4, py = 8.2, W = n * px - 3, H = L * py - 2.8, T = 24, hoje = Math.floor(saldos[0] / meta * L);
+  desenho(el, `0 0 ${W + 4} ${H + T + 6}`, (svg, r) => { sv('path', { class:'alvo', d:`M0 ${T - 3}H${W}` }, svg);
+    saldos.forEach((v, c) => { const q = Math.max(0, Math.min(L, v >= meta ? L : Math.floor(v / meta * L))); for (let l = 0; l < L; l++) r(c * px, T + H - h - l * py, w, h, 'jn' + (l < Math.min(q, hoje) ? ' ok' : l < q ? (chegou && c === n - 1 && l === L - 1 ? ' eu' : ' pv') : '')); });
+    const x = (n - 1) * px + 4; sv('path', { class:'mastro', d:`M${x} ${T - 3}V3` }, svg); sv('path', { class:'flag', d:`M${x} 3h-15l4 5l-4 5h15z` }, svg); sv('path', { class:'chao', d:`M-3 ${H + T + 3.5}H${W + 4}` }, svg); }); }
+// carteira: os cartões empilhados; a tira de cada um mostra quanto do limite está usado
+function carteiraArte(el, cards){ const l = cards.slice(0, 4), passo = 34;
+  desenho(el, `0 0 110 ${74 + (l.length - 1) * passo + 6}`, (svg, r) => l.forEach((c, i) => { const y = 2 + i * passo, x = i % 2 ? 6 : 2, g = sv('g', { transform:`rotate(${i % 2 ? 2.5 : -2.5} 55 ${y + 34})` }, svg), q = (cls, X_, Y, w, h, rx, fill) => sv('rect', { x:X_, y:Y, width:w, height:h, rx, class:cls, ...(fill ? { style:`fill:${fill}` } : {}) }, g);
+    q('plastico', x, y, 102, 66, 8, c.cor); q('cc-chip', x + 9, y + 11, 15, 11, 2.5); sv('text', { x:x + 93, y:y + 19, class:'dig' }, g).textContent = c.fim ? '•• ' + c.fim : '';
+    const u = Math.round(Math.max(0, Math.min(1, c.uso)) * 10); for (let k = 0; k < 10; k++) q(k < u ? 'seg on' : 'seg', x + 9 + k * 8.5, i === l.length - 1 ? y + 51 : y + 26, 6.5, 4, 1); })); }
+
 /* ═══════════════ GRÁFICOS ═══════════════
    Desenhados em SVG (não apagam quando o app vai para segundo plano) e sem caixinha flutuante:
    passar o dedo escolhe um ponto e quem mostra o valor é o número grande da tela. */
@@ -1021,11 +1047,14 @@ const quad = cs => `<div class="painel quad">${cs.filter(Boolean).map(c => `<${c
 const sinal = v => (v >= 0 ? '+' : '-') + fmt0(Math.abs(v));
 // tocar num mês sempre escolhe o mês (tocar de novo não desmarca); o botão "Ano inteiro" volta
 function pegaMes(d){ if (d.k > X.MESATUAL) return; STATE.year = String(Math.floor(d.k / 100)); STATE.month = String(d.k % 100); render(); }
+function heroi(id, t, u, n, l){ const h = $(id); h.hidden = false; h.querySelector('h2').textContent = t; h.querySelector('.ob-u').innerHTML = u; h.querySelector('.hn').innerHTML = n; h.querySelector('.ob-l').innerHTML = l; return h.querySelector('.ob-v'); }
 function renderMain(){ const y = STATE.year, m = STATE.month, ent = byMonth(TX.filter(t => t.t === 'Recebido')), sai = byMonth(TX.filter(t => t.t === 'Gasto')), ks = meses(y), sel = y && m ? mk(y, m) : null, P = anterior();
   if (MCH !== y + '|' + m) { MCH = y + '|' + m; ML = sel ? 12 : 8; CATS_TODAS = false; }
   const pe = sum(P.rows.filter(t => t.t === 'Recebido')), ps = sum(P.rows.filter(t => t.t === 'Gasto'));
   const topo = k => { const so = k || sel, e = so ? ent.get(so) || 0 : sum(ks, x => ent.get(x) || 0), s = so ? sai.get(so) || 0 : sum(ks, x => sai.get(x) || 0), b = e - s, onde = so ? `${M_PT[so % 100]}${y ? '' : ' de ' + Math.floor(so / 100)}` : y || 'todos os anos';
-    rola($('mNum'), b); $('mNum').classList.toggle('neg', b < -.004); $('mLeg').textContent = b >= 0 ? `sobraram em ${onde}${e > 0 ? `, ${pct(b / e * 100)} do que entrou` : ''}` : `gastos acima do que entrou em ${onde}`;
+    rola($('mNum'), b); $('mNum').classList.toggle('neg', b < -.004); $('mLeg').textContent = b >= 0 ? `sobraram em ${onde}` : `gastos acima do que entrou em ${onde}`;
+    const parte = e > 0 ? Math.max(0, b / e) : 0, art = heroi('mHero', so ? cap(M_PT[so % 100]) : y ? `Seu ${y}` : 'Seu histórico', '<i class="sw jan"></i>Economia', `${pct(parte * 100).replace('%', '<span class="rl-p">%</span>')}`, b >= 0 ? 'do que entrou<br>ficou com você' : 'saiu mais do<br>que entrou');
+    pote(art, parte); art.setAttribute('aria-label', `Pote com ${pct(parte * 100)} das entradas guardadas`);
     const ae = k ? ent.get(k - 100) || 0 : pe, as = k ? sai.get(k - 100) || 0 : ps, ant = so ? kShort(so - 100) : P.lab;
     $('mPar').innerHTML = `<button type="button" data-par="Recebido"><span><i class="sw ent"></i>Entrou</span><b class="m">${fmt(e)}</b>${varia(e, ae, ant, true)}</button><button type="button" data-par="Gasto"><span><i class="sw"></i>Saiu</span><b class="m">${fmt(s)}</b>${varia(s, as, ant, false)}</button>`; };
   document.querySelector('[data-ano="main"]').textContent = sel ? (+y === curY() ? cap(M_PT[+m]) : `${cap(M_SHORT[+m])} ${y}`) : y || 'Todos os anos';
@@ -1133,6 +1162,9 @@ let KC = '';
 function renderCartao(){ const y = STATE.year, m = STATE.month, rows = TX.filter(isCard), bm = byMonth(rows), ks = meses(y), sel = y && m ? mk(y, m) : null, P = anterior(), pv = sum(P.rows.filter(isCard));
   const topo = k => { const so = k || sel, v = so ? bm.get(so) || 0 : sum(ks, x => bm.get(x) || 0); rola($('kNum'), v); $('kLeg').textContent = so ? `no cartão em ${M_PT[so % 100]}${y ? '' : ' de ' + Math.floor(so / 100)}` : `no cartão em ${y || 'todos os anos'}`; };
   document.querySelector('[data-ano="cartao"]').textContent = sel ? (+y === curY() ? cap(M_PT[+m]) : `${cap(M_SHORT[+m])} ${y}`) : y || 'Todos os anos';
+  // a carteira: fatura aberta agora e quanto do limite cada cartão está usando
+  const O = ofTotais(); if (O && O.cards.length) { const art = heroi('kHero', 'Sua carteira', `<i class="sw jan"></i>${plural(O.cards.length, 'cartão', 'cartões')}`, `<span class="m">${fmt0(O.aberta)}</span>`, `em fatura aberta<br><span class="m">${fmt0(O.disp)}</span> livres`);
+    carteiraArte(art, O.cards.slice().sort((a, b) => abertaMes(a) - abertaMes(b)).map(c => ({ cor:(BANK_COLORS.find(x => x[0].test(c.banco)) || [0, '#5C6370'])[1], fim:String(c.numero || '').slice(-4), uso:ofNum(c.limite) ? ofNum(c.saldo) / ofNum(c.limite) : 0 }))); art.setAttribute('aria-label', 'Seus cartões e o limite usado de cada um'); } else $('kHero').hidden = true;
   topo(); barras($('kGr'), ks.map(k => ({ k, ...rotulo(k, y), v:bm.get(k) || 0, txt:`${kLabel(k)}: ${fmt0(bm.get(k) || 0)}` })), { h:150, sel, ver:d => topo(d && d.k), pega:pegaMes, limpa:limpaSel });
   const d = filt().filter(isCard), cs = group(d, t => t.c), top = cs.slice(0, 6), resto = sum(cs.slice(6), c => c[1]), fs = top.map(([c, v]) => ({ k:c, n:catNome(c), v, cor:catCor(c) })).concat(resto > 0 ? [{ k:'', n:'Outras', v:resto, cor:'var(--ink3)' }] : []), tot = sum(fs, f => f.v) || 1;
   const gt = sum(filt().filter(t => t.t === 'Gasto')), td = sum(d), pc = sum(d.filter(isParc)), fe = ks.filter(x => x < X.MESATUAL && bm.get(x)), md = fe.length ? sum(fe, x => bm.get(x)) / fe.length : 0, dv = pv ? (td - pv) / pv * 100 : null;
@@ -1152,10 +1184,12 @@ function renderProj(){ const ks = Object.keys(X.mensal).map(Number).filter(k => 
   if (PJK && !ks.includes(PJK)) PJK = null;
   const sp = M_(X.PRAZO).saldo != null ? M_(X.PRAZO).saldo : M_(X.FIM).saldo, hit = X.META_MES < 999999 ? X.META_MES : 0, nm = (Math.floor(X.PRAZO / 100) - curY()) * 12 + X.PRAZO % 100 - X.MESATUAL % 100 + 1, YN = Math.floor(X.FIM / 100), g = evGanho(), p = X.SALDO / X.META, MA = X.MESATUAL;
   const en = k => M_(k).rIn + M_(k).pIn, sa = k => M_(k).rOut + M_(k).pOut, kn = Object.keys(X.mensal).map(Number).filter(k => Math.floor(k / 100) === YN), eN = sum(kn, en), sN = sum(kn, sa), falta = M_(MA).pOut + X.PROV;
-  rola($('pNum'), X.SALDO, { cent:false });
-  // progresso da meta: quanto já tem, quanto falta
-  $('pMeta').innerHTML = `<div class="meta-b" role="img" aria-label="${pct(p * 100)} da meta"><i style="width:${Math.min(100, p * 100).toFixed(1)}%"></i></div><p class="meta-l"><span><b>${pct(p * 100)}</b> de ${fmt0(X.META)}</span><span>${p >= 1 ? '<b class="bom">meta atingida</b>' : `faltam <b class="m">${fmt0(X.META - X.SALDO)}</b>`}</span></p>`;
-  $('pFrase').innerHTML = p >= 1 ? '' : hit ? `No ritmo atual, você chega lá em <b>${M_PT[hit % 100]} de ${Math.floor(hit / 100)}</b>.` : `Para chegar à meta em ${kLabel(X.PRAZO)}, guarde <b class="m">mais ${fmt0(Math.max(0, X.META - sp) / Math.max(1, nm))} por mês</b>.`;
+  rola($('pNum'), X.SALDO, { cent:false }); $('pLeg').textContent = 'guardados hoje';
+  // degraus: de hoje até o mês em que a meta chega (ou o fim do prazo)
+  const ate = ks.filter(k => k <= (hit || X.PRAZO)), pula = Math.max(1, Math.ceil(ate.length / 11)), col = [X.SALDO].concat(ate.filter((k, i) => (ate.length - 1 - i) % pula === 0).map(k => M_(k).saldo));
+  const art = heroi('pHero', `Meta de ${fmt0(X.META)}`, `<i class="sw jan"></i>${hit ? `em ${kLabel(hit)}` : `até ${kLabel(X.PRAZO)}`}`, `${pct(p * 100).replace('%', '<span class="rl-p">%</span>')}`,
+    p >= 1 ? 'meta atingida' : `faltam <span class="m">${fmt0(X.META - X.SALDO)}</span><br>${hit ? 'no ritmo atual' : `guarde +<span class="m">${fmt0(Math.max(0, X.META - sp) / Math.max(1, nm))}</span>/mês`}`);
+  degraus(art, col, X.META, !!hit); art.setAttribute('aria-label', `${pct(p * 100)} da meta`);
   $('pRes').innerHTML = quad([{ t:`Saldo em ${kLabel(MA)}`, v:fmt0(M_(MA).saldo), s:`ainda ${M_(MA).pIn > 1 ? `entram ${fmt0(M_(MA).pIn)} e ` : ''}saem ${fmt0(falta)}` }, { t:`Saldo em ${kLabel(X.PRAZO)}`, v:fmt0(sp), s:sp >= X.META ? `${fmt0(sp - X.META)} acima da meta` : `${fmt0(X.META - sp)} abaixo da meta` },
     { t:`Sobra em ${YN}`, v:fmt0(eN - sN), s:`${fmt0((eN - sN) / 12)} por mês` }, g > 0 ? { t:'Evitáveis na meta', v:`+${fmt0(g)}`, vc:'bom', s:`com ${fmt0(X.EV_META)} por mês em vez de ${fmt0(X.EV_BASE)}` } : '']);
   const ler = k => { k = k || PJK; $('pGrL').innerHTML = `<span>${k ? `fim de ${M_PT[k % 100]} de ${Math.floor(k / 100)}` : 'hoje'}</span><b class="m">${fmt0(k ? M_(k).saldo : X.SALDO)}</b>`;

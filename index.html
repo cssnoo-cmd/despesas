@@ -548,7 +548,7 @@ let HANDLE = null;
 
 function start(buf){
   try {
-    const wb = XLSX.read(buf, { type:'array', cellNF:true, cellStyles:true }); ED.load(wb);
+    const wb = XLSX.read(buf, { type:'array', cellNF:true, cellStyles:!temaInchado(buf) }); ED.load(wb);
     X = parseBase(wb); TX = X.tx; YEARS = [...new Set(TX.map(t => String(t.y)))].sort();
     if (!STATE.year || !YEARS.includes(STATE.year)) STATE.year = String(curY());
     $('loading').hidden = true; $('appError').hidden = true; document.body.classList.add('pronto');
@@ -1325,7 +1325,14 @@ function shortDesc(s){ s = String(s || '').trim(); let m;
   return s; }
 idb.del = async k => { try { const db = await idb.open(); db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) {} };
 function fpOf(buf){ const u = new Uint8Array(buf); let h = 2166136261 >>> 0; for (let i = 0; i < u.length; i++) { h ^= u[i]; h = Math.imul(h, 16777619) >>> 0; } return u.length.toString(36) + '-' + h.toString(36); }
-const wbBytes = () => XLSX.write(ED.wb, { type:'array', bookType:'xlsx', compression:true });
+// O tema (cores e fontes do Excel) não pode voltar para o arquivo: a biblioteca o regrava corrompido e ele dobra a cada
+// salvamento, até o celular não conseguir mais abrir a planilha. Sem ele, o Excel usa o tema padrão.
+const wbGrava = wb => { delete wb.Themes; return XLSX.write(wb, { type:'array', bookType:'xlsx', compression:true }); };
+const wbBytes = () => wbGrava(ED.wb);
+// lê o tamanho do tema no índice do zip, sem abrir o arquivo
+function temaInchado(buf){ try { const u = new Uint8Array(buf), v = new DataView(u.buffer, u.byteOffset, u.byteLength); let f = u.length - 22; while (f >= 0 && v.getUint32(f, true) !== 0x06054b50) f--; if (f < 0) return false;
+  let p = v.getUint32(f + 16, true); for (let i = v.getUint16(f + 10, true); i > 0; i--) { const n = v.getUint16(p + 28, true), nome = String.fromCharCode(...u.subarray(p + 46, p + 46 + n)); if (nome === 'xl/theme/theme1.xml') return v.getUint32(p + 24, true) > 100000;
+    p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true); } } catch (e) {} return false; }
 
 ED.load = wb => { ED.wb = wb; const ws = wb.Sheets.lancamentos; if (!ws) return;
   ED.headers = (XLSX.utils.sheet_to_json(ws, { header:1, range:0, blankrows:false })[0] || []).map(String);
@@ -1361,7 +1368,7 @@ const edChave = r => r.id_transacao ? 'id:' + r.id_transacao : [edIso(r.data), e
 function edChaves(rows){ const vis = new Map(), m = new Map(); rows.forEach(r => { const b = edChave(r), n = (vis.get(b) || 0) + 1; vis.set(b, n); m.set(b + '#' + n, r); }); return m; }
 const edDiaEd = v => { if (v == null || v === '') return 0; if (typeof v === 'number') return Math.floor(v); const m = String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? Math.floor(Date.UTC(+m[3], m[2] - 1, +m[1]) / 864e5) + 25569 : 0; };
 function edJunta(bufNovo, bufMeu, apagados){
-  const wb = XLSX.read(bufNovo, { type:'array', cellNF:true, cellStyles:true }), meu = XLSX.read(bufMeu, { type:'array' });
+  const wb = XLSX.read(bufNovo, { type:'array', cellNF:true, cellStyles:!temaInchado(bufNovo) }), meu = XLSX.read(bufMeu, { type:'array' });
   if (!wb.Sheets.lancamentos || !meu.Sheets.lancamentos) return { bytes:bufNovo, n:0 };
   const H = (XLSX.utils.sheet_to_json(wb.Sheets.lancamentos, { header:1, range:0, blankrows:false })[0] || []).map(String);
   ['descricao_original', 'editado_em'].forEach(h => { if (!H.includes(h)) H.push(h); });
@@ -1378,7 +1385,7 @@ function edJunta(bufNovo, bufMeu, apagados){
     const ja = new Set(XLSX.utils.sheet_to_json(b, { header:1, blankrows:false }).map(x => JSON.stringify(x)));
     XLSX.utils.sheet_to_json(a, { header:1, blankrows:false }).forEach(x => { const t = JSON.stringify(x); if (!ja.has(t) && x.some(v => v != null && v !== '')) { XLSX.utils.sheet_add_aoa(b, [x], { origin:-1 }); ja.add(t); n++; } }); });
   if (n) edEscreve(wb, H, rows);
-  return { bytes:n ? XLSX.write(wb, { type:'array', bookType:'xlsx', compression:true }) : bufNovo, n }; }
+  return { bytes:n ? wbGrava(wb) : bufNovo, n }; }
 
 /* ── origem da planilha e rascunho ── */
 async function edBootPick(buf){ ED.base = fpOf(buf); const dr = await idb.get('rascunho'), old = await idb.get('rascunho_antigo');

@@ -579,7 +579,7 @@ function parseBase(wb){
     let status = String(r.status || '').trim().toLowerCase(), c = r.categoria, s = r.subcategoria; const novo = status !== 'valido' && status !== 'excluido';
     if (status !== 'valido' && status !== 'excluido') {
       if (c) status = 'valido';
-      else { const d = nd(r.descricao); const hit = regras.find(g => (g.tipo === 'Ambos' || g.tipo === tipo) && g.re.test(d)); auto++;
+      else { const d = nd(r.descricao).replace('debito automatico', 'debito'); const hit = regras.find(g => (g.tipo === 'Ambos' || g.tipo === tipo) && g.re.test(d)); auto++;
         if (hit && hit.acao === 'excluir') status = 'excluido'; else { status = 'valido'; c = hit ? hit.categoria : 'A classificar'; s = hit ? hit.subcategoria : 'A classificar'; } }
     }
     { const dn = nd(r.descricao), m2 = dn.match(/^(aplicacao|resgate) (rdb|cdb)\b/); if (m2) { const kk = kOf(iso); rdb[kk] = (rdb[kk] || 0) + (m2[1] === 'aplicacao' ? v : -v); } }
@@ -597,7 +597,7 @@ function parseBase(wb){
     const limpa = d => nd(String(d || '').replace(/\s*-?\s*parcela\s*\d+\s*\/\s*\d+/i, '').replace(/\s\d+\/\d+$/, '')), hist = new Map(); tx.forEach(t => { if (t.c !== 'A classificar' && t.s !== 'A classificar') hist.set(limpa(t.desc), t); });
     opt('faturas_cartao').filter(r => r.fatura === 'aberta' && /^pend/i.test(String(r.status || ''))).forEach(r => { const iso = toIso(r.data), v0 = num(r.valor); if (!iso || !v0) return;
       const k = ck(iso, v0, r.forma_pagamento || ''); if (ja.get(k)) { ja.set(k, ja.get(k) - 1); return; }
-      const tipo = v0 < 0 ? 'Recebido' : 'Gasto', v = Math.abs(v0), igual = hist.get(limpa(r.descricao)), hit = regras.find(g => (g.tipo === 'Ambos' || g.tipo === tipo) && g.acao !== 'excluir' && g.re.test(nd(r.descricao)));
+      const tipo = v0 < 0 ? 'Recebido' : 'Gasto', v = Math.abs(v0), igual = hist.get(limpa(r.descricao)), hit = regras.find(g => (g.tipo === 'Ambos' || g.tipo === tipo) && g.acao !== 'excluir' && g.re.test(nd(r.descricao).replace('debito automatico', 'debito')));
       let c = 'A classificar', s = 'A classificar'; if (tipo === 'Recebido') { c = 'Estornos e Devoluções'; s = 'Estornos e Devoluções'; } else if (igual && igual.t === tipo) { c = igual.c; s = igual.s; } else if (hit && hit.categoria && hit.categoria !== 'A classificar') { c = hit.categoria; s = hit.subcategoria; }
       else if (r.categoria && r.categoria !== 'A classificar') { c = r.categoria; const subs = group(tx.filter(t => t.t === tipo && t.c === c), t => t.s); s = subs.length ? subs[0][0] : c; }
       const [y, m, dd] = iso.split('-').map(Number); PROV += v0;
@@ -1372,17 +1372,19 @@ function edDownload(bytes, name){ const url = URL.createObjectURL(new Blob([byte
   const a = document.createElement('a'); a.href = url; a.download = name || 'Controle_Financeiro.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
 
 /* ── listas de categoria ── */
-const catsOf = tipo => [...new Set(ED.cats.filter(c => c.tipo === tipo && c.categoria).map(c => c.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-const subsOf = (tipo, cat) => [...new Set(ED.cats.filter(c => c.tipo === tipo && c.categoria === cat && c.subcategoria && c.subcategoria !== '*').map(c => c.subcategoria)
+// transferência entre as suas contas: é uma categoria à parte, que nunca entra nas somas
+const TRANSF = 'Transferência entre contas', TRANSF_MOTIVO = 'Transferência entre contas próprias';
+const catsOf = tipo => [...new Set(ED.cats.filter(c => c.tipo === tipo && c.categoria && c.categoria !== TRANSF).map(c => c.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR')).concat(TRANSF);
+const subsOf = (tipo, cat) => cat === TRANSF ? [TRANSF] : [...new Set(ED.cats.filter(c => c.tipo === tipo && c.categoria === cat && c.subcategoria && c.subcategoria !== '*').map(c => c.subcategoria)
   .concat(ED.rows.filter(r => r.tipo === tipo && r.categoria === cat && r.subcategoria && !excl(r)).map(r => r.subcategoria)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 const formas = () => [...new Set(ED.rows.map(r => r.forma_pagamento).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-function edEnsureCat(tipo, cat, sub){ if (!cat || !sub) return; if (ED.cats.some(c => c.tipo === tipo && c.categoria === cat && (c.subcategoria === sub || c.subcategoria === '*'))) return;
+function edEnsureCat(tipo, cat, sub){ if (!cat || !sub || cat === TRANSF) return; if (ED.cats.some(c => c.tipo === tipo && c.categoria === cat && (c.subcategoria === sub || c.subcategoria === '*'))) return;
   const sib = ED.cats.find(c => c.tipo === tipo && c.categoria === cat);
   const row = { tipo, categoria:cat, subcategoria:sub, linha_projecao:sib ? sib.linha_projecao : cat, metodo_projecao:sib ? sib.metodo_projecao : 'media_12m', evitavel:sib ? sib.evitavel : null };
   ED.cats.push(row); edAppend('categorias', row); }
 function edAddRule(r, cat, sub){ const ws = ED.wb.Sheets.regras_categoria; if (!ws) return; const pad = sameKey(r); if (!pad) return;
   const rs = XLSX.utils.sheet_to_json(ws, { defval:null, raw:true }); if (rs.some(x => edNd(x.padrao) === pad)) return;
-  edAppend('regras_categoria', { id_regra:Math.max(0, ...rs.map(x => +x.id_regra || 0)) + 1, prioridade:10, padrao:pad, tipo:r.tipo, acao:'classificar', categoria:cat, subcategoria:sub, origem:'Manual (dashboard)', observacao:`Criada ao editar no dashboard em ${hojeBR()}` }); }
+  edAppend('regras_categoria', { id_regra:Math.max(0, ...rs.map(x => +x.id_regra || 0)) + 1, prioridade:10, padrao:pad, tipo:r.tipo, acao:cat === TRANSF ? 'excluir' : 'classificar', categoria:cat === TRANSF ? null : cat, subcategoria:cat === TRANSF ? null : sub, origem:'Manual (dashboard)', observacao:cat === TRANSF ? TRANSF_MOTIVO : `Criada ao editar no dashboard em ${hojeBR()}` }); }
 
 /* ── aplicar mudanças ── */
 function edApply(r, ch){
@@ -1393,6 +1395,7 @@ function edApply(r, ch){
   if (ch.status === 'valido') { r.status = 'valido'; r.motivo_exclusao = null; }
   else if (ch.status === 'excluido') { r.status = 'excluido'; r.motivo_exclusao = ch.motivo || r.motivo_exclusao || 'Não conta (marcado no dashboard)'; }
   else if (ch.categoria && !String(r.status || '').trim()) r.status = 'valido';
+  if (ch.categoria === TRANSF) { r.status = 'excluido'; r.motivo_exclusao = TRANSF_MOTIVO; }
   r.editado_em = hojeBR(); }
 const snap = rows => rows.map(r => ({ ...r }));
 const sheetSnap = () => ({ c:structuredClone(ED.wb.Sheets.categorias), g:structuredClone(ED.wb.Sheets.regras_categoria), cats:ED.cats.slice() });
@@ -1455,6 +1458,7 @@ function edOpen(mode, ids){ ED.mode = mode; ED.ids = ids || []; const d = $('edD
   setTimeout(() => { const el = f.querySelector(one && pend(one) ? 'select[name=categoria]' : 'input[name=descricao]'); if (el && !matchMedia('(hover:none)').matches) el.focus(); }, 420); }
 function edFillSubs(cur){ const f = $('edForm'), cs = f.categoria, ss = f.subcategoria, tipo = cs.dataset.tipo, cat = cs.value, bulk = ED.mode === 'bulk';
   f.categoria_nova.hidden = cat !== '__new';
+  ss.closest('.ed-f').hidden = cat === TRANSF; cs.closest('.ed-f').style.gridColumn = cat === TRANSF ? '1 / -1' : ''; // transferência não tem subcategoria
   if (cat === '__keep') { ss.innerHTML = '<option value="__keep" selected>Deixar como está</option>'; f.subcategoria_nova.hidden = true; return; }
   ss.disabled = !cat; if (!cat) { ss.innerHTML = '<option value="">Escolha...</option>'; f.subcategoria_nova.hidden = true; return; }
   const list = cat && cat !== '__new' ? subsOf(tipo, cat) : [];
@@ -1470,10 +1474,12 @@ function edSubmit(){ const f = $('edForm'), bulk = ED.mode === 'bulk', g = n => 
   else if (desc) ch.descricao = desc;
   else if (!bulk && ED.rows.find(r => r._id === ED.ids[0]).descricao_original) ch.descricao = ED.rows.find(r => r._id === ED.ids[0]).descricao_original; // apagou o texto: volta ao do banco
   let cat = val('categoria', 'categoria_nova'), sub = val('subcategoria', 'subcategoria_nova');
+  if (g('status') === 'excluido' && !cat) cat = '__keep'; // o que não conta não precisa de categoria
   if (cat !== '__keep') { if (!cat) return edInvalid(f.categoria, 'Escolha a categoria'); if (!sub) return edInvalid(f.subcategoria_nova.hidden ? f.subcategoria : f.subcategoria_nova, 'Escolha ou escreva a subcategoria'); ch.categoria = cat; ch.subcategoria = sub; }
   if (!bulk) { ch.tipo = g('tipo'); ch.iso = g('iso'); ch.valor = edNum(g('valor')); if (!ch.iso) return edInvalid(f.iso, 'Informe a data'); if (!ch.valor) return edInvalid(f.valor, 'Informe o valor'); ch.valor = Math.abs(ch.valor);
     const fp = val('forma_pagamento', 'forma_nova'); if (!fp) return edInvalid(f.forma_nova, 'Informe a forma de pagamento'); ch.forma_pagamento = fp; }
   if (g('status') !== '__keep') ch.status = g('status');
+  if (ch.categoria === TRANSF) ch.status = 'excluido';
   const sh0 = sheetSnap(), tipo = ch.tipo || f.categoria.dataset.tipo; if (ch.categoria) edEnsureCat(tipo, ch.categoria, ch.subcategoria);
   if (ED.mode === 'new') { const r = { _id:++ED.seq, ajuste_aplicado:`Lançamento manual (${hojeBR()})` }; ED.headers.forEach(h => { if (!(h in r)) r[h] = null; });
     edApply(r, ch); ED.rows.push(r); edClose(); edCommit('Lançamento adicionado.', () => { ED.rows = ED.rows.filter(x => x._id !== r._id); sheetBack(sh0); }); return; }
@@ -1532,7 +1538,9 @@ document.addEventListener('change', e => { const el = e.target;
   if (el.id === 'edSort') { ED.sort = el.value; renderEditor(); return; }
   if (el.id === 'edExcl') { ED.showExcl = el.checked; ED.limit = 50; renderEditor(); return; }
   const f = $('edForm'); if (!f || !f.contains(el)) return;
-  if (el.name === 'categoria') edFillSubs('');
+  if (el.name === 'categoria') { edFillSubs('');
+    if (el.value === TRANSF) { f.status.value = 'excluido'; f.dataset.transf = '1'; }
+    else if (f.dataset.transf) { f.status.value = 'valido'; delete f.dataset.transf; } }
   if (el.name === 'subcategoria') f.subcategoria_nova.hidden = el.value !== '__new';
   if (el.name === 'forma_pagamento') f.forma_nova.hidden = el.value !== '__new';
 });
@@ -1573,7 +1581,7 @@ function dkSugestao(r){ const k = sameKey(r), cnt = new Map(); if (!k) return nu
 // categorias e subcategorias na ordem de uso em 2026
 function dkRank(list, chave){ const f = new Map(); ED.rows.forEach(x => { if (edAno(x) && !pend(x)) { const v = chave(x); if (v) f.set(v, (f.get(v) || 0) + 1); } });
   return list.filter(v => !DK_FORA.includes(v)).sort((a, b) => (f.get(b) || 0) - (f.get(a) || 0) || a.localeCompare(b, 'pt-BR')); }
-const dkCats = tipo => dkRank(catsOf(tipo), x => x.tipo === tipo ? x.categoria : null);
+const dkCats = tipo => dkRank(catsOf(tipo).filter(c => c !== TRANSF), x => x.tipo === tipo ? x.categoria : null).concat(TRANSF);
 const dkSubs = (tipo, cat) => dkRank(subsOf(tipo, cat), x => x.tipo === tipo && x.categoria === cat ? x.subcategoria : null);
 function dkDraft(r){ const k = dkKey(r); if (DK.draft && DK.draft.k === k) return DK.draft;
   const p = DK.aba === 'pend', s = p ? dkSugestao(r) : null, ig = dkIguais(r);
@@ -1595,7 +1603,8 @@ function renderDeck(){ const box = $('edDeck'); if (!box) return;
   const d = dkDraft(r), ig = d && dkIguais(r), v = Math.abs(edNum(r.valor) || 0), rec = r.tipo === 'Recebido';
   const titulo = nomeR(r);
   const bruto = r.descricao_original || ''; // o texto do banco só aparece quando você já deu outro nome
-  const cats = dkCats(r.tipo), top = d.todasCats ? cats : cats.slice(0, 6); if (d.cat && !top.includes(d.cat)) top.push(d.cat);
+  const cats = dkCats(r.tipo), top = d.todasCats ? cats : cats.filter(c => c !== TRANSF).slice(0, 6); if (d.cat && !top.includes(d.cat)) top.push(d.cat);
+  if (!top.includes(TRANSF) && /pix|transf/i.test(r.descricao || '')) top.push(TRANSF); // num Pix, a opção fica à mão
   const subs = d.cat ? dkSubs(r.tipo, d.cat) : []; if (d.sub && d.cat && !subs.includes(d.sub)) subs.push(d.sub);
   const chip = (tipo, val, on) => `<button type="button" class="dk-chip${on ? ' on' : ''}" data-dk="${tipo}" data-v="${esc(val)}" aria-pressed="${on}">${esc(val)}</button>`;
   const pill = (k, on, txt) => `<label class="dk-pill${on ? ' on' : ''}"><input type="checkbox" data-dk="${k}"${on ? ' checked' : ''}><span>${txt}</span></label>`;
@@ -1606,7 +1615,7 @@ function renderDeck(){ const box = $('edDeck'); if (!box) return;
       <div class="dk-main"><div class="dk-tt"><h3>${esc(titulo)}</h3><b class="dk-val m${rec ? ' in' : ''}">${rec ? '+' : ''}${fmt(v)}</b></div>${bruto ? `<p class="dk-raw">${esc(bruto)}</p>` : ''}</div>
       <input class="dk-desc" type="text" data-dk="desc" value="${esc(d.desc)}" placeholder="${r.descricao_original ? esc(r.descricao) : 'O que foi?'}" aria-label="O que foi" autocomplete="off" enterkeyhint="done">
       <div class="dk-chips" role="group" aria-label="Categoria">${top.map(c => chip('cat', c, c === d.cat)).join('')}${!d.todasCats && cats.length > top.length ? `<button type="button" class="dk-chip more" data-dk="todas">Outras</button>` : ''}</div>
-      ${d.cat ? `<div class="dk-chips dk-subs" role="group" aria-label="Subcategoria">${subs.map(c => chip('sub', c, c === d.sub)).join('') || '<small class="dk-sem">Sem subcategoria. Crie pelo botão no canto.</small>'}</div>` : ''}
+      ${d.cat && d.cat !== TRANSF ? `<div class="dk-chips dk-subs" role="group" aria-label="Subcategoria">${subs.map(c => chip('sub', c, c === d.sub)).join('') || '<small class="dk-sem">Sem subcategoria. Crie pelo botão no canto.</small>'}</div>` : ''}
       <div class="dk-pills">${ig.length ? pill('todos', d.todos, `Nos ${ig.length + 1} iguais`) : ''}${pill('nao', d.nao, 'Não conta')}${pill('regra', d.regra, 'Sempre assim')}</div>
     </article>${q.length > 1 ? '<div class="dk-next" aria-hidden="true"></div>' : ''}</div>
     <div class="dk-acts">
@@ -1654,7 +1663,7 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-dk]
   if (!d) return;
   const r = dkFila(DK.aba)[0];
   if (a === 'cat' || a === 'sub' || a === 'todas') tqPasso();
-  if (a === 'cat' && r) { d.cat = el.dataset.v; const s = dkSubs(r.tipo, d.cat); d.sub = s.includes(d.sub) ? d.sub : s.length === 1 ? s[0] : ''; d.sug = false; renderDeck(); return; }
+  if (a === 'cat' && r) { d.cat = el.dataset.v; const s = dkSubs(r.tipo, d.cat); d.sub = s.includes(d.sub) ? d.sub : s.length === 1 ? s[0] : ''; d.sug = false; if (d.cat === TRANSF) { d.nao = true; d.transf = true; } else if (d.transf) { d.nao = false; d.transf = false; } renderDeck(); return; }
   if (a === 'sub') { d.sub = el.dataset.v; d.sug = false; renderDeck(); return; }
   if (a === 'todas') { d.todasCats = true; renderDeck(); return; } });
 document.addEventListener('change', e => { const el = e.target, k = el.dataset && el.dataset.dk; if (!k || !DK.draft || !['nao', 'todos', 'regra'].includes(k)) return; DK.draft[k] = el.checked; const l = el.closest('.dk-pill'); if (l) l.classList.toggle('on', el.checked); });

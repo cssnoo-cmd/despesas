@@ -24,11 +24,11 @@ window.__lkBio=navigator.credentials.get({publicKey:{challenge:crypto.getRandomV
 @font-face{font-family:'Ui';src:url(fonts/ui.woff2) format('woff2');font-weight:400 700;font-stretch:75% 100%;font-display:swap}
 /* ═══════════════ BASE ═══════════════
    Preto, branco e grafite. Cor só onde ela informa: banco, categoria, passou do limite. */
-:root{--bg:#EBEDF0;--sup:#FFFFFF;--sup2:#F3F4F6;--ink:#14161B;--ink2:#585E6A;--ink3:#8A909C;--fio:rgba(20,22,27,.09);--copo:rgba(20,22,27,.13);--meio:rgba(20,22,27,.42);--seg:rgba(20,22,27,.07);--segOn:#FFFFFF;--bom:#0B7F55;--mau:#CF2F2F;
+:root{--bg:#EBEDF0;--sup:#FFFFFF;--sup2:#F3F4F6;--ink:#14161B;--ink2:#585E6A;--ink3:#8A909C;--fio:rgba(20,22,27,.09);--copo:rgba(20,22,27,.13);--meio:rgba(20,22,27,.42);--seg:rgba(20,22,27,.07);--segOn:#FFFFFF;--bom:#0B7F55;--mau:#CF2F2F;--caixa:#1668C1;
   --vidro:rgba(252,253,254,.82);--vidroF:rgba(255,255,255,.9);--vidroS:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 .5px rgba(20,22,27,.10),0 10px 30px -8px rgba(20,22,27,.22);--lente:rgba(20,22,27,.08);
   --mola:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.700%,1.017,1.077,1.121,1.149 24.300%,1.159,1.163,1.161,1.154 29.900%,1.129 32.800%,1.051 39.600%,1.017 43.100%,.991,.977 51%,.974 53.800%,.975 57.100%,.997 69.800%,1.003 76.900%,1.004 83.800%,1);
   --suave:cubic-bezier(.22,.9,.3,1);--topo:max(10px,env(safe-area-inset-top));--base:max(12px,env(safe-area-inset-bottom))}
-:root[data-theme=dark]{--bg:#000000;--sup:#17181B;--sup2:#222429;--ink:#F4F5F7;--ink2:#A2A7B2;--ink3:#767C88;--fio:rgba(255,255,255,.10);--copo:rgba(255,255,255,.17);--meio:rgba(255,255,255,.46);--seg:rgba(255,255,255,.09);--segOn:#3A3D44;--bom:#3DD399;--mau:#FF6464;
+:root[data-theme=dark]{--bg:#000000;--sup:#17181B;--sup2:#222429;--ink:#F4F5F7;--ink2:#A2A7B2;--ink3:#767C88;--fio:rgba(255,255,255,.10);--copo:rgba(255,255,255,.17);--meio:rgba(255,255,255,.46);--seg:rgba(255,255,255,.09);--segOn:#3A3D44;--bom:#3DD399;--mau:#FF6464;--caixa:#4A9BFF;
   --vidro:rgba(34,36,41,.8);--vidroF:rgba(38,40,46,.92);--vidroS:0 .5px 0 rgba(255,255,255,.28) inset,0 0 0 .5px rgba(255,255,255,.12),0 12px 34px -8px rgba(0,0,0,.7);--lente:rgba(255,255,255,.13)}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--bg);color:var(--ink);font:400 16px/1.4 'Ui',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;color-scheme:light}
@@ -90,11 +90,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .br rect{transition:height .5s var(--suave),y .5s var(--suave),opacity .18s;transition-delay:calc(var(--i)*9ms),calc(var(--i)*9ms),0s;fill:var(--ink)}
 .novo .br rect:not(.col){height:0!important;y:var(--h,176px)!important}
 .br .col{fill:var(--seg);opacity:0;transition:opacity .15s;transition-delay:0s}
-.br .e1,.verde .c1{fill:var(--bom)}.br .e2{fill:var(--bom);opacity:.35}.br .c2{fill:var(--meio)}.br .pv{fill:var(--copo)}
+.br .e1,.verde .c1{fill:var(--bom)}.gr .cx .c1,.gr .cx .pv{fill:var(--caixa)}.gr .cx .c2{fill:var(--ink)}.gr .cx .pv{opacity:.4}.br .e2{fill:var(--bom);opacity:.35}.br .c2{fill:var(--meio)}.br .pv{fill:var(--copo)}
 .ex-g line{stroke:var(--fio)}.ex-g text{font-size:11.500px;fill:var(--ink3)}
 .fa{stroke:var(--bg);stroke-width:3.500}
 .rt{font-size:12px;font-weight:500;fill:var(--ink3);transition:fill .15s}
-.tem .br rect:not(.col){opacity:.32}.tem .br.on rect{opacity:1}.tem .br.on .e2{opacity:.35}.tem .br.on .rt{fill:var(--ink);font-weight:600}
+.tem .br rect:not(.col){opacity:.32}.tem .br.on rect{opacity:1}.tem .br.on .e2{opacity:.35}.gr .cx.tem .br .pv{opacity:.16}.gr .cx.tem .br.on .pv{opacity:.7}.tem .br.on .rt{fill:var(--ink);font-weight:600}
 .mt{stroke:var(--ink3);stroke-width:1.500;stroke-dasharray:2 5}.mtt{font-size:12px;font-weight:600;fill:var(--ink2)}
 .ln{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .hs{stroke:var(--ink3);stroke-width:1.500;opacity:0}.pn{fill:var(--ink);stroke:var(--bg);stroke-width:4}
@@ -109,7 +109,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .par span{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink2)}
 .par b{display:block;margin-top:3px;font-size:20px;letter-spacing:-.02em;font-stretch:92%;white-space:nowrap}
 .par small{display:block;margin-top:1px;font-size:13px;color:var(--ink2);line-height:1.35}
-.sw{flex:none;width:9px;height:14px;border-radius:3px;background:var(--ink)}.sw.prev{background:var(--copo)}.sw.ent{background:var(--bom)}.sw.meio{background:var(--meio)}
+.sw{flex:none;width:9px;height:14px;border-radius:3px;background:var(--ink)}.sw.prev{background:var(--copo)}.sw.ent{background:var(--bom)}.sw.cx{background:var(--caixa)}.qd .sw{display:inline-block;height:12px;margin-right:6px;vertical-align:-1px}.qd .sw.prev{background:var(--caixa);opacity:.4}.sw.meio{background:var(--meio)}
 .st{display:inline-block;width:0;height:0;margin-right:5px;border:4px solid transparent;border-top:0;border-bottom:6px solid currentColor;vertical-align:1px}.st.desce{transform:rotate(180deg)}
 
 /* leitura do gráfico: mês e valores do ponto escolhido */
@@ -146,7 +146,7 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 .tile{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--c);color:#fff}
 .tile svg{width:21px;height:21px;stroke-width:1.900}.tile.ent{background:var(--bom);color:var(--sup)}
 .faixa{display:flex;gap:2px;height:12px;margin-bottom:14px;border-radius:6px;overflow:hidden}.faixa i{flex:0 1 0;min-width:3px;height:100%}
-#cFaixa .leg{margin:4px 0 14px}#cFaixa .leg b{color:var(--ink)}.bloco>.seg,.bloco>div>.seg{margin-bottom:14px}#mTxSeg>.seg{margin-bottom:4px}#mEv .medidor+.painel{margin-top:14px}#aLin .quad{margin:0 0 14px}#pRes .quad{margin-top:4px}#pLin{margin-top:34px}
+#cFaixa .leg{margin:4px 0 14px}#cFaixa .leg b{color:var(--ink)}.bloco>.seg,.bloco>div>.seg{margin-bottom:14px}#mTxSeg>.seg{margin-bottom:4px}#mEv .medidor+.painel{margin-top:14px}#aLin .quad{margin:18px 0 14px}#aLin>.bloco:first-child{margin:28px 0}#pRes .quad{margin-top:4px}#pLin{margin-top:34px}
 #cFaixa{margin-top:0}#cFaixa .legs{gap:8px 28px}#cFaixa .legs li{display:grid;grid-template-columns:auto 1fr;gap:0 7px;align-items:center}#cFaixa .legs b{grid-column:1/-1;font-size:16px}
 .legs{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2)}.legs li{display:flex;align-items:center;gap:7px}.legs i:not(.sw){width:9px;height:9px;border-radius:3px}.legs b{color:var(--ink)}
 .legs.solta{margin:14px 0 20px}
@@ -399,9 +399,10 @@ select option{background:var(--sup);color:var(--ink)}
   </section>
 
   <section class="page" id="page-apartamento" hidden>
-    <div class="tit"><h1>Apartamento</h1><button type="button" class="volta" data-volta="apt" hidden>Ver tudo</button></div>
+    <div class="tit"><h1>Apartamento</h1><button type="button" class="volta" data-volta="apt" hidden>Tudo</button></div>
     <div class="topo com-torre"><div><div class="num" id="aNum"></div><p class="leg" id="aLeg"></p></div><div class="torre" id="aTorre"></div></div>
     <div class="gr" id="aGr" aria-label="Pagamentos de cada mês"></div>
+    <div class="par" id="aPar"></div>
     <div id="aLin"></div>
   </section>
 
@@ -748,7 +749,7 @@ function barras(el, itens, o = {}){ if (!el) return; const W = el.clientWidth; i
   let svg = el.querySelector('svg'); if (!svg || svg.dataset.n !== chave) { el.innerHTML = ''; svg = sv('svg', { 'data-n':chave, 'aria-hidden':'true' }, el); svg.classList.add('novo'); sv('g', { class:'ex-g' }, svg); const G = sv('g', { class:'brs' }, svg);
     itens.forEach((d, i) => { const g = sv('g', { class:'br' }, G); g.style.setProperty('--i', i); ['col', 'e1', 'e2', 'c1', 'c2', 'pv'].forEach(c => sv('rect', { class:c }, g)); if (o.corta) sv('path', { class:'fa' }, g); sv('text', { class:'rt' }, g); }); if (o.meta) sv('line', { class:'mt' }, svg);
     requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('novo'))); }
-  svg.setAttribute('viewBox', `0 0 ${W} ${H + ph}`); svg.setAttribute('width', W); svg.setAttribute('height', H + ph); svg.style.setProperty('--h', H + 'px'); svg.classList.toggle('verde', !!o.verde);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H + ph}`); svg.setAttribute('width', W); svg.setAttribute('height', H + ph); svg.style.setProperty('--h', H + 'px'); svg.classList.toggle('verde', !!o.verde); svg.classList.toggle('cx', o.tom === 'cx');
   svg.querySelector('.ex-g').innerHTML = guias(0, top).filter(v => y(v) > 14).map(v => `<line x1="${X0}" x2="${W}" y1="${H - y(v)}" y2="${H - y(v)}"/><text x="0" y="${H - y(v) + 4}">${curto(v)}</text>`).join('');
   const cx = i => X0 + passo * i + passo / 2, bs = [...svg.querySelector('.brs').children];
   const rect = (r, x, yb, h, vis) => { h = vis && h > 0 ? Math.max(h, 2.5) : 0; r.setAttribute('x', x); r.setAttribute('width', bw); r.setAttribute('rx', Math.min(rx, h / 2)); r.style.height = h + 'px'; r.style.y = (yb - h) + 'px'; r.setAttribute('height', h); r.setAttribute('y', yb - h); };
@@ -936,14 +937,14 @@ function folha(tit, html, o = {}){ const el = document.createElement('div'); el.
 /* ═══════════════ DETALHE: número, meses, grupos e lançamentos ═══════════════
    Uma tela só para tudo: categoria, lugar, entradas, gastos, evitáveis e cartão. */
 let DT = null;
-function detalhe(o){ DT = { ...o, y:o.y === undefined ? STATE.year : o.y, y0:o.y === undefined ? STATE.year : o.y, m:o.m === undefined ? STATE.month : o.m, g:'', q:'', lim:40, tipo:'' };
+function detalhe(o){ DT = { ...o, y:o.y === undefined ? STATE.year : o.y, y0:o.y0 !== undefined ? o.y0 : o.y === undefined ? STATE.year : o.y, m:o.m === undefined ? STATE.month : o.m, g:'', q:'', lim:40, tipo:'' };
   DT.el = folha(o.tit, `<div class="det-t"><div><div class="num menor" data-d="num"></div><p class="leg" data-d="leg"></p></div><button type="button" class="volta" data-dano hidden></button></div><div class="gr" data-d="gr"></div><div data-d="tipo"></div><div data-d="grupos"></div>
     <label class="busca" data-d="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar nos lançamentos"></label><div data-d="lista"></div>`, { cheia:true, aoFechar:() => { DT = null; } });
   DT.el.querySelector('.busca input').addEventListener('input', e => { if (!DT) return; DT.q = e.target.value; DT.lim = 40; detLista(); }); detPinta(); }
 const dq = n => DT.el.querySelector(`[data-d="${n}"]`);
 const detBase = () => TX.filter(t => DT.f(t) && (!DT.tipo || t.t === DT.tipo));
 const detSoma = rows => DT.liquido && !DT.tipo ? sum(rows, t => t.t === 'Recebido' ? t.v : -t.v) : sum(rows);
-function detTopo(k){ const rows = detBase().filter(t => k ? t.k === k : noPeriodo(t, DT.y, DT.m)).filter(t => !DT.g || DT.gr(t) === DT.g), v = detSoma(rows), quando = k ? `${M_PT[k % 100]}${DT.y ? '' : ' de ' + Math.floor(k / 100)}` : DT.m ? M_PT[+DT.m] : DT.y || 'todos os anos';
+function detTopo(k){ if (!DT) return; const rows = detBase().filter(t => k ? t.k === k : noPeriodo(t, DT.y, DT.m)).filter(t => !DT.g || DT.gr(t) === DT.g), v = detSoma(rows), quando = k ? `${M_PT[k % 100]}${DT.y ? '' : ' de ' + Math.floor(k / 100)}` : DT.m ? M_PT[+DT.m] : DT.y || 'todos os anos';
   rola(dq('num'), v); dq('num').classList.toggle('neg', v < -.004); dq('leg').textContent = `${DT.g ? catNome(DT.g) + ', ' : ''}em ${quando}, ${DT.meta && !DT.g && (k || DT.m) ? `para uma meta de ${fmt0(DT.meta)}` : plural(rows.length, 'lançamento', 'lançamentos')}`; }
 function meses(y){ if (y) return Array.from({ length:12 }, (_, i) => mk(y, i + 1)); const a = Math.min(...TX.map(t => t.k)), o = []; for (let k = a; k <= X.MESATUAL; k = addM(k, 1)) o.push(k); return o; }
 const rotulo = (k, y) => y ? { lab:M_SHORT[k % 100] } : k % 100 === 1 ? { lab:String(Math.floor(k / 100)), labIni:true } : { lab:'' };
@@ -955,7 +956,7 @@ function detPinta(){ if (!DT) return; const base = detBase(), bm = byMonth(base.
   dq('tipo').innerHTML = DT.liquido ? `<div class="seg">${[['', 'Tudo'], ['Recebido', 'Entradas'], ['Gasto', 'Gastos']].map(([v, l]) => `<button type="button" data-dtipo="${v}" aria-pressed="${DT.tipo === v}">${l}</button>`).join('')}</div>` : '';
   if (DT.gr) { const per = base.filter(t => noPeriodo(t, DT.y, DT.m)), gs = group(per, DT.gr), lim = DT.gTodos ? 99 : 5; dq('grupos').innerHTML = gs.length > 1 ? painel(gs.slice(0, lim).map(([g, v]) => li({ t:esc(catNome(g)), v:fmt(v), data:`data-dg="${esc(g)}" aria-pressed="${DT.g === g}"`, cls:'fina' + (DT.g === g ? ' on' : DT.g ? ' off' : '') })).concat(gs.length > lim ? [`<button type="button" class="li mais-l" data-dgt>Ver todas</button>`] : [])) : ''; }
   detLista(); }
-function detLista(){ const rows = detBase().filter(t => noPeriodo(t, DT.y, DT.m) && (!DT.g || DT.gr(t) === DT.g)), ws = qn(DT.q).trim().split(/\s+/).filter(Boolean), r = (ws.length ? rows.filter(t => ws.every(w => (qHay(t) + ' ' + qn(nomeT(t))).includes(w))) : rows).sort((a, b) => b.iso.localeCompare(a.iso));
+function detLista(){ if (!DT) return; const rows = detBase().filter(t => noPeriodo(t, DT.y, DT.m) && (!DT.g || DT.gr(t) === DT.g)), ws = qn(DT.q).trim().split(/\s+/).filter(Boolean), r = (ws.length ? rows.filter(t => ws.every(w => (qHay(t) + ' ' + qn(nomeT(t))).includes(w))) : rows).sort((a, b) => b.iso.localeCompare(a.iso));
   dq('busca').hidden = rows.length < 8 && !DT.q; dq('lista').innerHTML = listaDias(r, DT.lim) || `<p class="nada">${DT.q ? 'Nada com essa busca.' : 'Nenhum lançamento neste período.'}</p>`; }
 function listaDias(rows, lim){ const v = rows.slice(0, lim); let h = '', d = '', b = []; const solta = () => { if (b.length) h += `<h3 class="dia">${diaLongo(d)}</h3>` + painel(b); b = []; };
   v.forEach(t => { if (t.iso !== d) { solta(); d = t.iso; } b.push(liTx(t)); }); solta(); return h + (rows.length > lim ? '<button type="button" class="bt largo" data-dmais>Ver mais</button>' : ''); }
@@ -1058,16 +1059,20 @@ let APK = null;
 function renderApt(){ const rows = TX.filter(isApt), ob = rows.filter(t => t.s === SUB_OBRA), co = rows.filter(t => t.s !== SUB_OBRA), mo = byMonth(ob), mc = byMonth(co), pagos = new Set(ob.map(t => t.k)), fut = X.parc.filter(p => !pagos.has(p.k) && p.k >= X.MESATUAL), mf = new Map(fut.map(p => [p.k, p]));
   const a = Math.min(...rows.map(t => t.k), X.MESATUAL), b = Math.max(X.MESATUAL, ...fut.map(p => p.k)), ks = []; for (let k = a; k <= b; k = addM(k, 1)) ks.push(k); if (APK && !ks.includes(APK)) APK = null;
   const tot = sum(rows), fim = X.cron.length ? X.cron[X.cron.length - 1][0] : '';
-  const topo = k => { k = k || APK; if (!k) { rola($('aNum'), tot); $('aLeg').textContent = 'pagos até hoje'; return; } const c = mo.get(k) || 0, d = mc.get(k) || 0, f = mf.get(k); rola($('aNum'), c + d + (f ? f.v : 0)); $('aLeg').textContent = f && !(c + d) ? `previstos para ${M_PT[k % 100]} de ${Math.floor(k / 100)}` : `${c + d ? 'pagos' : 'sem pagamento'} em ${M_PT[k % 100]} de ${Math.floor(k / 100)}`; };
+  const ult = co.length ? Math.max(...co.map(t => t.k)) : 0;
+  // o número grande é o total do mês; os dois cartões dizem quanto foi para a Caixa e quanto foi para a Construtora
+  const topo = k => { k = k || APK; const c = k ? mo.get(k) || 0 : sum(ob), d = k ? mc.get(k) || 0 : sum(co), f = k ? mf.get(k) : null, pv = f && !(c + d), t = pv ? f.v : c + d, onde = k ? `${M_PT[k % 100]} de ${Math.floor(k / 100)}` : '';
+    rola($('aNum'), t); $('aLeg').textContent = !k ? 'pagos até hoje' : pv ? `previstos para ${onde}` : `${t ? 'pagos' : 'sem pagamento'} em ${onde}`;
+    const parte = v => v ? `${pct(v / t * 100)} do mês` : 'nada neste mês';
+    $('aPar').innerHTML = `<button type="button" data-apt="obra"><span><i class="sw cx"></i>Caixa</span><b class="m">${fmt(pv ? f.v : c)}</b><small>${!k ? plural(ob.length, 'parcela paga', 'parcelas pagas') : pv ? 'previsto' : parte(c)}</small></button>` + (co.length ? `<button type="button" data-apt="cons"><span><i class="sw"></i>Construtora</span><b class="m">${fmt(d)}</b><small>${!k ? (ult <= addM(X.MESATUAL, -3) ? `quitada em ${kShort(ult)}` : plural(co.length, 'pagamento', 'pagamentos')) : parte(d)}</small></button>` : ''); };
   topo(); $('aTorre').innerHTML = torre(X.OBRA_PCT);
-  barras($('aGr'), ks.map((k, i) => ({ k, ...(k % 100 === 1 || i === 0 ? { lab:String(Math.floor(k / 100)), labIni:true } : { lab:'' }), v:mo.get(k) || 0, v2:mc.get(k) || 0, prev:mf.has(k) ? mf.get(k).v : 0, txt:kLabel(k) })).map((d, i, l) => i === 0 && l.slice(1, 5).some(x => x.lab) ? { ...d, lab:'' } : d), { h:150, corta:true, sel:APK, ver:d => topo(d && d.k), pega:d => { APK = d.k; renderApt(); }, limpa:limpaSel }); document.querySelector('[data-volta=apt]').hidden = !APK;
-  const ult = co.length ? Math.max(...co.map(t => t.k)) : 0, px = fut[0], cy = curY(), doAno = rows.filter(t => t.y === cy), teto = fut.find(p => p.v >= X.TETO - .01), dt = k => `11/${String(k % 100).padStart(2, '0')}/${Math.floor(k / 100)}`;
-  $('aLin').innerHTML = `<ul class="legs solta"><li><i class="sw"></i>Caixa</li><li><i class="sw meio"></i>Construtora</li>${fut.length ? '<li><i class="sw prev"></i>Previsto</li>' : ''}</ul>` + quad([
-    { t:`Pago em ${cy}`, v:fmt(sum(doAno)), s:`${fmt0(sum(doAno.filter(t => t.s === SUB_OBRA)))} para a Caixa` }, fut.length ? { t:'Falta pagar', v:fmt(sum(fut, p => p.v)), s:`${plural(fut.length, 'parcela', 'parcelas')}${fim ? ` até ${kLabel(+fim.slice(0, 4) * 100 + +fim.slice(5, 7))}` : ''}` } : '',
-    px ? { t:'Próxima parcela', v:fmt(px.v), s:`vence ${dt(px.k)}` } : '', teto ? { t:'Parcela máxima', v:fmt(X.TETO), s:`a partir de ${kLabel(teto.k)}` } : '']) + painel([
-    li({ t:'Caixa', s:plural(ob.length, 'parcela paga', 'parcelas pagas'), v:fmt(sum(ob)), data:'data-apt="obra"', ir:true }), co.length ? li({ t:'Construtora', s:ult <= addM(X.MESATUAL, -3) ? `quitada em ${kLabel(ult)}` : '', v:fmt(sum(co)), data:'data-apt="cons"', ir:true }) : '',
-    fut.length ? li({ t:'Próximas parcelas, uma a uma', data:'data-parcelas', ir:true }) : '']) +
-    `<section class="bloco"><h2>Últimos pagamentos</h2>${painel(rows.slice().sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, 5).map(t => liTx(t, true)).concat(['<button type="button" class="li mais-l" data-aptudo>Ver todos</button>']))}</section>`; renderApt.fut = fut; }
+  barras($('aGr'), ks.map((k, i) => ({ k, ...(k % 100 === 1 || i === 0 ? { lab:String(Math.floor(k / 100)), labIni:true } : { lab:'' }), v:mo.get(k) || 0, v2:mc.get(k) || 0, prev:mf.has(k) ? mf.get(k).v : 0, txt:kLabel(k) })).map((d, i, l) => i === 0 && l.slice(1, 5).some(x => x.lab) ? { ...d, lab:'' } : d), { h:150, corta:true, tom:'cx', sel:APK, ver:d => topo(d && d.k), pega:d => { APK = d.k; renderApt(); }, limpa:limpaSel }); document.querySelector('[data-volta=apt]').hidden = !APK;
+  const px = fut[0], cy = curY(), doAno = rows.filter(t => t.y === cy), teto = fut.find(p => p.v >= X.TETO - .01), dt = k => `11/${String(k % 100).padStart(2, '0')}/${Math.floor(k / 100)}`;
+  const doMes = APK ? rows.filter(t => t.k === APK) : [], lista = (tit, l, mais) => `<section class="bloco"><h2>${tit}</h2>${painel(l.slice().sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, mais ? 5 : 99).map(t => liTx(t, true)).concat(mais ? ['<button type="button" class="li mais-l" data-aptudo>Ver todos</button>'] : []))}</section>`;
+  $('aLin').innerHTML = (doMes.length ? lista(`Pagamentos de ${M_PT[APK % 100]} de ${Math.floor(APK / 100)}`, doMes) : '') + quad([
+    { t:`Pago em ${cy}`, v:fmt(sum(doAno)), s:`${fmt0(sum(doAno.filter(t => t.s === SUB_OBRA)))} para a Caixa` }, fut.length ? { t:'<i class="sw prev"></i>Falta pagar', v:fmt(sum(fut, p => p.v)), s:`${plural(fut.length, 'parcela', 'parcelas')}${fim ? ` até ${kLabel(+fim.slice(0, 4) * 100 + +fim.slice(5, 7))}` : ''}` } : '',
+    px ? { t:'Próxima parcela', v:fmt(px.v), s:`vence ${dt(px.k)}` } : '', teto ? { t:'Parcela máxima', v:fmt(X.TETO), s:`a partir de ${kLabel(teto.k)}` } : '']) + (fut.length ? painel([li({ t:'Próximas parcelas, uma a uma', data:'data-parcelas', ir:true })]) : '') +
+    (doMes.length ? '' : lista('Últimos pagamentos', rows, true)); renderApt.fut = fut; }
 
 /* ═══════════════ CARTÃO ═══════════════ */
 let KC = '';
@@ -1180,7 +1185,7 @@ document.addEventListener('click', e => { const t = e.target, q = s => t.closest
   if ((el = q('[data-kcat]'))) { tqToque(); const c = el.dataset.kcat; detalhe({ tit:catNome(c) + ' no cartão', f:t => isCard(t) && t.c === c, gr:t => nomeT(t) }); return; }
   if ((el = q('[data-lugar]'))) { tqToque(); const n = el.dataset.lugar; detalhe({ tit:n, f:t => isCard(t) && nomeT(t) === n }); return; }
   if (q('[data-ktudo]')) { tqToque(); detalhe({ tit:'Compras no cartão', f:isCard, gr:t => t.c }); return; }
-  if ((el = q('[data-apt]'))) { tqToque(); const o = el.dataset.apt === 'obra'; detalhe({ tit:o ? 'Caixa' : 'Construtora', y:'', m:'', f:t => isApt(t) && (t.s === SUB_OBRA) === o }); return; }
+  if ((el = q('[data-apt]'))) { tqToque(); const o = el.dataset.apt === 'obra'; detalhe({ tit:o ? 'Caixa' : 'Construtora', y0:'', y:APK && APK <= X.MESATUAL ? String(Math.floor(APK / 100)) : '', m:APK && APK <= X.MESATUAL ? String(APK % 100) : '', f:t => isApt(t) && (t.s === SUB_OBRA) === o }); return; }
   if (q('[data-parcelas]')) { tqToque(); folha('Parcelas da Caixa', tabela(['Vencimento', 'Obra', 'Parcela'], renderApt.fut.map(p => ({ c:[`11/${String(p.k % 100).padStart(2, '0')}/${Math.floor(p.k / 100)}`, pct(p.pct), fmt(p.v) + (p.v >= X.TETO - .01 ? '<small>teto</small>' : '')] }))) + `<p class="nota">Estimadas pelo andamento da obra, até o teto de ${fmt0(X.TETO)}.</p>`); return; }
   if ((el = q('[data-banco]'))) { tqToque(); abreBanco(el.dataset.banco); return; }
   if ((el = q('[data-fatura]'))) { if (el.disabled) return; tqToque(); abreFatura(el.dataset.fatura); return; }

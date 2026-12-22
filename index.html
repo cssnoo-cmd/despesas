@@ -24,11 +24,11 @@ window.__lkBio=navigator.credentials.get({publicKey:{challenge:crypto.getRandomV
 @font-face{font-family:'Ui';src:url(fonts/ui.woff2) format('woff2');font-weight:400 700;font-stretch:75% 100%;font-display:swap}
 /* ═══════════════ BASE ═══════════════
    Preto, branco e grafite. Cor só onde ela informa: banco, categoria, passou do limite. */
-:root{--bg:#EBEDF0;--sup:#FFFFFF;--sup2:#F3F4F6;--ink:#14161B;--ink2:#585E6A;--ink3:#8A909C;--fio:rgba(20,22,27,.09);--copo:rgba(20,22,27,.13);--meio:rgba(20,22,27,.42);--seg:rgba(20,22,27,.07);--segOn:#FFFFFF;--bom:#0B7F55;--mau:#CF2F2F;--caixa:#1668C1;
+:root{--bg:#EBEDF0;--sup:#FFFFFF;--sup2:#F3F4F6;--ink:#14161B;--ink2:#585E6A;--ink3:#8A909C;--fio:rgba(20,22,27,.09);--copo:rgba(20,22,27,.13);--meio:rgba(20,22,27,.42);--seg:rgba(20,22,27,.07);--segOn:#FFFFFF;--bom:#0B7F55;--mau:#CF2F2F;--caixa:#1668C1;--janela:#F0A000;
   --vidro:rgba(252,253,254,.82);--vidroF:rgba(255,255,255,.9);--vidroS:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 .5px rgba(20,22,27,.10),0 10px 30px -8px rgba(20,22,27,.22);--lente:rgba(20,22,27,.08);
   --mola:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.700%,1.017,1.077,1.121,1.149 24.300%,1.159,1.163,1.161,1.154 29.900%,1.129 32.800%,1.051 39.600%,1.017 43.100%,.991,.977 51%,.974 53.800%,.975 57.100%,.997 69.800%,1.003 76.900%,1.004 83.800%,1);
   --suave:cubic-bezier(.22,.9,.3,1);--topo:max(10px,env(safe-area-inset-top));--base:max(12px,env(safe-area-inset-bottom))}
-:root[data-theme=dark]{--bg:#000000;--sup:#17181B;--sup2:#222429;--ink:#F4F5F7;--ink2:#A2A7B2;--ink3:#767C88;--fio:rgba(255,255,255,.10);--copo:rgba(255,255,255,.17);--meio:rgba(255,255,255,.46);--seg:rgba(255,255,255,.09);--segOn:#3A3D44;--bom:#3DD399;--mau:#FF6464;--caixa:#4A9BFF;
+:root[data-theme=dark]{--bg:#000000;--sup:#17181B;--sup2:#222429;--ink:#F4F5F7;--ink2:#A2A7B2;--ink3:#767C88;--fio:rgba(255,255,255,.10);--copo:rgba(255,255,255,.17);--meio:rgba(255,255,255,.46);--seg:rgba(255,255,255,.09);--segOn:#3A3D44;--bom:#3DD399;--mau:#FF6464;--caixa:#4A9BFF;--janela:#FFB833;
   --vidro:rgba(34,36,41,.8);--vidroF:rgba(38,40,46,.92);--vidroS:0 .5px 0 rgba(255,255,255,.28) inset,0 0 0 .5px rgba(255,255,255,.12),0 12px 34px -8px rgba(0,0,0,.7);--lente:rgba(255,255,255,.13)}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--bg);color:var(--ink);font:400 16px/1.4 'Ui',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;color-scheme:light}
@@ -180,12 +180,15 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 /* ═══════════════ APARTAMENTO ═══════════════ */
 #page-main{display:flex;flex-direction:column}#page-main>.lado{display:contents}#page-main>:not(.lado){order:-2}
 .com-mes #mTxB{order:-1}.com-mes #mResB{order:1}
-.com-torre{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:14px}.com-torre>div:first-child{min-width:0}
-.torre{flex:none;display:flex;flex-direction:column;align-items:center;margin:14px 4px 0 0}
-.torre svg{width:52px;height:auto;overflow:visible}
-.torre rect{fill:var(--copo);stroke:none}.torre .ok rect{fill:var(--ink);transform-origin:50% 100%;transform-box:fill-box;animation:laje .5s var(--suave) backwards;animation-delay:calc(var(--i)*28ms)}
-@keyframes laje{from{opacity:0;transform:translateY(-14px)}}
-.torre span{margin-top:7px;font-size:13px;color:var(--ink2);white-space:nowrap}.torre span b{color:var(--ink);margin-right:4px}
+.obra{display:flex;justify-content:space-between;gap:14px;margin:10px 0 20px;padding:16px 18px}
+.ob-t{display:flex;flex-direction:column;min-width:0;flex:1}.ob-t h2{max-width:9.5em;font-size:21px;font-weight:600;line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
+.ob-u{display:flex;align-items:center;gap:7px;margin-top:6px;font-weight:500;color:var(--ink2)}.sw.jan{width:12px;height:6px;border-radius:1.500px;background:var(--janela)}
+.obra .num{margin-top:auto;padding-top:14px;font-size:46px!important}.rl-p{margin-left:.03em;font-size:.6em;font-weight:500;color:var(--ink3)}
+.ob-l{font-size:14px;line-height:1.36;font-stretch:91%;color:var(--ink2);white-space:nowrap}
+.ob-v{flex:none;width:clamp(100px,calc(112px + (100vw - 360px)*.5),150px)}.ob-v svg{stroke:none}.ob-v>svg{display:block;width:100%;height:auto;overflow:visible}.oculto .obra .rl{filter:none}
+.jn{fill:var(--copo);transition:fill .28s}.jn.ok{fill:var(--ink)}.jn.pv{fill:var(--caixa)}.jn.eu,.jn.eu.ok,.jn.eu.pv{fill:var(--janela)}
+.acende .jn.ok{animation:acende .3s calc(var(--i)*9ms) backwards}@keyframes acende{from{fill:var(--copo)}}
+.gd path{stroke:var(--ink3);stroke-width:1;opacity:.55;transition:opacity .4s}.cabo{transition:transform .5s var(--suave),opacity .4s}.cabo rect{fill:var(--ink2)}.cabo .fio{fill:var(--ink3);opacity:.6}.chao{stroke:var(--ink3);stroke-width:1.200}.entregue .gd path,.entregue .cabo{opacity:0}
 #page-apartamento .num{font-size:clamp(36px,11vw,50px)}
 
 /* ═══════════════ ANEL ═══════════════ */
@@ -346,8 +349,9 @@ select option{background:var(--sup);color:var(--ink)}
   #page-contas,#page-editar{grid-template-columns:440px minmax(0,1fr)}.carteira-z{display:contents}.carteira{margin-top:8px}#cDet,#cLin{grid-column:2;margin-top:8px}.par.faturas{margin-top:0}#cLin>.bloco:first-child{margin-top:0}#cDet .fat-h{margin-top:4px}#cDet:empty{display:none}
   #page-editar>.dk{grid-column:1}#page-editar>.ed-ir{grid-column:2;margin-top:60px;max-width:420px}
   .quad{grid-template-columns:repeat(4,1fr)}.quad .qd{border-top:0}.quad .qd+.qd{border-left:1px solid var(--fio)}#cLin .quad{grid-template-columns:1fr 1fr}#cLin .qd:nth-child(3){border-left:0}#cLin .qd:nth-child(n+3){border-top:1px solid var(--fio)}
+  #page-apartamento{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:28px;align-items:start;align-content:start}#page-apartamento>.tit,#aLin{grid-column:1/-1}#page-apartamento>:is(.topo,.gr,.par){grid-column:1}
+  .obra{grid-column:2;grid-row:2/span 3;align-self:stretch;margin:6px 0 0;padding:24px 26px}.ob-v{width:168px;align-self:flex-end}.ob-t h2{font-size:26px}.obra .num{font-size:56px!important}.ob-l{font-size:15px}
   .frase,.meta{max-width:640px}#pLin{max-width:640px}
-  .torre{margin:0 196px 0 0}
   .folha-f{background:rgba(0,0,0,.28)}
   .folha-c,.folha[data-cheia] .folha-c{inset:14px 14px 14px auto;width:460px;height:auto;max-height:none;border-radius:26px;transform:translateX(calc(100% + 20px))}.folha[data-larga] .folha-c{width:620px}
   .folha.aberta .folha-c,.folha[data-cheia].aberta .folha-c{transform:none}.folha.saindo .folha-c,.folha[data-cheia].saindo .folha-c{transform:translateX(calc(100% + 20px))}.folha.atras .folha-c,.folha[data-cheia].atras .folha-c{transform:translateX(-26px) scale(.98)}
@@ -400,7 +404,11 @@ select option{background:var(--sup);color:var(--ink)}
 
   <section class="page" id="page-apartamento" hidden>
     <div class="tit"><h1>Apartamento</h1><button type="button" class="volta" data-volta="apt" hidden>Tudo</button></div>
-    <div class="topo com-torre"><div><div class="num" id="aNum"></div><p class="leg" id="aLeg"></p></div><div class="torre" id="aTorre"></div></div>
+    <section class="painel obra" id="aObra" hidden>
+      <div class="ob-t"><h2 id="oNome"></h2><p class="ob-u" id="oUni"></p><div class="num" id="oPct"></div><p class="ob-l" id="oLeg"></p></div>
+      <div class="ob-v" id="oVer" role="img"></div>
+    </section>
+    <div class="topo"><div class="num" id="aNum"></div><p class="leg" id="aLeg"></p></div>
     <div class="gr" id="aGr" aria-label="Pagamentos de cada mês"></div>
     <div class="par" id="aPar"></div>
     <div id="aLin"></div>
@@ -613,18 +621,39 @@ function parseBase(wb){
   // entradas extras (13º, férias, PLR)
   const eventos = sh('eventos_renda').filter(e => e.tipo && num(e.mes_previsto)).map(e => { const vm = num(e.valor_manual);
     return { tipo:e.tipo, k:num(e.mes_previsto), ref:num(e.mes_referencia), v:vm != null ? vm : sum(tx.filter(t => t.s === e.tipo && t.k === num(e.mes_referencia)), t => t.v) }; }).filter(e => e.v);
-  // evolução de obra
-  const cron = sh('cronograma_obra').map(r => [toIso(r.data), num(r.pct_acumulado)]).filter(r => r[0] && r[1] != null).sort((a, b) => a[0] < b[0] ? -1 : 1);
-  const pctAt = iso => { let p = 0; cron.forEach(([d, v]) => { if (d <= iso) p = v; }); return p; };
-  const minus15 = iso => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - 15 * 864e5).toISOString().slice(0, 10);
-  const enc = sh('encargos_caixa').map(r => [toIso(r.vencimento), num(r.juros)]).filter(r => r[0] && r[1] != null);
-  const xs = enc.map(e => pctAt(minus15(e[0]))), ys = enc.map(e => e[1]), n = xs.length || 1;
-  const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
-  const OB = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / (xs.reduce((s, x) => s + (x - mx) ** 2, 0) || 1), OA = my - OB * mx;
-  const vencIso = k => `${Math.floor(k / 100)}-${String(k % 100).padStart(2, '0')}-11`;
-  const obra = k => k === PARC_MES && PARC_VAL != null ? PARC_VAL : Math.min(TETO, OA + OB * pctAt(minus15(vencIso(k))) + SEGTAX);
-  const fimObra = cron.length ? kOf(cron[cron.length - 1][0]) : FIM;
-  const parc = range(MA, Math.max(fimObra, MA)).map(k => { const v = obra(k); return { k, pct:pctAt(minus15(vencIso(k))), v, origem:k === PARC_MES ? 'Emitida pela Caixa' : (v >= TETO ? 'Estimada (no teto)' : 'Estimada') }; });
+  // ── evolução de obra ──
+  // A parcela cobra os juros do dinheiro que a Caixa já liberou, e a liberação acompanha a obra: por isso as duas andam juntas, quase em linha reta.
+  //   1. o passado ensina quanto cada ponto de obra soma na parcela (reta entre os juros cobrados e o % médio da obra nos dias de cada parcela);
+  //   2. etapa sem medição informada, mas com a parcela já cobrada, tem o % deduzido dessa parcela;
+  //   3. o que falta segue o cronograma, redistribuído a partir de onde a obra está de verdade até os 100% da entrega;
+  //   4. a previsão parte da última parcela real e nunca passa do teto. A cada parcela nova, a conta se refaz sozinha.
+  const nDia = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5, nVenc = k => Date.UTC(Math.floor(k / 100), k % 100 - 1, 11) / 864e5;
+  const et = sh('cronograma_obra').map(r => ({ d:toIso(r.data), p:num(r.pct_acumulado), plano:num(r.pct_previsto), tipo:/^prev/i.test(String(r.situacao || '')) ? 'prevista' : 'medida' })).filter(e => e.d && e.p != null).sort((a, b) => a.d < b.d ? -1 : 1);
+  et.forEach(e => { e.n = nDia(e.d); if (e.plano == null) e.plano = e.p; });
+  const cob = {}; sh('encargos_caixa').forEach(r => { const iso = toIso(r.vencimento), v = num(r.juros); if (iso && v != null) cob[kOf(iso)] = v + (num(r.seguro_taxa) ?? SEGTAX); });
+  const ultEnc = Math.max(0, ...Object.keys(cob).map(Number)); tx.forEach(t => { if (t.s === OBRA_S && t.fp === 'Conta Caixa' && t.k > ultEnc) cob[t.k] = (cob[t.k] || 0) + t.v; });
+  if (PARC_MES && PARC_VAL != null) cob[PARC_MES] = PARC_VAL;
+  const kCob = Object.keys(cob).map(Number).sort((a, b) => a - b);
+  // dias de cada etapa dentro da parcela do mês k, que cobre do dia 11 anterior até o dia 11
+  const diasEm = (k, i) => Math.max(0, Math.min(nVenc(k), i + 1 < et.length ? et[i + 1].n : 1e9) - Math.max(nVenc(addM(k, -1)), et[i].n));
+  const naParcela = k => { const n = nVenc(k) - nVenc(addM(k, -1)); let p = 0, med = 0; et.forEach((e, i) => { const q = diasEm(k, i); p += q * e.p; if (e.tipo === 'medida') med += q; }); return { n, p:p / n, med:med / n }; };
+  let OA = 0, OB = 0;
+  const aprende = () => { const q = kCob.map(k => ({ ...naParcela(k), j:cob[k] - SEGTAX, livre:cob[k] < TETO - .01 })).filter(q => q.med >= .8 && q.livre), n = q.length; if (n < 3) return;
+    const mx = sum(q, x => x.p) / n, my = sum(q, x => x.j) / n, dx = sum(q, x => (x.p - mx) ** 2); if (dx) { OB = Math.max(0, sum(q, x => (x.p - mx) * (x.j - my)) / dx); OA = my - OB * mx; } };
+  for (let r = 0; r < 8; r++) { aprende(); if (!OB) break;
+    et.forEach((e, i) => { if (e.tipo === 'medida') return; let k = kOf(e.d); if (nVenc(k) <= e.n) k = addM(k, 1); if (cob[k] == null || cob[k] >= TETO - .01) return;
+      const m = naParcela(k), q = diasEm(k, i); if (q < m.n / 2) return; const prox = et.slice(i + 1).find(x => x.tipo === 'medida');
+      e.p = Math.min(prox ? prox.p : 100, Math.max(i ? et[i - 1].p : 0, (((cob[k] - SEGTAX - OA) / OB) * m.n - (m.p * m.n - q * e.p)) / q)); e.tipo = 'estimada'; }); }
+  const iHoje = et.reduce((a, e, i) => e.tipo === 'prevista' ? a : i, -1), agora = et[iHoje];
+  if (agora) et.forEach((e, i) => { if (i > iHoje) e.p = agora.plano < 100 ? Math.min(100, agora.p + (e.plano - agora.plano) * (100 - agora.p) / (100 - agora.plano)) : 100; });
+  // etapa que vale para a parcela do mês k (a que está em vigor no meio do período)
+  const etapaDe = k => { let r = null; et.forEach(e => { if (e.n <= nVenc(k) - 15) r = e; }); return r; };
+  const kUlt = kCob.length ? kCob[kCob.length - 1] : 0;
+  const obra = k => cob[k] != null ? cob[k] : Math.min(TETO, kUlt && k > kUlt ? cob[kUlt] + OB * (naParcela(k).p - naParcela(kUlt).p) : OA + OB * naParcela(k).p + SEGTAX);
+  const cron = et.map(e => [e.d, e.p]), fimObra = et.length ? kOf(et[et.length - 1].d) : FIM;
+  const parc = range(MA, Math.max(fimObra, MA)).map(k => { const v = obra(k), e = etapaDe(k); return { k, pct:e ? e.p : 0, v, tipo:cob[k] != null ? 'emitida' : v >= TETO - .01 ? 'teto' : 'prevista' }; });
+  const OBRA = { pct:agora ? agora.p : 0, d:agora ? agora.d : '', tipo:agora ? agora.tipo : '', plano:agora ? agora.plano : 0, porPonto:OB, base:OA, nCob:kCob.length, em:k => { const e = etapaDe(k); return e ? { p:e.p, tipo:e.tipo } : { p:0, tipo:'medida' }; },
+    nome:String(P.apartamento_nome || '').trim(), unidade:String(P.apartamento_unidade || '').trim(), andares:num(P.apartamento_andares) || 0, saldo:num(P.saldo_devedor_caixa), saldoEm:toIso(P.saldo_devedor_data) || '' };
   // projeção por linha
   const months = range(MA, FIM), cy = Math.floor(MA / 100), projLines = lines.map(L => ({ label:L.label, tipo:L.tipo, cat:L.cat, met:L.met, vals:{} }));
   const esperado = { Gasto:0, Recebido:0 };
@@ -671,7 +700,7 @@ function parseBase(wb){
   const metaK = months.find(k => saldoP[k] >= META);
   const incomp = {}; incCartao.forEach(k => { incomp[k] = 'compras do cartão não lançadas'; }); incSal.forEach(k => { incomp[k] = incomp[k] ? incomp[k] + ' e salário incompleto no extrato' : 'salário incompleto no extrato'; });
   return { PROV, tx, dups, excl, auto, rendTx, MESATUAL:MA, FIM, mensal, projLines, projTot:{ 'Rendimento dos cofrinhos':rend }, cron, parc, incomp, eventos, incCartao,
-    EV_META, EV_INI, EV_BASE, EV_CATS, SALDO, CONTAS, CALC_RAW, SALDO_INI, SALDO_PRE, INI, REND_TOT, REND12, TAXA, META, PRAZO, TETO, SEGTAX, FATPEND, CARTAO_MEDIA, OBRA_A:OA, OBRA_B:OB, OBRA_PCT:pctAt(dataSaldo || '9999'), DATASALDO:dataSaldo, META_MES:metaK || 999999, dataSaldo,
+    EV_META, EV_INI, EV_BASE, EV_CATS, SALDO, CONTAS, CALC_RAW, SALDO_INI, SALDO_PRE, INI, REND_TOT, REND12, TAXA, META, PRAZO, TETO, SEGTAX, FATPEND, CARTAO_MEDIA, OBRA, DATASALDO:dataSaldo, META_MES:metaK || 999999, dataSaldo,
     aClassificar:tx.filter(t => t.c === 'A classificar').length, OF:(() => { const contas = opt('open_finance_contas'), inv = opt('open_finance_investimentos'), logos = {}; [...contas, ...inv].forEach(r => { if (r.logo && r.banco) logos[r.banco] = r.logo; }); return { contas, inv, logos, fat:opt('faturas_cartao') }; })() };
 }
 
@@ -697,10 +726,10 @@ const tqPasso = () => vibra(7), tqToque = () => vibra(11), tqFeito = () => vibra
 
 /* ═══════════════ NÚMERO GRANDE QUE GIRA ═══════════════
    Cada algarismo é uma coluna de 0 a 9; mudar o valor gira só as colunas que mudaram. */
-function rola(el, v, o = {}){ if (!el) return; const neg = v < -0.004, a = Math.abs(v || 0), c = o.cent === false ? Math.round(a).toLocaleString('pt-BR') : qBR(a), txt = (neg ? '-' : '') + 'R$ ' + c;
+function rola(el, v, o = {}){ if (!el) return; const neg = v < -0.004, a = Math.abs(v || 0), c = o.pct ? a.toLocaleString('pt-BR', { minimumFractionDigits:1, maximumFractionDigits:1 }) : o.cent === false ? Math.round(a).toLocaleString('pt-BR') : qBR(a), txt = (neg ? '-' : '') + (o.pct ? c + '%' : 'R$ ' + c);
   el.setAttribute('aria-label', txt); if (el.dataset.t === txt) return; const novo = !el.dataset.t; el.dataset.t = txt;
-  let box = el.querySelector('.rl'); if (!box) { el.innerHTML = '<span class="rl" aria-hidden="true"><i class="rl-s"></i><i class="rl-r">R$</i><span class="rl-n"></span></span>'; box = el.firstChild; }
-  box.querySelector('.rl-s').textContent = neg ? '−' : ''; const n = box.querySelector('.rl-n'), chars = [...c].reverse(), virg = o.cent === false ? -1 : 2;
+  let box = el.querySelector('.rl'); if (!box) { el.innerHTML = `<span class="rl" aria-hidden="true"><i class="rl-s"></i>${o.pct ? '' : '<i class="rl-r">R$</i>'}<span class="rl-n"></span>${o.pct ? '<i class="rl-p">%</i>' : ''}</span>`; box = el.firstChild; }
+  box.querySelector('.rl-s').textContent = neg ? '−' : ''; const n = box.querySelector('.rl-n'), chars = [...c].reverse(), virg = o.pct ? 1 : o.cent === false ? -1 : 2;
   // da direita para a esquerda, para as unidades continuarem sendo as mesmas colunas
   chars.forEach((ch, i) => { let s = n.children[n.children.length - 1 - i]; const dig = /\d/.test(ch), cent = virg >= 0 && i <= virg;
     if (!s) { s = document.createElement('span'); n.prepend(s); s.className = 'nasce'; }
@@ -708,6 +737,22 @@ function rola(el, v, o = {}){ if (!el) return; const neg = v < -0.004, a = Math.
     else { s.className = 'pt' + (cent ? ' ct' : ''); s.textContent = ch; } });
   while (n.children.length > chars.length) n.firstElementChild.remove();
   el.classList.toggle('longo', chars.length >= 10); }
+
+/* ═══════════════ PRÉDIO ═══════════════
+   A obra desenhada: os andares da torre com janelas que somam perto de 100, então cada uma vale mais ou menos um ponto de obra.
+   Cheia = feita, azul = prevista, apagada = falta. A sua unidade fica marcada no andar dela, e o guindaste acompanha a altura da obra. */
+function predio(el, p, hoje, o = {}){ const F = o.andares || 20, C = Math.max(3, Math.round(100 / F)), N = F * C, w = 12, h = 5.4, px = w + 3, py = h + 2.8, W = C * px - 3, H = F * py - 2.8, T = 17;
+  const dig = (String(o.unidade || '').match(/\d{3,4}/) || [''])[0], andar = +dig.slice(0, -2), col = Math.ceil(+dig.slice(-2) / 2), eu = andar >= 1 && andar <= F && col >= 1 && col <= C ? (andar - 1) * C + col - 1 : -1;
+  let svg = el.firstElementChild; const chave = F + 'x' + C + '|' + eu, novo = !svg || svg.dataset.n !== chave;
+  if (novo) { el.innerHTML = ''; svg = sv('svg', { viewBox:`0 0 ${W + 17} ${H + T + 5}`, 'data-n':chave, 'aria-hidden':'true', class:'acende' }, el);
+    const g = sv('g', { class:'gd' }, svg); sv('path', { d:`M${W + 9} ${H + T + 3}V3M${W + 13} ${H + T + 3}V3M2 7H${W + 17}M${W + 11} 1L${W * .2} 7M${W + 11} 1L${W + 17} 7` }, g);
+    const xc = Math.round(C / 2) * px - 1.5, c = sv('g', { class:'cabo' }, sv('svg', { x:0, y:7, width:W, height:H + T - 7 }, svg)); sv('rect', { x:xc - .5, y:-H, width:1, height:H, class:'fio' }, c); sv('rect', { x:xc - 9, y:0, width:18, height:3, rx:1 }, c);
+    for (let i = 0; i < N; i++) { const r = sv('rect', { class:'jn' + (i === eu ? ' eu' : ''), x:(i % C) * px, y:T + H - h - Math.floor(i / C) * py, width:w, height:h, rx:1.4 }, svg); r.style.setProperty('--i', i); }
+    sv('path', { class:'chao', d:`M-6 ${H + T + 3.5}H${W + 17}` }, svg); }
+  const feitas = Math.round(Math.min(p, hoje) / 100 * N), prev = Math.round(p / 100 * N), js = svg.querySelectorAll('.jn');
+  js.forEach((r, i) => { r.classList.toggle('ok', i < feitas); r.classList.toggle('pv', i >= feitas && i < prev); });
+  const topo = T + H - Math.ceil(Math.max(feitas, prev) / C) * py; svg.querySelector('.cabo').style.transform = `translateY(${Math.max(2, topo - 13)}px)`; svg.classList.toggle('entregue', p >= 99.5);
+  if (novo) setTimeout(() => svg.classList.remove('acende'), 30 + N * 9 + 400); }
 
 /* ═══════════════ GRÁFICOS ═══════════════
    Desenhados em SVG (não apagam quando o app vai para segundo plano) e sem caixinha flutuante:
@@ -1053,25 +1098,28 @@ function faturaHTML(c, q){ const f = q === 'fechada', rows = fatRows(c, q).sort(
   return `<div class="fat-h"><span><b>Fatura ${f ? 'fechada' : 'em aberto'}</b>${sub ? `<small>${sub}</small>` : ''}</span><b class="m">${fmt(tot)}</b></div>${rows.length ? painel(rows.map(liFat)) : '<p class="nada">Nenhuma compra nesta fatura até agora.</p>'}${rows.length && falta > 1 ? `<p class="nota m">${fmt(falta)} ainda sem detalhe do banco.</p>` : ''}`; }
 
 /* ═══════════════ APARTAMENTO ═══════════════ */
-function torre(p){ const n = 20, ok = Math.round(p / 100 * n), w = 86, hh = 7.4; let s = ''; for (let i = 0; i < n; i++) { const y = 168 - i * hh; s += `<g class="${i < ok ? 'ok' : ''}" style="--i:${i}"><rect x="14" y="${y}" width="${w - 28}" height="${hh - 1.6}" rx="1.2"/></g>`; }
-  return `<svg viewBox="14 26 ${w - 28} 150" aria-hidden="true">${s}</svg><span><b>${pct(p)}</b>da obra</span>`; }
 let APK = null;
+// o cartão da obra: nome, unidade, % e o prédio, que cresce ou diminui conforme o mês escolhido no gráfico
+function obraEm(k){ const O = X.OBRA; $('aObra').hidden = !O.d; if (!O.d) return; const q = k ? O.em(k) : { p:O.pct, tipo:O.tipo }, dif = O.pct - O.plano, ab = Math.abs(dif), pts = ab.toLocaleString('pt-BR', { maximumFractionDigits:1 });
+  $('oNome').textContent = O.nome || 'Obra'; $('oUni').hidden = !O.unidade; $('oUni').innerHTML = `<i class="sw jan"></i>${esc(O.unidade)}`; rola($('oPct'), q.p, { pct:true });
+  $('oLeg').innerHTML = k ? `da obra${q.tipo === 'prevista' ? ', previsto' : q.tipo === 'estimada' ? ', estimado' : ''}<br>na parcela de ${kLabel(k)}` : `da obra${O.tipo === 'medida' ? ` em ${brDateY(O.d)}` : ', pela parcela'}<br>${ab < .5 ? 'no ritmo previsto' : `${pts} ${ab < 1.05 ? 'ponto' : 'pontos'} ${dif > 0 ? 'acima' : 'abaixo'} do previsto`}`;
+  $('oVer').setAttribute('aria-label', `Prédio com ${pct(q.p)} da obra`); predio($('oVer'), q.p, O.pct, O); }
 function renderApt(){ const rows = TX.filter(isApt), ob = rows.filter(t => t.s === SUB_OBRA), co = rows.filter(t => t.s !== SUB_OBRA), mo = byMonth(ob), mc = byMonth(co), pagos = new Set(ob.map(t => t.k)), fut = X.parc.filter(p => !pagos.has(p.k) && p.k >= X.MESATUAL), mf = new Map(fut.map(p => [p.k, p]));
   const a = Math.min(...rows.map(t => t.k), X.MESATUAL), b = Math.max(X.MESATUAL, ...fut.map(p => p.k)), ks = []; for (let k = a; k <= b; k = addM(k, 1)) ks.push(k); if (APK && !ks.includes(APK)) APK = null;
   const tot = sum(rows), fim = X.cron.length ? X.cron[X.cron.length - 1][0] : '';
   const ult = co.length ? Math.max(...co.map(t => t.k)) : 0;
   // o número grande é o total do mês; os dois cartões dizem quanto foi para a Caixa e quanto foi para a Construtora
-  const topo = k => { k = k || APK; const c = k ? mo.get(k) || 0 : sum(ob), d = k ? mc.get(k) || 0 : sum(co), f = k ? mf.get(k) : null, pv = f && !(c + d), t = pv ? f.v : c + d, onde = k ? `${M_PT[k % 100]} de ${Math.floor(k / 100)}` : '';
+  const topo = k => { k = k || APK; obraEm(k); const c = k ? mo.get(k) || 0 : sum(ob), d = k ? mc.get(k) || 0 : sum(co), f = k ? mf.get(k) : null, pv = f && !(c + d), t = pv ? f.v : c + d, onde = k ? `${M_PT[k % 100]} de ${Math.floor(k / 100)}` : '';
     rola($('aNum'), t); $('aLeg').textContent = !k ? 'pagos até hoje' : pv ? `previstos para ${onde}` : `${t ? 'pagos' : 'sem pagamento'} em ${onde}`;
     const parte = v => v ? `${pct(v / t * 100)} do mês` : 'nada neste mês';
     $('aPar').innerHTML = `<button type="button" data-apt="obra"><span><i class="sw cx"></i>Caixa</span><b class="m">${fmt(pv ? f.v : c)}</b><small>${!k ? plural(ob.length, 'parcela paga', 'parcelas pagas') : pv ? 'previsto' : parte(c)}</small></button>` + (co.length ? `<button type="button" data-apt="cons"><span><i class="sw"></i>Construtora</span><b class="m">${fmt(d)}</b><small>${!k ? (ult <= addM(X.MESATUAL, -3) ? `quitada em ${kShort(ult)}` : plural(co.length, 'pagamento', 'pagamentos')) : parte(d)}</small></button>` : ''); };
-  topo(); $('aTorre').innerHTML = torre(X.OBRA_PCT);
+  topo();
   barras($('aGr'), ks.map((k, i) => ({ k, ...(k % 100 === 1 || i === 0 ? { lab:String(Math.floor(k / 100)), labIni:true } : { lab:'' }), v:mo.get(k) || 0, v2:mc.get(k) || 0, prev:mf.has(k) ? mf.get(k).v : 0, txt:kLabel(k) })).map((d, i, l) => i === 0 && l.slice(1, 5).some(x => x.lab) ? { ...d, lab:'' } : d), { h:150, corta:true, tom:'cx', sel:APK, ver:d => topo(d && d.k), pega:d => { APK = d.k; renderApt(); }, limpa:limpaSel }); document.querySelector('[data-volta=apt]').hidden = !APK;
   const px = fut[0], cy = curY(), doAno = rows.filter(t => t.y === cy), teto = fut.find(p => p.v >= X.TETO - .01), dt = k => `11/${String(k % 100).padStart(2, '0')}/${Math.floor(k / 100)}`;
   const doMes = APK ? rows.filter(t => t.k === APK) : [], lista = (tit, l, mais) => `<section class="bloco"><h2>${tit}</h2>${painel(l.slice().sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, mais ? 5 : 99).map(t => liTx(t, true)).concat(mais ? ['<button type="button" class="li mais-l" data-aptudo>Ver todos</button>'] : []))}</section>`;
   $('aLin').innerHTML = (doMes.length ? lista(`Pagamentos de ${M_PT[APK % 100]} de ${Math.floor(APK / 100)}`, doMes) : '') + quad([
     { t:`Pago em ${cy}`, v:fmt(sum(doAno)), s:`${fmt0(sum(doAno.filter(t => t.s === SUB_OBRA)))} para a Caixa` }, fut.length ? { t:'<i class="sw prev"></i>Falta pagar', v:fmt(sum(fut, p => p.v)), s:`${plural(fut.length, 'parcela', 'parcelas')}${fim ? ` até ${kLabel(+fim.slice(0, 4) * 100 + +fim.slice(5, 7))}` : ''}` } : '',
-    px ? { t:'Próxima parcela', v:fmt(px.v), s:`vence ${dt(px.k)}` } : '', teto ? { t:'Parcela máxima', v:fmt(X.TETO), s:`a partir de ${kLabel(teto.k)}` } : '']) + (fut.length ? painel([li({ t:'Próximas parcelas, uma a uma', data:'data-parcelas', ir:true })]) : '') +
+    px ? { t:'Próxima parcela', v:fmt(px.v), s:`vence ${dt(px.k)}` } : '', teto ? { t:'Parcela máxima', v:fmt(X.TETO), s:`a partir de ${kLabel(teto.k)}` } : '']) + painel([fut.length ? li({ t:'Simulação, parcela por parcela', data:'data-parcelas', ir:true }) : '', X.OBRA.saldo ? li({ t:'Saldo devedor na Caixa', s:X.OBRA.saldoEm ? `em ${brDateY(X.OBRA.saldoEm)}` : '', v:fmt0(X.OBRA.saldo) }) : '']) +
     (doMes.length ? '' : lista('Últimos pagamentos', rows, true)); renderApt.fut = fut; }
 
 /* ═══════════════ CARTÃO ═══════════════ */
@@ -1186,7 +1234,8 @@ document.addEventListener('click', e => { const t = e.target, q = s => t.closest
   if ((el = q('[data-lugar]'))) { tqToque(); const n = el.dataset.lugar; detalhe({ tit:n, f:t => isCard(t) && nomeT(t) === n }); return; }
   if (q('[data-ktudo]')) { tqToque(); detalhe({ tit:'Compras no cartão', f:isCard, gr:t => t.c }); return; }
   if ((el = q('[data-apt]'))) { tqToque(); const o = el.dataset.apt === 'obra'; detalhe({ tit:o ? 'Caixa' : 'Construtora', y0:'', y:APK && APK <= X.MESATUAL ? String(Math.floor(APK / 100)) : '', m:APK && APK <= X.MESATUAL ? String(APK % 100) : '', f:t => isApt(t) && (t.s === SUB_OBRA) === o }); return; }
-  if (q('[data-parcelas]')) { tqToque(); folha('Parcelas da Caixa', tabela(['Vencimento', 'Obra', 'Parcela'], renderApt.fut.map(p => ({ c:[`11/${String(p.k % 100).padStart(2, '0')}/${Math.floor(p.k / 100)}`, pct(p.pct), fmt(p.v) + (p.v >= X.TETO - .01 ? '<small>teto</small>' : '')] }))) + `<p class="nota">Estimadas pelo andamento da obra, até o teto de ${fmt0(X.TETO)}.</p>`); return; }
+  if (q('[data-parcelas]')) { tqToque(); const f = renderApt.fut, fim = X.cron[X.cron.length - 1][0]; folha('Simulação da obra', tabela(['Vencimento', 'Obra', 'Parcela'], f.map(p => ({ c:[`11/${String(p.k % 100).padStart(2, '0')}/${Math.floor(p.k / 100)}`, pct(p.pct), fmt(p.v) + (p.tipo === 'prevista' ? '' : `<small>${p.tipo === 'teto' ? 'teto' : 'já emitida'}</small>`)] })).concat([{ cls:'mt', c:['Total', '', fmt(sum(f, p => p.v))] }])) +
+    `<p class="nota">${X.OBRA.porPonto ? `Cada ponto de obra soma cerca de ${fmt(X.OBRA.porPonto)} à parcela, até o teto de ${fmt0(X.TETO)}. ` : ''}O que falta segue o cronograma até ${M_PT[+fim.slice(5, 7)]} de ${fim.slice(0, 4)}, e a conta se refaz a cada parcela nova.</p>`, { larga:true }); return; }
   if ((el = q('[data-banco]'))) { tqToque(); abreBanco(el.dataset.banco); return; }
   if ((el = q('[data-fatura]'))) { if (el.disabled) return; tqToque(); abreFatura(el.dataset.fatura); return; }
   if ((el = q('[data-proj]'))) { tqToque(); folhaProj(el.dataset.proj); return; }

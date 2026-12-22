@@ -200,21 +200,26 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 .pt-c{flex:none;width:11px;height:11px;border-radius:4px}
 
 /* ═══════════════ DOCK ═══════════════ */
-.dock{position:fixed;left:0;right:0;bottom:var(--base);z-index:40;display:flex;justify-content:center;gap:8px;padding:0 12px;pointer-events:none;transition:transform .4s var(--suave),opacity .3s}
-.dock-g,.dock-e{position:relative;height:62px;border-radius:18px;background:var(--vidro);box-shadow:var(--vidroS);-webkit-backdrop-filter:blur(24px) saturate(1.900);backdrop-filter:blur(24px) saturate(1.900);pointer-events:auto}
-.dock-g{display:flex;flex:1;max-width:330px;padding:4px;touch-action:none;transition:transform .45s var(--mola)}
-.dock-g.toca{transform:scale(1.025)}
-.dock-g button{position:relative;z-index:1;flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--ink2);transition:color .15s,transform .35s var(--mola)}
-.dock svg{width:23px;height:23px}
-.dock-g button[aria-current],.dock-g button.sob{color:var(--ink);font-weight:600}.dock-g button[aria-current] svg,.dock-g button.sob svg{stroke-width:2.200}
-.arrasta button.sob{transform:scale(1.13) translateY(-1px)}
-.lente{position:absolute;left:0;top:0;border-radius:14px;background:var(--lente);transform:scale(var(--est,1),calc(2 - var(--est,1)));transition:translate .5s var(--mola),opacity .2s,transform .3s var(--mola)}
-.arrasta .lente{transition:translate .09s linear,transform .2s;box-shadow:0 .5px 0 rgba(255,255,255,.5) inset,0 4px 14px -4px rgba(0,0,0,.3)}
-.lente.some{opacity:0}
-.dock-e{flex:none;width:62px;display:grid;place-items:center;transition:transform .4s var(--mola),background .2s,color .2s}.dock-e span{display:none}
-.dock-e:active{transform:scale(.88)}.dock-e[aria-current]{background:var(--ink);color:var(--bg)}
-.dock-e em{position:absolute;top:-3px;right:-2px;min-width:22px;height:22px;padding:0 6px;border-radius:8px;background:var(--mau);color:#fff;font-size:12px;font-weight:600;line-height:22px;text-align:center}
+.dock{position:fixed;left:0;right:0;bottom:var(--base);z-index:40;display:flex;justify-content:center;padding:0 10px;pointer-events:none;transition:transform .4s var(--suave),opacity .3s}
+.dock-c,.dock-g{display:contents}
+.dock button{display:flex;pointer-events:auto;font-weight:500;color:var(--ink2);transition:color .15s}
+.dock button i{position:relative;display:grid;place-items:center;font-style:normal}
+.dock svg{width:22px;height:22px}
+.dock button[aria-current]{color:var(--roxo);font-weight:700}
+.dock-e em{position:absolute;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--mau);color:#fff;font-style:normal;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 [data-theme=dark] .dock-e em{color:#000}
+.dock{--roxo:#820AD1;--roxoF:#F1E4FB}
+[data-theme=dark] .dock{--roxo:#C58BFF;--roxoF:rgba(167,85,255,.22)}
+/* celular: barra flutuante em formato de pílula, no jeito do Nubank */
+@media (max-width:899px){
+  .dock-c{display:flex;width:100%;max-width:440px;padding:7px 6px;border-radius:36px;background:var(--sup);box-shadow:0 0 0 .5px rgba(20,22,27,.10),0 10px 28px -10px rgba(20,22,27,.30);pointer-events:auto}
+  [data-theme=dark] .dock-c{box-shadow:0 0 0 1px rgba(255,255,255,.09),0 14px 32px -10px rgba(0,0,0,.8)}
+  .dock button{flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;font-size:10.500px;letter-spacing:-.01em}
+  .dock button i{width:44px;height:34px;border-radius:17px;transition:background .2s,transform .3s var(--mola)}
+  .dock button[aria-current] i{background:var(--roxoF)}.dock button[aria-current] svg{stroke-width:2.200}
+  .dock button:active i{transform:scale(.88)}
+  .dock-e em{top:-3px;right:1px}
+}
 
 /* ═══════════════ FOLHAS ═══════════════ */
 .folha{position:fixed;inset:0;z-index:60}
@@ -336,10 +341,10 @@ select option{background:var(--sup);color:var(--ink)}
   .app{max-width:1060px;margin-left:max(248px,calc(50vw - 420px));margin-right:28px;padding:22px 0 60px}
   .bar{left:auto;right:28px;padding-top:22px;z-index:45}.bar::before,.bar-t{display:none}.caps button:hover{background:var(--lente)}
   .dock{inset:14px auto 14px 14px;width:216px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 10px;border-radius:26px;background:var(--sup);pointer-events:auto}
-  .dock-g,.dock-e{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;height:auto;border-radius:14px}
-  .dock-g{flex:none;flex-direction:column;gap:2px;max-width:none;padding:0;touch-action:auto}.dock-g button,.dock-e{flex:none;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;width:100%;height:44px;padding:0 14px;border-radius:14px;font-size:16px;color:var(--ink2);font-weight:500}
-  .dock-g button:hover,.dock-e:hover{color:var(--ink)}.dock-e span{display:inline}.dock-e:active{transform:scale(.97)}.dock-e em{position:static;margin-left:auto}.dock svg{width:21px;height:21px}
-  .lente{border-radius:14px}.dock-e[aria-current]{font-weight:600}
+  .dock-g{display:flex;flex-direction:column;gap:2px}.dock-c{display:flex;flex-direction:column;gap:6px}
+  .dock button{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;width:100%;height:44px;padding:0 14px;border-radius:14px;font-size:16px}
+  .dock button:hover{color:var(--ink)}.dock button[aria-current],.dock button[aria-current]:hover{background:var(--roxoF);color:var(--roxo)}.dock svg{width:21px;height:21px}
+  .dock .dock-e em{position:absolute;right:14px;top:13px}.dock .dock-e{position:relative}.dock .dock-e i{position:static}
   .page>.topo .num{margin-top:6px}.tit{padding-right:0;min-height:44px}
   .col2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.par button:hover:not(:disabled),.medidor:hover,button.li:hover,.ed-row:hover{background:color-mix(in srgb,var(--sup) 60%,var(--sup2))}
   .par{max-width:520px}.painel,.par button{border-radius:20px}
@@ -452,15 +457,16 @@ select option{background:var(--sup);color:var(--ink)}
 </main>
 
 <nav class="dock" id="dock" aria-label="Páginas">
+  <div class="dock-c">
   <div class="dock-g" id="dockG">
-    <i class="lente" id="lente" aria-hidden="true"></i>
-    <button type="button" data-page="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Início</span></button>
-    <button type="button" data-page="contas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5h16M6 7h12M8 3.5h8"/><rect x="3" y="10.5" width="18" height="10" rx="2.6"/></svg><span>Contas</span></button>
-    <button type="button" data-page="apartamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V5a1.6 1.6 0 0 1 1.6-1.6h7.8A1.6 1.6 0 0 1 16 5v15.5M16 10h1.6A1.6 1.6 0 0 1 19.2 11.600V20.500M3 20.500h18M9 8h3M9 12h3M9 16h3"/></svg><span>Apto</span></button>
-    <button type="button" data-page="cartao"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.800" y="5" width="18.400" height="14" rx="2.800"/><path d="M2.800 10h18.400M6.500 15h3.500"/></svg><span>Cartão</span></button>
-    <button type="button" data-page="projecao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 17.500c4.500 0 5-6 9-6s4.500-6 8-6"/><circle cx="20" cy="5.500" r="1.400"/></svg><span>Projeção</span></button>
+    <button type="button" data-page="main"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i><span>Início</span></button>
+    <button type="button" data-page="contas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5h16M6 7h12M8 3.5h8"/><rect x="3" y="10.5" width="18" height="10" rx="2.6"/></svg></i><span>Contas</span></button>
+    <button type="button" data-page="apartamento"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V5a1.6 1.6 0 0 1 1.6-1.6h7.8A1.6 1.6 0 0 1 16 5v15.5M16 10h1.6A1.6 1.6 0 0 1 19.2 11.600V20.500M3 20.500h18M9 8h3M9 12h3M9 16h3"/></svg></i><span>Apto</span></button>
+    <button type="button" data-page="cartao"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.800" y="5" width="18.400" height="14" rx="2.800"/><path d="M2.800 10h18.400M6.500 15h3.500"/></svg></i><span>Cartão</span></button>
+    <button type="button" data-page="projecao"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 17.500c4.500 0 5-6 9-6s4.500-6 8-6"/><circle cx="20" cy="5.500" r="1.400"/></svg></i><span>Projeção</span></button>
   </div>
-  <button type="button" class="dock-e" data-page="editar" aria-label="Editar lançamentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.200 4.800a2 2 0 0 1 2.900 0l.1.100a2 2 0 0 1 0 2.900L8 19z"/></svg><span>Editar</span><em id="dockN" hidden></em></button>
+  <button type="button" class="dock-e" data-page="editar" aria-label="Editar lançamentos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.200 4.800a2 2 0 0 1 2.900 0l.1.100a2 2 0 0 1 0 2.900L8 19z"/></svg><em id="dockN" hidden></em></i><span>Editar</span></button>
+  </div>
 </nav>
 
 <div class="folha" id="edLista" role="dialog" aria-modal="true" aria-label="Lista completa" data-larga hidden>
@@ -1186,20 +1192,10 @@ const ORDEM = ['main', 'contas', 'apartamento', 'cartao', 'projecao', 'editar'],
 function render(){ if (!X) return; const p = STATE.page; document.querySelectorAll('.page').forEach(el => { el.hidden = el.id !== 'page-' + p; });
   document.querySelectorAll('#dock [data-page]').forEach(b => { if (b.dataset.page === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-tudo]').forEach(b => { b.hidden = !(STATE.year && STATE.month); b.textContent = 'Ver ' + STATE.year; });
-  $('barT').textContent = p === 'main' ? 'Início' : PAGES[p].t; lente(p); PAGES[p].fn(); if (DT) detPinta(); const n = typeof dkFila === 'function' ? dkFila('pend').length : 0; $('dockN').hidden = !n; $('dockN').textContent = n > 99 ? '99+' : n; }
+  $('barT').textContent = p === 'main' ? 'Início' : PAGES[p].t; PAGES[p].fn(); if (DT) detPinta(); const n = typeof dkFila === 'function' ? dkFila('pend').length : 0; $('dockN').hidden = !n; $('dockN').textContent = n > 99 ? '99+' : n; }
 function vai(p){ if (!PAGES[p] || !X) return; if (p === STATE.page) { window.scrollTo({ top:0, behavior:REDUCED ? 'auto' : 'smooth' }); return; } const d = ORDEM.indexOf(p) > ORDEM.indexOf(STATE.page) ? 1 : -1; if (PILHA.length) { const n = PILHA.length; history.go(-n); while (PILHA.length) PILHA.pop()(); }
   ROLA[STATE.page] = window.scrollY; STATE.page = p; render(); window.scrollTo(0, ROLA[p] || 0); if (REDUCED) return; const el = $('page-' + p); el.style.setProperty('--d', d); el.classList.remove('chega'); void el.offsetWidth; el.classList.add('chega'); setTimeout(() => el.classList.remove('chega'), 420); }
-// a lente do dock: segue o dedo e escolhe a página onde parar
-const dockB = () => [...document.querySelectorAll('#dockG [data-page]')];
-function lente(p, x){ const L = $('lente'), b = dockB().find(b => b.dataset.page === p); L.classList.toggle('some', !b); if (!b) return; L.style.width = b.offsetWidth + 'px'; L.style.height = b.offsetHeight + 'px'; L.style.translate = `${x == null ? b.offsetLeft : x}px ${b.offsetTop}px`; }
-(function(){ const g = $('dockG'); let s = null; const perto = x => { const r = g.getBoundingClientRect(), bs = dockB(); let m = bs[0], d = 1e9; bs.forEach(b => { const q = b.offsetLeft + b.offsetWidth / 2, w = Math.abs(x - r.left - q); if (w < d) { d = w; m = b; } }); return m; };
-  g.addEventListener('pointerdown', e => { if (e.button > 0 || !X || matchMedia('(min-width:900px)').matches) return; s = { x:e.clientX, on:false, b:perto(e.clientX), id:e.pointerId, lx:e.clientX }; g.classList.add('toca'); });
-  g.addEventListener('pointermove', e => { if (!s || e.pointerId !== s.id) return; if (!s.on) { if (Math.abs(e.clientX - s.x) < 6) return; s.on = true; try { g.setPointerCapture(s.id); } catch (_) {} g.classList.add('arrasta'); }
-    const r = g.getBoundingClientRect(), b = perto(e.clientX), w = b.offsetWidth, x = Math.max(4, Math.min(r.width - w - 4, e.clientX - r.left - w / 2)), v = Math.min(.22, Math.abs(e.clientX - s.lx) / 60); s.lx = e.clientX; lente(b.dataset.page, x); $('lente').style.setProperty('--est', 1 + v * .6);
-    if (b !== s.b) { s.b = b; tqPasso(); dockB().forEach(q => q.classList.toggle('sob', q === b)); } });
-  const fim = (e, ok) => { if (!s || e.pointerId !== s.id) return; const q = s; s = null; g.classList.remove('toca', 'arrasta'); $('lente').style.setProperty('--est', 1); dockB().forEach(b => b.classList.remove('sob')); if (q.on) { g._pula = performance.now(); if (ok) { tqToque(); if (q.b.dataset.page === STATE.page) lente(STATE.page); else vai(q.b.dataset.page); } else lente(STATE.page); } };
-  g.addEventListener('pointerup', e => fim(e, true)); g.addEventListener('pointercancel', e => fim(e, false)); })();
-window.addEventListener('resize', () => { lente(STATE.page); if (STATE.page === 'contas' && X) arruma(); });
+window.addEventListener('resize', () => { if (STATE.page === 'contas' && X) arruma(); });
 
 /* ═══════════════ TOQUES ═══════════════ */
 // limpa o que estiver escolhido na folha aberta ou, sem folha, na página; devolve se havia algo para limpar
@@ -1211,7 +1207,7 @@ function limpaSel(){ if (FOLHAS.length) { if (!DT || !DT.m || FOLHAS[FOLHAS.leng
 function menuAnos(b){ const p = $('menuP'); if (!p.hidden) { p.hidden = true; return; } const r = b.getBoundingClientRect(); p.innerHTML = YEARS.slice().reverse().concat(['']).map(y => `<button type="button" role="menuitemradio" aria-checked="${STATE.year === y}" data-y="${y}">${y || 'Todos os anos'}</button>`).join(''); p.hidden = false; p.style.left = Math.max(12, r.left - 6) + 'px'; p.style.top = r.bottom + 8 + 'px'; }
 document.addEventListener('click', e => { const t = e.target, q = s => t.closest(s); let el;
   if (!$('menuP').hidden && !q('#menuP') && !q('[data-ano]')) { $('menuP').hidden = true; }
-  if ((el = q('[data-page]')) && el.closest('#dock')) { if ($('dockG')._pula && performance.now() - $('dockG')._pula < 350) return; tqToque(); vai(el.dataset.page); return; }
+  if ((el = q('[data-page]')) && el.closest('#dock')) { tqToque(); vai(el.dataset.page); return; }
   if ((el = q('[data-fecha]'))) { tqToque(); volta(); return; }
   if ((el = q('[data-ano]'))) { tqToque(); menuAnos(el); return; }
   if ((el = q('[data-y]'))) { $('menuP').hidden = true; tqToque(); STATE.year = el.dataset.y; STATE.month = ''; render(); return; }

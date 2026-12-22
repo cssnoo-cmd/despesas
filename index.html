@@ -61,6 +61,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 
 /* ═══════════════ PÁGINA ═══════════════ */
 .app{max-width:560px;margin:0 auto;padding:var(--topo) 16px calc(var(--base) + 104px);transition:transform .45s var(--suave),border-radius .45s,opacity .3s}
+.app{overflow-x:clip}
 .page.chega{animation:chega .36s var(--suave)}
 @keyframes chega{from{opacity:0;transform:translateX(calc(var(--d,1)*22px))}}
 .topo{padding-bottom:18px}
@@ -209,23 +210,22 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 .dock button{display:flex;pointer-events:auto;font-weight:500;color:var(--ink2);transition:color .15s}
 .dock button i{position:relative;display:grid;place-items:center;font-style:normal}
 .dock svg{width:22px;height:22px}
-.dock button[aria-current]{color:var(--roxo);font-weight:700}
+.dock button[aria-current]{color:var(--dkT);font-weight:700}
 .dock-e em{position:absolute;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--mau);color:#fff;font-style:normal;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 [data-theme=dark] .dock-e em{color:#000}
-.dock{--roxo:#820AD1;--roxoF:#F1E4FB;--roxoB:#820AD1}
-[data-theme=dark] .dock{--roxo:#C58BFF;--roxoF:rgba(167,85,255,.22);--roxoB:#8F2CE0}
-/* celular: barra baixa e flutuante; só a página aberta mostra o nome, numa pílula que se abre */
+.dock{--dkT:#1D5FE0;--dkF:#E3ECFD;--dkP:#2563EB}
+[data-theme=dark] .dock{--dkT:#7FA8FF;--dkF:rgba(66,126,255,.22);--dkP:#2F6BF0}
+/* celular: barra baixa e flutuante; só ícones; a página aberta ganha uma pílula azul */
 @media (max-width:899px){
   .dock{--base:max(10px,env(safe-area-inset-bottom))}
   .dock-c{display:flex;align-items:center;width:100%;max-width:400px;padding:5px;gap:2px;border-radius:28px;background:var(--sup);box-shadow:0 0 0 .5px rgba(20,22,27,.08),0 12px 28px -12px rgba(20,22,27,.35);pointer-events:auto}
   [data-theme=dark] .dock-c{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 14px 30px -12px rgba(0,0,0,.85)}
-  .dock button{position:relative;flex:1 1 0;min-width:0;height:44px;align-items:center;justify-content:center;border-radius:22px;font-size:13.500px;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;transition:flex-grow .32s var(--suave),background-color .2s,color .2s,transform .2s}
-  .dock button span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .32s var(--suave),opacity .2s,margin .32s var(--suave)}
-  .dock button[aria-current]{flex-grow:2.500;background:var(--roxoB);color:#fff}
-  .dock button[aria-current] span{max-width:74px;margin-left:6px;opacity:1}
+  .dock button{position:relative;flex:1 1 0;min-width:0;height:44px;align-items:center;justify-content:center;border-radius:22px;-webkit-tap-highlight-color:transparent;transition:flex-grow .3s var(--suave),background-color .2s,color .2s}
+  .dock button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .dock button[aria-current]{flex-grow:1.700;background:var(--dkP);color:#fff}
   .dock button[aria-current] svg{stroke-width:2.200}
-  .dock button:active{transform:scale(.93)}
-  .dock-e em{top:-2px;right:0}.dock-e[aria-current] em{right:-1px;top:-3px}
+  .dock button:active i{transform:scale(.88)}
+  .dock-e em{top:-10px;right:-13px}
 }
 
 /* ═══════════════ FOLHAS ═══════════════ */
@@ -350,7 +350,7 @@ select option{background:var(--sup);color:var(--ink)}
   .dock{inset:14px auto 14px 14px;width:216px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 10px;border-radius:26px;background:var(--sup);pointer-events:auto}
   .dock-g{display:flex;flex-direction:column;gap:2px}.dock-c{display:flex;flex-direction:column;gap:6px}
   .dock button{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;width:100%;height:44px;padding:0 14px;border-radius:14px;font-size:16px}
-  .dock button:hover{color:var(--ink)}.dock button[aria-current],.dock button[aria-current]:hover{background:var(--roxoF);color:var(--roxo)}.dock svg{width:21px;height:21px}
+  .dock button:hover{color:var(--ink)}.dock button[aria-current],.dock button[aria-current]:hover{background:var(--dkF);color:var(--dkT)}.dock svg{width:21px;height:21px}
   .dock .dock-e em{position:absolute;right:14px;top:13px}.dock .dock-e{position:relative}.dock .dock-e i{position:static}
   .page>.topo .num{margin-top:6px}.tit{padding-right:0;min-height:44px}
   .col2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.par button:hover:not(:disabled),.medidor:hover,button.li:hover,.ed-row:hover{background:color-mix(in srgb,var(--sup) 60%,var(--sup2))}

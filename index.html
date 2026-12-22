@@ -212,17 +212,20 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 .dock button[aria-current]{color:var(--roxo);font-weight:700}
 .dock-e em{position:absolute;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--mau);color:#fff;font-style:normal;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 [data-theme=dark] .dock-e em{color:#000}
-.dock{--roxo:#820AD1;--roxoF:#F1E4FB}
-[data-theme=dark] .dock{--roxo:#C58BFF;--roxoF:rgba(167,85,255,.22)}
-/* celular: barra flutuante em formato de pílula, no jeito do Nubank */
+.dock{--roxo:#820AD1;--roxoF:#F1E4FB;--roxoB:#820AD1}
+[data-theme=dark] .dock{--roxo:#C58BFF;--roxoF:rgba(167,85,255,.22);--roxoB:#8F2CE0}
+/* celular: barra baixa e flutuante; só a página aberta mostra o nome, numa pílula que se abre */
 @media (max-width:899px){
-  .dock-c{display:flex;width:100%;max-width:440px;padding:7px 6px;border-radius:36px;background:var(--sup);box-shadow:0 0 0 .5px rgba(20,22,27,.10),0 10px 28px -10px rgba(20,22,27,.30);pointer-events:auto}
-  [data-theme=dark] .dock-c{box-shadow:0 0 0 1px rgba(255,255,255,.09),0 14px 32px -10px rgba(0,0,0,.8)}
-  .dock button{flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;font-size:10.500px;letter-spacing:-.01em}
-  .dock button i{width:44px;height:34px;border-radius:17px;transition:background .2s,transform .3s var(--mola)}
-  .dock button[aria-current] i{background:var(--roxoF)}.dock button[aria-current] svg{stroke-width:2.200}
-  .dock button:active i{transform:scale(.88)}
-  .dock-e em{top:-3px;right:1px}
+  .dock{--base:max(10px,env(safe-area-inset-bottom))}
+  .dock-c{display:flex;align-items:center;width:100%;max-width:400px;padding:5px;gap:2px;border-radius:28px;background:var(--sup);box-shadow:0 0 0 .5px rgba(20,22,27,.08),0 12px 28px -12px rgba(20,22,27,.35);pointer-events:auto}
+  [data-theme=dark] .dock-c{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 14px 30px -12px rgba(0,0,0,.85)}
+  .dock button{position:relative;flex:1 1 0;min-width:0;height:44px;align-items:center;justify-content:center;border-radius:22px;font-size:13.500px;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;transition:flex-grow .32s var(--suave),background-color .2s,color .2s,transform .2s}
+  .dock button span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .32s var(--suave),opacity .2s,margin .32s var(--suave)}
+  .dock button[aria-current]{flex-grow:2.500;background:var(--roxoB);color:#fff}
+  .dock button[aria-current] span{max-width:74px;margin-left:6px;opacity:1}
+  .dock button[aria-current] svg{stroke-width:2.200}
+  .dock button:active{transform:scale(.93)}
+  .dock-e em{top:-2px;right:0}.dock-e[aria-current] em{right:-1px;top:-3px}
 }
 
 /* ═══════════════ FOLHAS ═══════════════ */
@@ -769,20 +772,20 @@ function predio(el, p, hoje, o = {}){ const F = o.andares || 20, C = Math.max(3,
 
 /* ═══════════════ OUTRAS ILUSTRAÇÕES ═══════════════
    Na mesma linguagem do prédio: blocos cheios, azuis para o que ainda vem e um ponto amarelo de destaque. */
-function desenho(el, vb, pinta){ el.innerHTML = ''; const svg = sv('svg', { viewBox:vb, 'aria-hidden':'true' }, el); pinta(svg, (x, y, w, h, c, rx = 1.4, at = {}) => sv('rect', { x, y, width:w, height:h, rx, class:c, ...at }, svg)); return svg; }
+function desenho(el, vb, chave, pinta){ if (el._ch === chave && el.firstElementChild) return; el._ch = chave; el.innerHTML = ''; const svg = sv('svg', { viewBox:vb, 'aria-hidden':'true' }, el); pinta(svg, (x, y, w, h, c, rx = 1.4, at = {}) => sv('rect', { x, y, width:w, height:h, rx, class:c, ...at }, svg)); return svg; }
 // pote de economia: enche conforme a parte das entradas que sobrou
 function pote(el, p){ const C = 5, F = 15, w = 14, h = 5.4, n = Math.round(Math.max(0, Math.min(1, p)) * C * F);
-  desenho(el, '0 0 100 138', (svg, r) => { sv('path', { class:'vidro', d:'M26 30V36C12 40 6 46 6 58V122C6 130 11 134 19 134H81C89 134 94 130 94 122V58C94 46 88 40 74 36V30' }, svg); r(22, 22, 56, 8, 'tampa', 3);
+  desenho(el, '0 0 100 138', 'p' + n, (svg, r) => { sv('path', { class:'vidro', d:'M26 30V36C12 40 6 46 6 58V122C6 130 11 134 19 134H81C89 134 94 130 94 122V58C94 46 88 40 74 36V30' }, svg); r(22, 22, 56, 8, 'tampa', 3);
     for (let i = 0; i < C * F; i++) r(9 + (i % C) * 16.9, 125 - Math.floor(i / C) * 5.7, w, 4.4, 'jn' + (i < n ? ' ok' : ''), 1.2);
     sv('circle', { class:'moeda', cx:50, cy:9, r:8 }, svg); sv('path', { class:'risco', d:'M50 5v8' }, svg); }); }
 // degraus até a meta: cada coluna é um mês; branco é o que você já tem, azul é o que ainda vem
 function degraus(el, saldos, meta, chegou){ const L = 16, n = saldos.length, w = 9, px = 12, h = 5.4, py = 8.2, W = n * px - 3, H = L * py - 2.8, T = 24, hoje = Math.floor(saldos[0] / meta * L);
-  desenho(el, `0 0 ${W + 4} ${H + T + 6}`, (svg, r) => { sv('path', { class:'alvo', d:`M0 ${T - 3}H${W}` }, svg);
+  desenho(el, `0 0 ${W + 4} ${H + T + 6}`, 'd' + saldos.map(v => Math.floor(v / meta * L)).join() + chegou, (svg, r) => { sv('path', { class:'alvo', d:`M0 ${T - 3}H${W}` }, svg);
     saldos.forEach((v, c) => { const q = Math.max(0, Math.min(L, v >= meta ? L : Math.floor(v / meta * L))); for (let l = 0; l < L; l++) r(c * px, T + H - h - l * py, w, h, 'jn' + (l < Math.min(q, hoje) ? ' ok' : l < q ? (chegou && c === n - 1 && l === L - 1 ? ' eu' : ' pv') : '')); });
     const x = (n - 1) * px + 4; sv('path', { class:'mastro', d:`M${x} ${T - 3}V3` }, svg); sv('path', { class:'flag', d:`M${x} 3h-15l4 5l-4 5h15z` }, svg); sv('path', { class:'chao', d:`M-3 ${H + T + 3.5}H${W + 4}` }, svg); }); }
 // carteira: os cartões empilhados; a tira de cada um mostra quanto do limite está usado
 function carteiraArte(el, cards){ const l = cards.slice(0, 4), passo = 34;
-  desenho(el, `0 0 110 ${74 + (l.length - 1) * passo + 6}`, (svg, r) => l.forEach((c, i) => { const y = 2 + i * passo, x = i % 2 ? 6 : 2, g = sv('g', { transform:`rotate(${i % 2 ? 2.5 : -2.5} 55 ${y + 34})` }, svg), q = (cls, X_, Y, w, h, rx, fill) => sv('rect', { x:X_, y:Y, width:w, height:h, rx, class:cls, ...(fill ? { style:`fill:${fill}` } : {}) }, g);
+  desenho(el, `0 0 110 ${74 + (l.length - 1) * passo + 6}`, 'c' + JSON.stringify(l), (svg, r) => l.forEach((c, i) => { const y = 2 + i * passo, x = i % 2 ? 6 : 2, g = sv('g', { transform:`rotate(${i % 2 ? 2.5 : -2.5} 55 ${y + 34})` }, svg), q = (cls, X_, Y, w, h, rx, fill) => sv('rect', { x:X_, y:Y, width:w, height:h, rx, class:cls, ...(fill ? { style:`fill:${fill}` } : {}) }, g);
     q('plastico', x, y, 102, 66, 8, c.cor); q('cc-chip', x + 9, y + 11, 15, 11, 2.5); sv('text', { x:x + 93, y:y + 19, class:'dig' }, g).textContent = c.fim ? '•• ' + c.fim : '';
     const u = Math.round(Math.max(0, Math.min(1, c.uso)) * 10); for (let k = 0; k < 10; k++) q(k < u ? 'seg on' : 'seg', x + 9 + k * 8.5, i === l.length - 1 ? y + 51 : y + 26, 6.5, 4, 1); })); }
 
@@ -1228,7 +1231,7 @@ function render(){ if (!X) return; const p = STATE.page; document.querySelectorA
   document.querySelectorAll('[data-tudo]').forEach(b => { b.hidden = !(STATE.year && STATE.month); b.textContent = 'Ver ' + STATE.year; });
   $('barT').textContent = p === 'main' ? 'Início' : PAGES[p].t; PAGES[p].fn(); if (DT) detPinta(); const n = typeof dkFila === 'function' ? dkFila('pend').length : 0; $('dockN').hidden = !n; $('dockN').textContent = n > 99 ? '99+' : n; }
 function vai(p){ if (!PAGES[p] || !X) return; if (p === STATE.page) { window.scrollTo({ top:0, behavior:REDUCED ? 'auto' : 'smooth' }); return; } const d = ORDEM.indexOf(p) > ORDEM.indexOf(STATE.page) ? 1 : -1; if (PILHA.length) { const n = PILHA.length; history.go(-n); while (PILHA.length) PILHA.pop()(); }
-  ROLA[STATE.page] = window.scrollY; STATE.page = p; render(); window.scrollTo(0, ROLA[p] || 0); if (REDUCED) return; const el = $('page-' + p); el.style.setProperty('--d', d); el.classList.remove('chega'); void el.offsetWidth; el.classList.add('chega'); setTimeout(() => el.classList.remove('chega'), 420); }
+  ROLA[STATE.page] = window.scrollY; if (p !== 'editar') edFlush(); STATE.page = p; render(); window.scrollTo(0, ROLA[p] || 0); if (REDUCED) return; const el = $('page-' + p); el.style.setProperty('--d', d); el.classList.remove('chega'); void el.offsetWidth; el.classList.add('chega'); setTimeout(() => el.classList.remove('chega'), 420); }
 window.addEventListener('resize', () => { if (STATE.page === 'contas' && X) arruma(); });
 
 /* ═══════════════ TOQUES ═══════════════ */
@@ -1328,7 +1331,11 @@ function fpOf(buf){ const u = new Uint8Array(buf); let h = 2166136261 >>> 0; for
 // O tema (cores e fontes do Excel) não pode voltar para o arquivo: a biblioteca o regrava corrompido e ele dobra a cada
 // salvamento, até o celular não conseguir mais abrir a planilha. Sem ele, o Excel usa o tema padrão.
 const wbGrava = wb => { delete wb.Themes; return XLSX.write(wb, { type:'array', bookType:'xlsx', compression:true }); };
-const wbBytes = () => wbGrava(ED.wb);
+const wbBytes = () => { edFlush(); return wbGrava(ED.wb); };
+// passa para a planilha o que foi editado nos cartões e recalcula os números (sem redesenhar a tela)
+function edFlush(){ if (!ED.sujo) return; ED.sujo = false; edWriteSheet(); X = parseBase(ED.wb); TX = X.tx; YEARS = [...new Set(TX.map(t => String(t.y)))].sort(); }
+// nos cartões, a próxima carta aparece na hora; a conta pesada fica para depois
+function edAtualiza(){ if (STATE.page === 'editar') { ED.sujo = true; render(); } else { edWriteSheet(); edReparse(); } }
 // lê o tamanho do tema no índice do zip, sem abrir o arquivo
 function temaInchado(buf){ try { const u = new Uint8Array(buf), v = new DataView(u.buffer, u.byteOffset, u.byteLength); let f = u.length - 22; while (f >= 0 && v.getUint32(f, true) !== 0x06054b50) f--; if (f < 0) return false;
   let p = v.getUint32(f + 16, true); for (let i = v.getUint16(f + 10, true); i > 0; i--) { const n = v.getUint16(p + 28, true), nome = String.fromCharCode(...u.subarray(p + 46, p + 46 + n)); if (nome === 'xl/theme/theme1.xml') return v.getUint32(p + 24, true) > 100000;
@@ -1356,9 +1363,11 @@ function edAppend(sheet, obj){ const ws = ED.wb.Sheets[sheet]; if (!ws) return; 
 /* recalcula tudo depois de uma edição */
 function edReparse(){ try { X = parseBase(ED.wb); TX = X.tx; YEARS = [...new Set(TX.map(t => String(t.y)))].sort();
     render(); } catch (err) { showError(err); } }
-let edDraftT = 0;
-function edSaveDraft(now){ clearTimeout(edDraftT); const go = () => idb.set('rascunho', { buf:wbBytes(), base:ED.base, n:ED.n, apagados:[...ED.apagados], ts:Date.now() }); if (now) go(); else edDraftT = setTimeout(go, 700); }
-function edCommit(msg, undo){ tqFeito(); edWriteSheet(); ED.n++; FONTE = 'suas edições, ainda não salvas na planilha'; edReparse(); edSaveDraft(); edToast(msg, undo); }
+let edDraftT = 0, edDraftGo = null;
+// se o app for para o fundo antes da pausa, o rascunho é guardado na hora
+document.addEventListener('visibilitychange', () => { if (document.hidden && edDraftGo) { clearTimeout(edDraftT); const g = edDraftGo; edDraftGo = null; g(); } });
+function edSaveDraft(now){ clearTimeout(edDraftT); const go = () => { edDraftGo = null; return idb.set('rascunho', { buf:wbBytes(), base:ED.base, n:ED.n, apagados:[...ED.apagados], ts:Date.now() }); }; if (now) go(); else edDraftT = setTimeout(go, STATE.page === 'editar' ? 4000 : 700); edDraftGo = now ? null : go; }
+function edCommit(msg, undo){ tqFeito(); ED.n++; FONTE = 'suas edições, ainda não salvas na planilha'; edAtualiza(); edSaveDraft(); edToast(msg, undo); }
 
 /* ── juntar as suas edições numa versão mais nova da planilha ──
    Quando o robô grava a planilha antes de você salvar, as suas edições não se perdem: cada linha que você editou
@@ -1563,7 +1572,7 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-ed]
     const st = f.status.querySelector('option[value=valido]'); if (st) st.textContent = `Sim, como ${el.dataset.v === 'Recebido' ? 'entrada' : 'gasto'}`; return; }
   if (a === 'submit') { edSubmitSafe(); return; }
   if (a === 'save') { edSave().catch(err => { console.error(err); edToast('Não consegui salvar a planilha: ' + (err && err.message || err)); }); return; }
-  if (a === 'undo') { if (ED.undo) { const u = ED.undo; ED.undo = null; u(); edWriteSheet(); ED.n = Math.max(0, ED.n - 1); edReparse(); edSaveDraft(); edToast('Alteração desfeita.'); } return; }
+  if (a === 'undo') { if (ED.undo) { const u = ED.undo; ED.undo = null; u(); ED.n = Math.max(0, ED.n - 1); edAtualiza(); edSaveDraft(); edToast('Alteração desfeita.'); } return; }
   if (a === 'extra') { if (ED.extra) ED.extra(); return; }
   if (a === 'orphan-dl') { edDownload(ED.orphan.buf, 'Controle_Financeiro_edicoes_anteriores.xlsx'); return; }
   if (a === 'orphan-x') { ED.orphan = null; idb.del('rascunho_antigo'); renderEditor(); return; }
@@ -1695,7 +1704,7 @@ function dkSalvar(){ const r = dkFila(DK.aba)[0]; if (!r) return; const d = dkDr
     if (d.regra && ch.categoria) edAddRule(r, ch.categoria, ch.subcategoria);
     const skips = alvo.map(x => [dkKey(x), dkSkips()[dkKey(x)] || 0]); skips.forEach(([kk]) => dkSetSkip(kk, 0));
     const undo = () => { if (undo.feito) return; undo.feito = true; restore(before); sheetBack(sh0); skips.forEach(([kk, ts]) => dkSetSkip(kk, ts)); DK.front = k; DK.draft = null; };
-    DK.hist.push(() => { if (undo.feito) return false; undo(); edWriteSheet(); ED.n = Math.max(0, ED.n - 1); edReparse(); edSaveDraft(); edToast('Desfeito.'); return true; });
+    DK.hist.push(() => { if (undo.feito) return false; undo(); ED.n = Math.max(0, ED.n - 1); edAtualiza(); edSaveDraft(); edToast('Desfeito.'); return true; });
     DK.draft = null; if (DK.front === k) DK.front = null;
     const msg = DK.aba === 'pend' ? (alvo.length > 1 ? `${alvo.length} lançamentos classificados.` : '') : (alvo.length > 1 ? `${alvo.length} lançamentos conferidos.` : '');
     edCommit(msg, undo); }); }
@@ -1818,7 +1827,7 @@ function nvTelaLogin(mostrar, erro){ let el = $('nvLogin');
 // Se o robô gravou a planilha depois que você abriu o app, as suas edições são juntadas na versão nova antes de subir,
 // então nada do robô nem nada seu se perde. Depois de cada edição o app salva sozinho em alguns segundos.
 let nvAutoT = 0;
-function nvAutoSalvar(){ clearTimeout(nvAutoT); nvAutoT = setTimeout(() => { if (ED.n > 0 && nvTemToken() && navigator.onLine !== false) edSave(true); }, 3500); }
+function nvAutoSalvar(){ clearTimeout(nvAutoT); nvAutoT = setTimeout(() => { if (ED.n > 0 && nvTemToken() && navigator.onLine !== false) edSave(true); }, STATE.page === 'editar' ? 9000 : 3500); }
 const _nvSaveDraft = edSaveDraft;
 edSaveDraft = now => { _nvSaveDraft(now); NV.ver = (NV.ver || 0) + 1; if (ED.n > 0) nvAutoSalvar(); };
 async function edSave(silencioso){

@@ -1554,7 +1554,7 @@ PAGES.editar = { t:'Editar', fn:renderEditor };
 /* ═══════════════ CARTÕES PARA CLASSIFICAR (estilo Tinder) ═══════════════
    Duas filas, só de 2026 em diante:
    - Pendentes: lançamentos sem categoria (ou com subcategoria "A classificar");
-   - Revisar: lançamentos que já têm categoria e você ainda não conferiu.
+   - Revisar: o que aparece uma única vez, já com categoria, e você ainda não conferiu. O que se repete não precisa.
    Arrastar para a direita (ou ✓) salva o que está no cartão e traz o próximo.
    Arrastar para a esquerda (ou ✕) deixa para depois: o cartão vai para o fim da fila
    e volta quando os outros acabarem. A ordem do "depois" fica guardada no aparelho. */
@@ -1567,8 +1567,22 @@ const dkKey = r => r.id_transacao ? 'id:' + r.id_transacao : [edIso(r.data), edN
 const dkPend = r => edAno(r) && pend(r);
 const dkRev = r => edAno(r) && !excl(r) && !pend(r) && !r.editado_em;
 const dkFiltro = () => DK.aba === 'pend' ? dkPend : dkRev;
+// quem recebeu ou pagou, sem data, parcela, documento e prefixo de maquininha: o mesmo lugar em extratos diferentes
+function dkNome(r){ let s = String(r.descricao_original || r.descricao || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*-?\s*parcela\s*\d+\s*\/\s*\d+/, '').trim();
+  const m = s.match(/^transferencia (?:enviada|recebida)(?: pelo pix(?: via open banking)?)?\s*[-|]?\s*(.+?)(?:\s+(?:-\s|•|\d{2}\.\d{3}|\d{3}\.\d{3}).*)?$/) || s.match(/^(?:pix (?:enviado|recebido|transf|qrs)|compra no debito(?: via nupay)?|debito automatico)\s*[-|]?\s*(.+)$/);
+  if (m) s = m[1];
+  return s.replace(/\b(mp|pag|ec|dm|pg|ifd|ebw|tal|sq)\b/g, '').replace(/[^a-z]+/g, '').slice(0, 12) || edNd(r.descricao).slice(0, 14); }
+// repetido: o mesmo nome, ou a mesma regra sua (salário, conta de luz), mais de uma vez em qualquer ano
+function dkRepetidos(){ const ws = ED.wb && ED.wb.Sheets.regras_categoria;
+  const regs = (ws ? XLSX.utils.sheet_to_json(ws, { defval:null, raw:true }) : []).filter(g => g.acao === 'classificar' && g.padrao && +g.prioridade < 900).sort((a, b) => a.prioridade - b.prioridade)
+    .map(g => ({ ...g, re:new RegExp(edNd(g.padrao).split('%').map(x => x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')) }));
+  const chaves = r => { const d = edNd(r.descricao_original || r.descricao).replace('debito automatico', 'debito'), g = regs.find(g => (g.tipo === 'Ambos' || g.tipo === r.tipo) && g.re.test(d));
+    return [r.tipo + '|n|' + dkNome(r)].concat(g && g.categoria === r.categoria ? [r.tipo + '|g|' + g.padrao] : []); };
+  const n = new Map(); ED.rows.forEach(r => { if (!excl(r) && !pend(r)) chaves(r).forEach(k => n.set(k, (n.get(k) || 0) + 1)); });
+  return r => r.categoria === 'Salário' || chaves(r).some(k => n.get(k) > 1); }
 function dkFila(aba){ const f = aba === 'pend' ? dkPend : dkRev, sk = dkSkips();
-  const rows = ED.rows.filter(f).sort((a, b) => (sk[dkKey(a)] || 0) - (sk[dkKey(b)] || 0) || edIso(b.data).localeCompare(edIso(a.data)) || Math.abs(edNum(b.valor) || 0) - Math.abs(edNum(a.valor) || 0));
+  const rep = aba === 'pend' ? null : dkRepetidos();
+  const rows = ED.rows.filter(r => f(r) && !(rep && rep(r))).sort((a, b) => (sk[dkKey(a)] || 0) - (sk[dkKey(b)] || 0) || edIso(b.data).localeCompare(edIso(a.data)) || Math.abs(edNum(b.valor) || 0) - Math.abs(edNum(a.valor) || 0));
   if (DK.front) { const i = rows.findIndex(r => dkKey(r) === DK.front); if (i > 0) rows.unshift(rows.splice(i, 1)[0]); }
   return rows; }
 const dkIguais = r => { const k = sameKey(r), f = dkFiltro(); return k ? ED.rows.filter(x => x !== r && f(x) && sameKey(x) === k) : []; };

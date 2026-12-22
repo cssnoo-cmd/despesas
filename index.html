@@ -724,7 +724,7 @@ function regua(el, api){ if (el._regua) { el._regua.api = api; return; } const R
     if (!st || e.pointerId !== st.id) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
     if (!st.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { clearTimeout(st.hold); st = null; return; } if (Math.abs(dx) < 7) return; clearTimeout(st.hold); liga(e); }
     move(idx(e)); });
-  const fim = e => { if (!st || e.pointerId !== st.id) return; clearTimeout(st.hold); const s = st; st = null; el.classList.remove('indo'); const i = s.on ? ult : idx(e); ult = -1; if (i >= 0) { if (!s.on) tqToque(); R.api.end(i, s.on); } };
+  const fim = e => { if (!st || e.pointerId !== st.id) return; clearTimeout(st.hold); const s = st; st = null; el.classList.remove('indo'); const r = el.getBoundingClientRect(), A = R.api, i = s.on ? ult : idx(e); ult = -1; if (!s.on && A.limpa && A.vazio(i, e.clientX - r.left, e.clientY - r.top)) { if (A.sel >= 0) { tqToque(); A.limpa(); } return; } if (i >= 0) { if (!s.on) tqToque(); R.api.end(i, s.on); } };
   el.addEventListener('pointerup', fim);
   el.addEventListener('pointercancel', () => { if (!st) return; clearTimeout(st.hold); st = null; ult = -1; el.classList.remove('indo'); R.api.leave(); });
   el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !st) { ult = -1; R.api.leave(); } });
@@ -763,7 +763,8 @@ function barras(el, itens, o = {}){ if (!el) return; const W = el.clientWidth; i
   if (o.meta) { const l = svg.querySelector('.mt'), ym = H - y(o.meta); l.setAttribute('x1', X0); l.setAttribute('x2', W); l.setAttribute('y1', ym); l.setAttribute('y2', ym); }
   const pinta = i => { svg.classList.toggle('tem', i >= 0); bs.forEach((g, j) => g.classList.toggle('on', j === i)); el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', i >= 0 ? itens[i].txt || itens[i].lab || '' : o.txt || ''); };
   pinta(sel); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', n - 1); el.classList.add('regua');
-  regua(el, { n, sel, at:x => Math.max(0, Math.min(n - 1, Math.floor((x - X0) / passo))), move:i => { pinta(i); o.ver && o.ver(itens[i]); }, leave:() => { pinta(sel); o.ver && o.ver(sel >= 0 ? itens[sel] : null); },
+  // vazio: o eixo e, com um mês já escolhido, o espaço bem acima das barras dos outros meses
+  regua(el, { n, sel, limpa:o.limpa, vazio:(i, x, py) => x < X0 - 4 || (sel >= 0 && i !== sel && py < H - y(alt(itens[i])) - 30), at:x => Math.max(0, Math.min(n - 1, Math.floor((x - X0) / passo))), move:i => { pinta(i); o.ver && o.ver(itens[i]); }, leave:() => { pinta(sel); o.ver && o.ver(sel >= 0 ? itens[sel] : null); },
     end:i => { pinta(i); o.pega && o.pega(itens[i]); } }); }
 
 /* linha com meta: o ponto escolhido ganha uma haste */
@@ -780,7 +781,7 @@ function linha(el, pts, o = {}){ if (!el) return; const W = el.clientWidth; if (
   const hs = el.querySelector('.hs'), pn = el.querySelector('.pn'), svg = el.firstElementChild;
   const pinta = i => { const j = i < 0 ? 0 : i; svg.classList.toggle('tem', i >= 0); hs.setAttribute('x1', x(j)); hs.setAttribute('x2', x(j)); pn.setAttribute('cx', x(j)); pn.setAttribute('cy', y(vs[j])); el.setAttribute('aria-valuenow', j); el.setAttribute('aria-valuetext', pts[j].txt || ''); };
   pinta(sel); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', n - 1); el.classList.add('regua');
-  regua(el, { n, sel, at:px => Math.max(0, Math.min(n - 1, Math.round((px - L) / dx))), move:i => { pinta(i); o.ver && o.ver(pts[i]); }, leave:() => { pinta(sel); o.ver && o.ver(sel >= 0 ? pts[sel] : null); }, end:i => { o.pega && o.pega(pts[i]); } }); }
+  regua(el, { n, sel, limpa:o.limpa, vazio:(i, px, py) => px < L - 14 || (sel >= 0 && Math.abs(py - y(vs[i])) > 46), at:px => Math.max(0, Math.min(n - 1, Math.round((px - L) / dx))), move:i => { pinta(i); o.ver && o.ver(pts[i]); }, leave:() => { pinta(sel); o.ver && o.ver(sel >= 0 ? pts[sel] : null); }, end:i => { o.pega && o.pega(pts[i]); } }); }
 
 /* anel: girar o dedo em volta percorre as categorias; o centro mostra a escolhida */
 function anel(el, fatias, o = {}){ if (!el) return; const S = 236, R = 100, r = 17, tot = sum(fatias, f => f.v) || 1, C = 2 * Math.PI * R, gap = fatias.length > 1 ? 7 + r : 0; let ac = 0;
@@ -949,7 +950,7 @@ const rotulo = (k, y) => y ? { lab:M_SHORT[k % 100] } : k % 100 === 1 ? { lab:St
 function detPinta(){ if (!DT) return; const base = detBase(), bm = byMonth(base.filter(t => !DT.g || DT.gr(t) === DT.g)), bi = DT.liquido && !DT.tipo ? byMonth(base.filter(t => t.t === 'Recebido')) : null, bo = bi ? byMonth(base.filter(t => t.t === 'Gasto')) : null;
   detTopo(); const ks = meses(DT.y);
   barras(dq('gr'), ks.map(k => ({ k, ...rotulo(k, DT.y), ...(bi ? { e:bi.get(k) || 0 } : {}), v:bi ? bo.get(k) || 0 : bm.get(k) || 0, txt:kLabel(k) })), { h:130, verde:DT.ent || DT.tipo === 'Recebido', meta:DT.meta, sel:DT.m && DT.y ? mk(DT.y, DT.m) : null, ver:d => detTopo(d && d.k),
-    pega:d => { DT.y = String(Math.floor(d.k / 100)); DT.m = String(d.k % 100); DT.lim = 40; detPinta(); } });
+    pega:d => { DT.y = String(Math.floor(d.k / 100)); DT.m = String(d.k % 100); DT.lim = 40; detPinta(); }, limpa:limpaSel });
   const vt = DT.el.querySelector('[data-dano]'); vt.hidden = !(DT.m && DT.y); vt.textContent = DT.y0 ? 'Ver ' + DT.y0 : 'Ver tudo';
   dq('tipo').innerHTML = DT.liquido ? `<div class="seg">${[['', 'Tudo'], ['Recebido', 'Entradas'], ['Gasto', 'Gastos']].map(([v, l]) => `<button type="button" data-dtipo="${v}" aria-pressed="${DT.tipo === v}">${l}</button>`).join('')}</div>` : '';
   if (DT.gr) { const per = base.filter(t => noPeriodo(t, DT.y, DT.m)), gs = group(per, DT.gr), lim = DT.gTodos ? 99 : 5; dq('grupos').innerHTML = gs.length > 1 ? painel(gs.slice(0, lim).map(([g, v]) => li({ t:esc(catNome(g)), v:fmt(v), data:`data-dg="${esc(g)}" aria-pressed="${DT.g === g}"`, cls:'fina' + (DT.g === g ? ' on' : DT.g ? ' off' : '') })).concat(gs.length > lim ? [`<button type="button" class="li mais-l" data-dgt>Ver todas</button>`] : [])) : ''; }
@@ -976,7 +977,7 @@ function renderMain(){ const y = STATE.year, m = STATE.month, ent = byMonth(TX.f
     const ae = k ? ent.get(k - 100) || 0 : pe, as = k ? sai.get(k - 100) || 0 : ps, ant = so ? kShort(so - 100) : P.lab;
     $('mPar').innerHTML = `<button type="button" data-par="Recebido"><span><i class="sw ent"></i>Entrou</span><b class="m">${fmt(e)}</b>${varia(e, ae, ant, true)}</button><button type="button" data-par="Gasto"><span><i class="sw"></i>Saiu</span><b class="m">${fmt(s)}</b>${varia(s, as, ant, false)}</button>`; };
   document.querySelector('[data-ano="main"]').textContent = sel ? (+y === curY() ? cap(M_PT[+m]) : `${cap(M_SHORT[+m])} ${y}`) : y || 'Todos os anos';
-  topo(); barras($('mGr'), ks.map(k => ({ k, ...rotulo(k, y), e:ent.get(k) || 0, v:sai.get(k) || 0, txt:`${kLabel(k)}: entrou ${fmt0(ent.get(k) || 0)}, saiu ${fmt0(sai.get(k) || 0)}` })), { sel, ver:d => topo(d && d.k), pega:pegaMes });
+  topo(); barras($('mGr'), ks.map(k => ({ k, ...rotulo(k, y), e:ent.get(k) || 0, v:sai.get(k) || 0, txt:`${kLabel(k)}: entrou ${fmt0(ent.get(k) || 0)}, saiu ${fmt0(sai.get(k) || 0)}` })), { sel, ver:d => topo(d && d.k), pega:pegaMes, limpa:limpaSel });
   // com um mês escolhido, os lançamentos dele vêm logo abaixo do gráfico
   $('page-main').classList.toggle('com-mes', !!sel);
   resumo(y, sel, ks, ent, sai, P);
@@ -1059,7 +1060,7 @@ function renderApt(){ const rows = TX.filter(isApt), ob = rows.filter(t => t.s =
   const tot = sum(rows), fim = X.cron.length ? X.cron[X.cron.length - 1][0] : '';
   const topo = k => { k = k || APK; if (!k) { rola($('aNum'), tot); $('aLeg').textContent = 'pagos até hoje'; return; } const c = mo.get(k) || 0, d = mc.get(k) || 0, f = mf.get(k); rola($('aNum'), c + d + (f ? f.v : 0)); $('aLeg').textContent = f && !(c + d) ? `previstos para ${M_PT[k % 100]} de ${Math.floor(k / 100)}` : `${c + d ? 'pagos' : 'sem pagamento'} em ${M_PT[k % 100]} de ${Math.floor(k / 100)}`; };
   topo(); $('aTorre').innerHTML = torre(X.OBRA_PCT);
-  barras($('aGr'), ks.map((k, i) => ({ k, ...(k % 100 === 1 || i === 0 ? { lab:String(Math.floor(k / 100)), labIni:true } : { lab:'' }), v:mo.get(k) || 0, v2:mc.get(k) || 0, prev:mf.has(k) ? mf.get(k).v : 0, txt:kLabel(k) })).map((d, i, l) => i === 0 && l.slice(1, 5).some(x => x.lab) ? { ...d, lab:'' } : d), { h:150, corta:true, sel:APK, ver:d => topo(d && d.k), pega:d => { APK = d.k; renderApt(); } }); document.querySelector('[data-volta=apt]').hidden = !APK;
+  barras($('aGr'), ks.map((k, i) => ({ k, ...(k % 100 === 1 || i === 0 ? { lab:String(Math.floor(k / 100)), labIni:true } : { lab:'' }), v:mo.get(k) || 0, v2:mc.get(k) || 0, prev:mf.has(k) ? mf.get(k).v : 0, txt:kLabel(k) })).map((d, i, l) => i === 0 && l.slice(1, 5).some(x => x.lab) ? { ...d, lab:'' } : d), { h:150, corta:true, sel:APK, ver:d => topo(d && d.k), pega:d => { APK = d.k; renderApt(); }, limpa:limpaSel }); document.querySelector('[data-volta=apt]').hidden = !APK;
   const ult = co.length ? Math.max(...co.map(t => t.k)) : 0, px = fut[0], cy = curY(), doAno = rows.filter(t => t.y === cy), teto = fut.find(p => p.v >= X.TETO - .01), dt = k => `11/${String(k % 100).padStart(2, '0')}/${Math.floor(k / 100)}`;
   $('aLin').innerHTML = `<ul class="legs solta"><li><i class="sw"></i>Caixa</li><li><i class="sw meio"></i>Construtora</li>${fut.length ? '<li><i class="sw prev"></i>Previsto</li>' : ''}</ul>` + quad([
     { t:`Pago em ${cy}`, v:fmt(sum(doAno)), s:`${fmt0(sum(doAno.filter(t => t.s === SUB_OBRA)))} para a Caixa` }, fut.length ? { t:'Falta pagar', v:fmt(sum(fut, p => p.v)), s:`${plural(fut.length, 'parcela', 'parcelas')}${fim ? ` até ${kLabel(+fim.slice(0, 4) * 100 + +fim.slice(5, 7))}` : ''}` } : '',
@@ -1073,7 +1074,7 @@ let KC = '';
 function renderCartao(){ const y = STATE.year, m = STATE.month, rows = TX.filter(isCard), bm = byMonth(rows), ks = meses(y), sel = y && m ? mk(y, m) : null, P = anterior(), pv = sum(P.rows.filter(isCard));
   const topo = k => { const so = k || sel, v = so ? bm.get(so) || 0 : sum(ks, x => bm.get(x) || 0); rola($('kNum'), v); $('kLeg').textContent = so ? `no cartão em ${M_PT[so % 100]}${y ? '' : ' de ' + Math.floor(so / 100)}` : `no cartão em ${y || 'todos os anos'}`; };
   document.querySelector('[data-ano="cartao"]').textContent = sel ? (+y === curY() ? cap(M_PT[+m]) : `${cap(M_SHORT[+m])} ${y}`) : y || 'Todos os anos';
-  topo(); barras($('kGr'), ks.map(k => ({ k, ...rotulo(k, y), v:bm.get(k) || 0, txt:`${kLabel(k)}: ${fmt0(bm.get(k) || 0)}` })), { h:150, sel, ver:d => topo(d && d.k), pega:pegaMes });
+  topo(); barras($('kGr'), ks.map(k => ({ k, ...rotulo(k, y), v:bm.get(k) || 0, txt:`${kLabel(k)}: ${fmt0(bm.get(k) || 0)}` })), { h:150, sel, ver:d => topo(d && d.k), pega:pegaMes, limpa:limpaSel });
   const d = filt().filter(isCard), cs = group(d, t => t.c), top = cs.slice(0, 6), resto = sum(cs.slice(6), c => c[1]), fs = top.map(([c, v]) => ({ k:c, n:catNome(c), v, cor:catCor(c) })).concat(resto > 0 ? [{ k:'', n:'Outras', v:resto, cor:'var(--ink3)' }] : []), tot = sum(fs, f => f.v) || 1;
   const gt = sum(filt().filter(t => t.t === 'Gasto')), td = sum(d), pc = sum(d.filter(isParc)), fe = ks.filter(x => x < X.MESATUAL && bm.get(x)), md = fe.length ? sum(fe, x => bm.get(x)) / fe.length : 0, dv = pv ? (td - pv) / pv * 100 : null;
   $('kRes').innerHTML = !d.length ? '' : quad([{ t:'Média por mês', v:fmt(md), s:plural(fe.length, 'mês fechado', 'meses fechados') }, { t:'Peso nos gastos', v:pct(gt ? td / gt * 100 : 0), s:`de ${fmt(gt)}` }, { t:'Parceladas', v:fmt(pc), s:`${pct(td ? pc / td * 100 : 0)} do cartão`, data:'data-parcs' }, dv != null && Math.abs(dv) <= 400 ? { t:`Contra ${sel ? kLabel(sel - 100) : P.lab}`, v:(dv >= 0 ? '+' : '-') + pct(Math.abs(dv)), vc:dv > 0 ? 'mau' : 'bom', s:`era ${fmt(pv)}` } : '']);
@@ -1101,8 +1102,8 @@ function renderProj(){ const ks = Object.keys(X.mensal).map(Number).filter(k => 
   const ler = k => { k = k || PJK; $('pGrL').innerHTML = `<span>${k ? `fim de ${M_PT[k % 100]} de ${Math.floor(k / 100)}` : 'hoje'}</span><b class="m">${fmt0(k ? M_(k).saldo : X.SALDO)}</b>`;
     $('pEsL').innerHTML = `<span>${k ? kLabel(k) : YN}</span><span><i class="sw ent"></i>entram <b class="m">${fmt0(k ? en(k) : eN)}</b></span><span><i class="sw"></i>saem <b class="m">${fmt0(k ? sa(k) : sN)}</b></span>`; };
   const pega = d => { PJK = d.k || null; renderProj(); }; ler();
-  linha($('pGr'), pts, { meta:X.META, metaTxt:'meta', sel:PJK || null, ver:d => ler(d && d.k), pega });
-  barras($('pEs'), ks.map((k, i) => ({ k, lab:i % 3 === 0 ? kShort(k) : '', e:en(k), v:sa(k), txt:`${kLabel(k)}: entram ${fmt0(en(k))}, saem ${fmt0(sa(k))}` })), { h:150, sel:PJK || null, ver:d => ler(d && d.k), pega });
+  linha($('pGr'), pts, { meta:X.META, metaTxt:'meta', sel:PJK || null, ver:d => ler(d && d.k), pega, limpa:limpaSel });
+  barras($('pEs'), ks.map((k, i) => ({ k, lab:i % 3 === 0 ? kShort(k) : '', e:en(k), v:sa(k), txt:`${kLabel(k)}: entram ${fmt0(en(k))}, saem ${fmt0(sa(k))}` })), { h:150, sel:PJK || null, ver:d => ler(d && d.k), pega, limpa:limpaSel });
   $('pLin').innerHTML = painel([['mes', 'Mês a mês'], ['ano', 'Ano a ano'], ['cat', 'Gastos por categoria'], ['ext', 'Entradas extras'], ['como', 'Como é calculada']].map(([k, t]) => li({ t, data:`data-proj="${k}"`, ir:true }))); }
 const tabela = (cab, linhas) => `<div class="tab-x"><table class="tab"><thead><tr>${cab.map((c, i) => `<th${i ? ' class="n"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l => `<tr${l.cls ? ` class="${l.cls}"` : ''}>${l.c.map((c, i) => `<td${i ? ' class="n m"' : ''}>${i ? String(c).replace(/R\$\s?/g, '') : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function folhaProj(q){ const ks = Object.keys(X.mensal).map(Number).sort((a, b) => a - b), cy = curY(), YN = Math.floor(X.FIM / 100);
@@ -1148,6 +1149,12 @@ function lente(p, x){ const L = $('lente'), b = dockB().find(b => b.dataset.page
 window.addEventListener('resize', () => { lente(STATE.page); if (STATE.page === 'contas' && X) arruma(); });
 
 /* ═══════════════ TOQUES ═══════════════ */
+// limpa o que estiver escolhido na folha aberta ou, sem folha, na página; devolve se havia algo para limpar
+function limpaSel(){ if (FOLHAS.length) { if (!DT || !DT.m || FOLHAS[FOLHAS.length - 1] !== DT.el) return false; DT.m = ''; DT.y = DT.y0; DT.lim = 40; detPinta(); return true; }
+  const p = STATE.page, g = { main:'mGr', cartao:'kGr', apartamento:'aGr' }[p]; let mudou = false;
+  if ((p === 'main' || p === 'cartao') && STATE.year && STATE.month) { STATE.month = ''; mudou = true; } if (p === 'cartao' && KC) { KC = ''; mudou = true; }
+  if (p === 'apartamento' && APK) { APK = null; mudou = true; } if (p === 'projecao' && PJK) { PJK = null; mudou = true; }
+  if (mudou) { const fora = g && $(g).getBoundingClientRect().bottom < 60; render(); if (fora) window.scrollTo(0, 0); } return mudou; }
 function menuAnos(b){ const p = $('menuP'); if (!p.hidden) { p.hidden = true; return; } const r = b.getBoundingClientRect(); p.innerHTML = YEARS.slice().reverse().concat(['']).map(y => `<button type="button" role="menuitemradio" aria-checked="${STATE.year === y}" data-y="${y}">${y || 'Todos os anos'}</button>`).join(''); p.hidden = false; p.style.left = Math.max(12, r.left - 6) + 'px'; p.style.top = r.bottom + 8 + 'px'; }
 document.addEventListener('click', e => { const t = e.target, q = s => t.closest(s); let el;
   if (!$('menuP').hidden && !q('#menuP') && !q('[data-ano]')) { $('menuP').hidden = true; }
@@ -1155,7 +1162,7 @@ document.addEventListener('click', e => { const t = e.target, q = s => t.closest
   if ((el = q('[data-fecha]'))) { tqToque(); volta(); return; }
   if ((el = q('[data-ano]'))) { tqToque(); menuAnos(el); return; }
   if ((el = q('[data-y]'))) { $('menuP').hidden = true; tqToque(); STATE.year = el.dataset.y; STATE.month = ''; render(); return; }
-  if (q('[data-tudo]')) { tqToque(); STATE.month = ''; render(); return; }
+  if (q('[data-tudo]')) { tqToque(); limpaSel(); return; }
   if ((el = q('[data-tx]'))) { tqToque(); edOpen('one', [+el.dataset.tx]); return; }
   if ((el = q('[data-cat]'))) { tqToque(); const c = el.dataset.cat, tp = el.dataset.tp || 'Gasto'; detalhe({ tit:catNome(c), ent:tp !== 'Gasto', f:t => t.t === tp && t.c === c, gr:t => t.s }); return; }
   if (q('[data-cats]')) { tqToque(); CATS_TODAS = true; render(); return; }
@@ -1165,7 +1172,7 @@ document.addEventListener('click', e => { const t = e.target, q = s => t.closest
   if ((el = q('[data-mt]'))) { tqToque(); MT = el.dataset.mt; ML = 12; listaMain(STATE.year && STATE.month ? mk(STATE.year, STATE.month) : null); return; }
   if (q('[data-mlmais]')) { tqToque(); ML += 30; listaMain(STATE.year && STATE.month ? mk(STATE.year, STATE.month) : null); return; }
   if ((el = q('[data-mct]'))) { tqToque(); MCT = el.dataset.mct; CATS_TODAS = false; renderMain(); return; }
-  if ((el = q('[data-volta]'))) { tqToque(); if (el.dataset.volta === 'apt') { APK = null; renderApt(); } return; }
+  if (q('[data-volta]')) { tqToque(); limpaSel(); return; }
   if ((el = q('[data-ccf]'))) { tqToque(); folhaCartao(el.dataset.ccf); return; }
   if (q('[data-parcs]')) { tqToque(); detalhe({ tit:'Compras parceladas', f:t => isCard(t) && isParc(t), gr:t => nomeT(t) }); return; }
   if (q('[data-aptudo]')) { tqToque(); detalhe({ tit:'Pagamentos do apartamento', y:'', m:'', f:isApt, gr:t => t.s }); return; }
@@ -1183,8 +1190,10 @@ document.addEventListener('click', e => { const t = e.target, q = s => t.closest
   if (q('[data-bloqueio]')) { tqToque(); lkMenu(); return; }
   if (q('#btnMenu')) { tqToque(); ajustes(); return; }
   if (q('#btnSrc')) { tqToque(); pickFile(); return; }
-  if (DT && DT.el.contains(t)) { if (q('[data-dano]')) { tqToque(); DT.m = ''; DT.y = DT.y0; DT.lim = 40; detPinta(); return; } if ((el = q('[data-dg]'))) { tqToque(); DT.g = DT.g === el.dataset.dg ? '' : el.dataset.dg; DT.lim = 40; detPinta(); return; } if (q('[data-dgt]')) { DT.gTodos = true; detPinta(); return; } if (q('[data-dmais]')) { DT.lim += 60; detLista(); return; } if ((el = q('[data-dtipo]'))) { tqToque(); DT.tipo = el.dataset.dtipo; DT.lim = 40; detPinta(); return; } } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('menuP').hidden) { $('menuP').hidden = true; return; } if (FOLHAS.length || CT.b) volta(); } });
+  if (DT && DT.el.contains(t)) { if (q('[data-dano]')) { tqToque(); limpaSel(); return; } if ((el = q('[data-dg]'))) { tqToque(); DT.g = DT.g === el.dataset.dg ? '' : el.dataset.dg; DT.lim = 40; detPinta(); return; } if (q('[data-dgt]')) { DT.gTodos = true; detPinta(); return; } if (q('[data-dmais]')) { DT.lim += 60; detLista(); return; } if ((el = q('[data-dtipo]'))) { tqToque(); DT.tipo = el.dataset.dtipo; DT.lim = 40; detPinta(); return; } }
+  // tocou fora do gráfico e de qualquer botão: volta a mostrar todos os períodos
+  if (X && !q('button, a, input, select, textarea, label, .gr, .anel, .dock, .caps, .menu, .toast, .lk-tela, .nv-login') && !window.getSelection().toString() && limpaSel()) tqToque(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('menuP').hidden) { $('menuP').hidden = true; return; } if (FOLHAS.length || CT.b) volta(); else if (X) limpaSel(); } });
 
 // título pequeno no topo ao rolar
 window.addEventListener('scroll', () => { document.documentElement.classList.toggle('rolou', window.scrollY > 46); if (!$('menuP').hidden) $('menuP').hidden = true; }, { passive:true });

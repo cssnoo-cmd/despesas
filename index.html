@@ -88,6 +88,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 
 /* gráficos */
 .gr{position:relative;margin:2px 0 0;border-radius:14px}
+@media (max-width:899px){.gr{margin-right:-9px}}
 .gr svg{display:block;overflow:visible;stroke:none}
 .regua{touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
 .br rect{transition:height .5s var(--suave),y .5s var(--suave),opacity .18s;transition-delay:calc(var(--i)*9ms),calc(var(--i)*9ms),0s;fill:var(--ink)}
@@ -832,7 +833,9 @@ const EIXO = 38;
    ou, em pares: { k, lab, e (entrou), ep (entrada prevista), v (saiu), prev (gasto previsto), txt }.
    A coluna inteira do mês responde ao toque, não importa em qual barra o dedo cai. */
 function barras(el, itens, o = {}){ if (!el) return; const W = el.clientWidth; if (!W) { el._pend = () => barras(el, itens, o); return; } el._pend = null; el._ult = () => barras(el, itens, o);
-  const H = o.h || 176, ph = 24, n = itens.length, par = itens.some(d => d.e != null), X0 = EIXO, passo = (W - X0) / n, bw = par ? Math.max(2, Math.min(13, (passo - 9) / 2)) : Math.max(2, Math.min(o.max || 24, passo * (n > 24 ? .7 : .62))), rx = Math.min(5, bw / 2.6);
+  const cel = innerWidth < 900, H = Math.round((o.h || 176) * (cel ? 1.18 : 1)), ph = 24, n = itens.length, par = itens.some(d => d.e != null), X0 = cel ? 36 : EIXO, meio = cel ? .5 : 1, passo = (W - X0) / n,
+    // no celular as barras são mais grossas, para caber o dedo
+    bw = par ? Math.max(2, Math.min(13, (passo - (cel ? 6.5 : 9)) / 2)) : Math.max(2, Math.min(o.max || (cel ? 28 : 24), passo * (cel ? (n > 24 ? .8 : .76) : n > 24 ? .7 : .62))), rx = Math.min(5, bw / 2.6);
   const alt = d => Math.max((d.e || 0) + (d.ep || 0), (d.v || 0) + (d.v2 || 0) + (d.prev || 0)); let top = Math.max(o.meta || 0, ...itens.map(alt), 1);
   // poucos meses muito acima do resto esmagariam os outros: ficam cortados, com uma falha na barra, e o número grande mostra o valor
   if (o.corta) { const vs = itens.map(alt).filter(v => v > 0).sort((a, b) => a - b), q = vs[Math.floor(vs.length * .85)] || top; if (top > q * 2.6) top = q * 1.7; }
@@ -844,14 +847,14 @@ function barras(el, itens, o = {}){ if (!el) return; const W = el.clientWidth; i
   svg.querySelector('.ex-g').innerHTML = guias(0, top).filter(v => y(v) > 14).map(v => `<line x1="${X0}" x2="${W}" y1="${H - y(v)}" y2="${H - y(v)}"/><text x="0" y="${H - y(v) + 4}">${curto(v)}</text>`).join('');
   const cx = i => X0 + passo * i + passo / 2, bs = [...svg.querySelector('.brs').children];
   const rect = (r, x, yb, h, vis) => { h = vis && h > 0 ? Math.max(h, 2.5) : 0; r.setAttribute('x', x); r.setAttribute('width', bw); r.setAttribute('rx', Math.min(rx, h / 2)); r.style.height = h + 'px'; r.style.y = (yb - h) + 'px'; r.setAttribute('height', h); r.setAttribute('y', yb - h); };
-  itens.forEach((d, i) => { const g = bs[i], q = c => g.querySelector('.' + c), xe = cx(i) - bw - 1, x = par ? cx(i) + 1 : cx(i) - bw / 2, corte = alt(d) > top + .5, col = q('col');
+  itens.forEach((d, i) => { const g = bs[i], q = c => g.querySelector('.' + c), xe = cx(i) - bw - meio, x = par ? cx(i) + meio : cx(i) - bw / 2, corte = alt(d) > top + .5, col = q('col');
     col.setAttribute('x', cx(i) - passo / 2); col.setAttribute('width', passo); col.setAttribute('y', 0); col.setAttribute('height', H + ph); col.setAttribute('rx', Math.min(9, passo / 3));
     let h1 = y(d.v || 0), h2 = y(d.v2 || 0); if (corte) { if (h2 > h1) h2 = HU - Math.min(h1, HU / 2); else h1 = HU - Math.min(h2, HU / 2); }
     if (o.corta) { const yf = H - HU + 20; q('fa').setAttribute('d', corte ? `M${x - 2} ${yf + 4}L${x + bw + 2} ${yf - 2}` : ''); }
     const he = y(d.e || 0); rect(q('e1'), xe, H, he, d.e > 0); rect(q('e2'), xe, H - (he ? he + 1.5 : 0), y(d.ep || 0) - (he ? 1.5 : 0), d.ep > 0);
     rect(q('c1'), x, H, h1, d.v > 0); rect(q('c2'), x, H - (h1 && h2 ? h1 + 1.5 : h1), h2, d.v2 > 0);
     const base = h1 + h2 ? h1 + h2 + 1.5 : 0; rect(q('pv'), x, H - base, y(d.prev || 0) - (base ? 1.5 : 0), d.prev > 0);
-    const t = q('rt'); t.textContent = d.lab || ''; t.setAttribute('x', d.labIni ? Math.max(X0, cx(i) - bw / 2) : cx(i)); t.setAttribute('text-anchor', d.labIni ? (cx(i) + 30 > W ? 'end' : 'start') : 'middle'); if (d.labIni && cx(i) + 30 > W) t.setAttribute('x', W); t.setAttribute('y', H + 17); });
+    const t = q('rt'); t.textContent = d.lab || ''; t.setAttribute('x', d.labIni ? Math.max(X0, cx(i) - bw / 2) : cx(i)); t.setAttribute('text-anchor', d.labIni ? (cx(i) + 30 > W ? 'end' : 'start') : 'middle'); if (d.labIni && cx(i) + 30 > W) t.setAttribute('x', W); else if (cel && !d.labIni && (d.lab || '').length > 4 && cx(i) + 21 > W) { t.setAttribute('x', W); t.setAttribute('text-anchor', 'end'); } t.setAttribute('y', H + 17); });
   if (o.meta) { const l = svg.querySelector('.mt'), ym = H - y(o.meta); l.setAttribute('x1', X0); l.setAttribute('x2', W); l.setAttribute('y1', ym); l.setAttribute('y2', ym); }
   const pinta = i => { svg.classList.toggle('tem', i >= 0); bs.forEach((g, j) => g.classList.toggle('on', j === i)); el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', i >= 0 ? itens[i].txt || itens[i].lab || '' : o.txt || ''); };
   pinta(sel); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', n - 1); el.classList.add('regua');

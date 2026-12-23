@@ -9,8 +9,8 @@
 <title>Despesas</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('despesas-tema')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var d=document.documentElement;d.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#000000':'#EBEDF0'})();</script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/carteira-192.png">
+<link rel="apple-touch-icon" href="icons/carteira-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
 <script src="config.js"></script>
@@ -1818,7 +1818,7 @@ function nvTelaLogin(mostrar, erro){ let el = $('nvLogin');
   $('loading').hidden = true;
   if (!el) { el = document.createElement('div'); el.id = 'nvLogin'; el.className = 'nv-login'; document.body.appendChild(el); }
   el.hidden = false;
-  el.innerHTML = `<div class="nv-card"><img src="icons/icon-192.png" alt="" width="84" height="84"><h1>Despesas</h1><p>Entre com a conta Google onde está a sua planilha.</p>
+  el.innerHTML = `<div class="nv-card"><img src="icons/carteira-192.png" alt="" width="84" height="84"><h1>Despesas</h1><p>Entre com a conta Google onde está a sua planilha.</p>
     ${erro ? `<p class="mau">${esc(erro)}</p>` : ''}<button type="button" class="bt cheio largo" id="nvGo">Entrar com Google</button>
     <small>Se o Google avisar que o app não é verificado, toque em Continuar. Ele é só seu.</small></div>`;
   $('nvGo').onclick = () => { tqToque(); nvAtualizar(true); }; }

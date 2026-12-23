@@ -163,9 +163,10 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 
 /* ═══════════════ CARTEIRA ═══════════════ */
 .carteira-z{margin:8px 0 22px}
-.carteira{position:relative;transition:height .5s var(--suave)}
+.carteira{position:relative;isolation:isolate;transition:height .5s var(--suave)}
 .bc{position:absolute;inset:0 0 auto;height:var(--h,220px);display:flex;flex-direction:column;padding:16px 18px;border-radius:20px;background:var(--bk);color:#fff;overflow:hidden;box-shadow:0 -6px 18px -8px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.25) inset;transition:transform .62s var(--mola),opacity .28s;will-change:transform}
-.bc:active{filter:brightness(1.07)}
+.bc{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.bc:active{filter:brightness(1.07)}
+.bc.frente{touch-action:none}.bc.leva{transition:none;cursor:grabbing;box-shadow:0 18px 40px -12px rgba(0,0,0,.7),0 0 0 .5px rgba(255,255,255,.3) inset}.bc.voa{transition:transform .23s cubic-bezier(.3,.1,.4,1)}
 .bc.fora{opacity:0;pointer-events:none;transition:transform .45s var(--suave),opacity .2s}
 .bc-t{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px}
 .bc-l{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.01em}.bc-l img{width:30px;height:30px;border-radius:8px;background:#fff}
@@ -1094,17 +1095,20 @@ function renderEv(){ const meta = X.EV_META, k = evMes(), bm = byMonth(TX.filter
   const y = STATE.year || String(curY()), fe = meses(y).filter(x => x < X.MESATUAL), t = sum(fe, x => bm.get(x) || 0), md = t / (fe.length || 1); if (k && fe.length > 1) $('mEv').innerHTML += painel([li({ t:`Média por mês em ${y}`, s:meta ? (md > meta ? `${fmt0(md - meta)} acima da meta` : `${fmt0(meta - md)} abaixo da meta`) : '', v:fmt0(md), vc:meta && md > meta ? 'mau' : '' }), li({ t:`Total em ${y}`, v:fmt0(sum(meses(y), x => bm.get(x) || 0)), data:'data-evano', ir:true })]); }
 
 /* ═══════════════ CONTAS: carteira de cartões ═══════════════ */
-const CT = { b:'', fat:'' };
+const CT = { b:'', fat:'', seq:[], solta:null };
+// a ordem que você deu aos cartões (de trás para a frente), guardada neste aparelho
+const ORD_K = 'despesas-ordem-bancos'; let ORDBC = (() => { try { const l = JSON.parse(localStorage.getItem(ORD_K) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } })();
+function guardaOrdem(l){ ORDBC = l.slice(); try { localStorage.setItem(ORD_K, JSON.stringify(ORDBC)); } catch (e) {} }
 function bancos(){ const o = ofTotais(); if (!o) return []; const ns = [...new Set(o.contas.concat(o.inv).map(r => r.banco).filter(Boolean))];
-  return ns.map(b => { const cb = o.cb.filter(c => c.banco === b), inv = o.inv.filter(r => r.banco === b).sort((a, c) => ofNum(c.saldo) - ofNum(a.saldo)), cards = o.cards.filter(c => c.banco === b); return { b, cb, inv, cards, conta:sum(cb, c => ofNum(c.saldo)), investido:sum(inv, r => ofNum(r.saldo)) }; }).map(x => ({ ...x, total:x.conta + x.investido })).sort((a, b) => a.total - b.total); } // o de maior saldo fica na frente da pilha
+  return ns.map(b => { const cb = o.cb.filter(c => c.banco === b), inv = o.inv.filter(r => r.banco === b).sort((a, c) => ofNum(c.saldo) - ofNum(a.saldo)), cards = o.cards.filter(c => c.banco === b); return { b, cb, inv, cards, conta:sum(cb, c => ofNum(c.saldo)), investido:sum(inv, r => ofNum(r.saldo)) }; }).map(x => ({ ...x, total:x.conta + x.investido })).sort((a, b) => a.total - b.total).sort((a, b) => ORDBC.indexOf(a.b) - ORDBC.indexOf(b.b)); } // sem ordem sua, o de maior saldo fica na frente; banco novo entra atrás
 const corInv = { 'Cofrinhos e caixinhas':'#0CA678', 'CDB e renda fixa':'#4263EB', 'Tesouro Direto':'#B7791F', 'Fundos':'#7048E8', 'Ações e FIIs':'#E8590C', 'Outros investimentos':'#5C677D' };
 const nomInv = { 'Cofrinhos e caixinhas':'Cofrinhos', 'CDB e renda fixa':'CDB' };
 function renderContas(){ const o = ofTotais(); $('cVazio').hidden = !!o; if (!o) { $('carteira').innerHTML = $('cDet').innerHTML = $('cLin').innerHTML = $('cFaixa').innerHTML = ''; return; }
   rola($('cNum'), o.total); const gs = Object.entries(o.inv.reduce((a, r) => { const g = invGroup(r); a[g] = (a[g] || 0) + ofNum(r.saldo); return a; }, {})).sort((a, b) => b[1] - a[1]).map(([g, v]) => ({ n:nomInv[g] || g, v, cor:corInv[g] })).concat([{ n:'Em conta', v:o.conta, cor:'var(--ink3)' }]).filter(p => p.v > .004);
   $('cFaixa').innerHTML = `<p class="leg"><b class="m">${fmt(o.investido)}</b> investidos</p>` + faixa(gs) + `<ul class="legs">${gs.map(p => `<li><i style="background:${p.cor}"></i>${esc(p.n)}<b class="m">${fmt0(p.v)}</b></li>`).join('')}</ul>`;
   const bs = bancos(); if (CT.b && !bs.some(x => x.b === CT.b)) { CT.b = ''; CT.fat = ''; }
-  const cv = $('carteira'), chave = bs.map(x => x.b).join('|'); if (cv.dataset.k !== chave) { cv.dataset.k = chave; cv.innerHTML = bs.map(x => `<button type="button" class="bc" data-banco="${esc(x.b)}" style="--bk:${bankColor(x.b)}"><span class="bc-t"><span class="bc-l"></span><b class="m bc-v"></b></span><span class="bc-e"></span><span class="bc-p"></span><i class="brilho" aria-hidden="true"></i></button>`).join(''); }
-  bs.forEach((x, i) => { const el = cv.children[i], c = x.cards[0], lg = ofLogo(x.b); if (!el.dataset.ok) { el.dataset.ok = '1'; el.querySelector('.bc-l').innerHTML = `${lg ? `<img src="${esc(lg)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<b>${esc(x.b)}</b>`; }
+  CT.seq = bs.map(x => x.b); const cv = $('carteira'), chave = CT.seq.slice().sort().join('|'); if (cv.dataset.k !== chave) { cv.dataset.k = chave; cv.innerHTML = bs.map(x => `<button type="button" class="bc" data-banco="${esc(x.b)}" style="--bk:${bankColor(x.b)}"><span class="bc-t"><span class="bc-l"></span><b class="m bc-v"></b></span><span class="bc-e"></span><span class="bc-p"></span><i class="brilho" aria-hidden="true"></i></button>`).join(''); }
+  bs.forEach(x => { const el = [...cv.children].find(c => c.dataset.banco === x.b), c = x.cards[0], lg = ofLogo(x.b); if (!el.dataset.ok) { el.dataset.ok = '1'; el.querySelector('.bc-l').innerHTML = `${lg ? `<img src="${esc(lg)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<b>${esc(x.b)}</b>`; }
     el.querySelector('.bc-v').textContent = fmt(x.total); el.querySelector('.bc-e').innerHTML = `<span><small>Em conta</small><b class="m">${fmt(x.conta)}</b></span><span><small>Investido</small><b class="m">${fmt(x.investido)}</b></span>`; el.querySelector('.bc-p').innerHTML = c && c.numero ? `<span>•••• ${esc(String(c.numero).slice(-4))}</span><span>${esc(bandeira(c))}</span>` : ''; el.setAttribute('aria-label', `${x.b}, ${fmt(x.total)}`); el.setAttribute('aria-expanded', String(CT.b === x.b)); });
   arruma(); detBanco();
   $('cLin').hidden = !!CT.b; const S = ofSync(), R = rendPeriodo(), a = new Date(), Y = a.getFullYear(), M = a.getMonth(), D = (y, m) => new Date(y, m, 1).getTime(), at = Date.now(), ant = new Date(Y, M - 1, 1);
@@ -1117,9 +1121,34 @@ function folhaCartao(k){ const c = ofTotais().cards.find(c => ccKey(c) === k); i
   pinta('aberta'); el.addEventListener('click', e => { const b = e.target.closest('[data-fq]'); if (b) { tqToque(); pinta(b.dataset.fq); } }); }
 // posição dos cartões: empilhados, ou só o escolhido
 const PEEK = 62;
-function arruma(){ const cv = $('carteira'), cs = [...cv.children]; if (!cs.length) return; const w = cv.clientWidth || 358, h = Math.min(226, Math.round(w / 1.6)), i0 = cs.findIndex(c => c.dataset.banco === CT.b); cv.style.setProperty('--h', h + 'px');
-  cs.forEach((c, i) => { const s = i === i0; c.style.transform = i0 < 0 ? `translateY(${i * PEEK}px)` : s ? `translateY(${CT.y || 0}px)` : `translateY(${(CT.y || 0) + h * .7 + (i > i0 ? i - i0 : i + 1) * 14}px) scale(.94)`; c.classList.toggle('fora', i0 >= 0 && !s); c.classList.toggle('foco', s); c.tabIndex = i0 >= 0 && !s ? -1 : 0; });
+const pilha = () => { const cs = [...$('carteira').children]; return CT.seq.map(b => cs.find(c => c.dataset.banco === b)).filter(Boolean); };
+function arruma(){ const cv = $('carteira'), cs = pilha(); if (!cs.length) return; const w = cv.clientWidth || 358, h = Math.min(226, Math.round(w / 1.6)), i0 = cs.findIndex(c => c.dataset.banco === CT.b); cv.style.setProperty('--h', h + 'px');
+  cs.forEach((c, i) => { const s = i === i0; c.classList.toggle('frente', i0 < 0 && i === cs.length - 1 && i > 0); if (c === CT.solta) return; c.style.zIndex = i; c.style.transform = i0 < 0 ? `translateY(${i * PEEK}px)` : s ? `translateY(${CT.y || 0}px)` : `translateY(${(CT.y || 0) + h * .7 + (i > i0 ? i - i0 : i + 1) * 14}px) scale(.94)`; c.classList.toggle('fora', i0 >= 0 && !s); c.classList.toggle('foco', s); c.tabIndex = i0 >= 0 && !s ? -1 : 0; });
   cv.style.height = (i0 < 0 ? (cs.length - 1) * PEEK + h : (CT.y || 0) + h) + 'px'; }
+// arrastar: o cartão da frente, puxado para cima ou para baixo, vai para trás da pilha; qualquer cartão, segurado, vai para onde você soltar
+(function(){ const cv = $('carteira'); let st = null, fim = 0;
+  const poe = (c, y, s) => { c.style.transform = `translateY(${y}px)${s ? ` scale(${s})` : ''}`; };
+  function praTras(c, dir){ const i = CT.seq.indexOf(c.dataset.banco), h = c.offsetHeight, n = CT.seq.length - 1; tqFeito(); CT.seq.unshift(CT.seq.splice(i, 1)[0]); guardaOrdem(CT.seq);
+    CT.solta = c; c.classList.remove('leva'); arruma(); if (REDUCED) { CT.solta = null; arruma(); return; }
+    // sai da pilha, passa para trás e volta por baixo dos outros
+    c.classList.add('voa'); poe(c, dir < 0 ? PEEK - h : n * PEEK + h * .8, .95); setTimeout(() => { c.classList.remove('voa'); if (CT.solta === c) CT.solta = null; arruma(); }, 230); }
+  function pega(modo){ const s = st; s.modo = modo; s.on = true; CT.solta = s.c; s.c.classList.add('leva'); if (modo === 'ordem') { s.c.style.zIndex = 99; tqToque(); poe(s.c, s.y0, 1.03); } try { s.c.setPointerCapture(s.id); } catch (e) {} }
+  function larga(){ const s = st; st = null; if (!s) return null; clearTimeout(s.hold); if (s.on) { fim = performance.now(); s.c.classList.remove('leva'); } return s; }
+  cv.addEventListener('pointerdown', e => { const c = e.target.closest('.bc'); if (!c || e.button > 0 || CT.b || CT.solta || st || CT.seq.length < 2) return; const i = CT.seq.indexOf(c.dataset.banco);
+    st = { c, i, id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now(), dy:0, y0:i * PEEK, frente:i === CT.seq.length - 1, mouse:e.pointerType === 'mouse', on:false, hold:setTimeout(() => { if (st && !st.on) pega('ordem'); }, 320) }; });
+  cv.addEventListener('pointermove', e => { const s = st; if (!s || e.pointerId !== s.id) return; const dy = e.clientY - s.y, dx = e.clientX - s.x;
+    if (!s.on) { if (Math.hypot(dx, dy) < 8) return; if (s.frente && Math.abs(dy) > Math.abs(dx)) { clearTimeout(s.hold); pega('troca'); } else if (s.mouse) { clearTimeout(s.hold); pega('ordem'); } else { larga(); return; } }
+    s.dy = dy; if (s.modo === 'troca') { poe(s.c, s.y0 + dy); const p = Math.abs(dy) > 64; if (p !== s.p) { s.p = p; if (p) tqToque(); } return; }
+    poe(s.c, s.y0 + dy, 1.03); const n = CT.seq.length - 1, j = Math.max(0, Math.min(n, Math.round((s.y0 + dy) / PEEK))), k = CT.seq.indexOf(s.c.dataset.banco);
+    if (j !== k) { CT.seq.splice(j, 0, CT.seq.splice(k, 1)[0]); tqPasso(); arruma(); } });
+  cv.addEventListener('pointerup', e => { if (!st || e.pointerId !== st.id) return; const s = larga(); if (!s.on) return; const vel = Math.abs(s.dy) / Math.max(1, performance.now() - s.t);
+    if ((s.modo === 'troca' && (Math.abs(s.dy) > 64 || (vel > .5 && Math.abs(s.dy) > 24))) || (s.modo === 'ordem' && s.frente && s.dy > 90)) { praTras(s.c, s.dy); return; }
+    CT.solta = null; if (s.modo === 'ordem' && CT.seq.indexOf(s.c.dataset.banco) !== s.i) guardaOrdem(CT.seq); arruma(); });
+  cv.addEventListener('pointercancel', () => { const s = larga(); if (!s || !s.on) return; CT.seq.splice(s.i, 0, CT.seq.splice(CT.seq.indexOf(s.c.dataset.banco), 1)[0]); CT.solta = null; arruma(); });
+  cv.addEventListener('touchmove', e => { if (st && st.on && e.cancelable) e.preventDefault(); }, { passive:false });
+  cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('dragstart', e => e.preventDefault());
+  document.addEventListener('click', e => { if (fim && performance.now() - fim < 400 && e.target.closest('#carteira')) { e.preventDefault(); e.stopPropagation(); } }, true);
+})();
 function abreBanco(b){ const cv = $('carteira'); if (CT.fat) { volta(); return; } if (CT.b) { volta(); return; }
   // o cartão fica à vista onde você está: nada de rolar a tela sozinha
   CT.y = Math.max(0, Math.round($('bar').getBoundingClientRect().bottom + 6 - cv.getBoundingClientRect().top)); $('page-contas').style.minHeight = (window.scrollY + innerHeight) + 'px'; CT.b = b; renderContas(); empurra(() => { CT.b = ''; CT.fat = ''; CT.y = 0; if (STATE.page === 'contas') renderContas(); setTimeout(() => { if (!CT.b) $('page-contas').style.minHeight = ''; }, 500); }); }

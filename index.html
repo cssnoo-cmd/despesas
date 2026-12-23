@@ -1455,6 +1455,8 @@ function edFiltered(){ const f = ED_CHIPS.find(c => c[0] === ED.chip)[2], q = ed
   const key = ED.sort;
   rows.sort(key === 'val' ? (a, b) => Math.abs(edNum(b.valor) || 0) - Math.abs(edNum(a.valor) || 0) : key === 'old' ? (a, b) => edIso(a.data).localeCompare(edIso(b.data)) : (a, b) => edIso(b.data).localeCompare(edIso(a.data)));
   return rows; }
+// mesmos nomes para editar juntos; quem está fora da conta não volta de carona
+const parecidos = one => { const k = sameKey(one), fora = excl(one); return ED.rows.filter(x => x._id !== one._id && edAno(x) && excl(x) === fora && sameKey(x) === k); };
 const pend = r => ED_CHIPS[0][2](r);
 const nomeR = r => r.descricao_original ? r.descricao : nome(r.descricao);
 function edBadge(){ document.querySelectorAll('[data-page="editar"]').forEach(b => b.classList.toggle('has-dot', ED.n > 0)); }
@@ -1477,7 +1479,7 @@ function edListaPinta(){ const all = ED.rows.filter(edAno), counts = ED_CHIPS.ma
 const optHTML = (list, cur, extra) => (extra || '') + list.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
 function edOpen(mode, ids){ ED.mode = mode; ED.ids = ids || []; const d = $('edDrawer'), f = $('edForm'), one = mode === 'one' ? ED.rows.find(r => r._id === ED.ids[0]) : null, bulk = mode === 'bulk';
   const r = one || { tipo:'Gasto', categoria:'', subcategoria:'', descricao:'', valor:'', forma_pagamento:'', status:'valido', data:isoSerial((d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date())) };
-  const same = one ? ED.rows.filter(x => x._id !== one._id && edAno(x) && sameKey(x) === sameKey(one)) : [];
+  const same = one ? parecidos(one) : [];
   const tipo = bulk ? (ED.rows.filter(x => ED.ids.includes(x._id)).every(x => x.tipo === 'Recebido') ? 'Recebido' : 'Gasto') : (r.tipo === 'Recebido' ? 'Recebido' : 'Gasto');
   $('edTitle').textContent = mode === 'new' ? 'Novo lançamento' : bulk ? `Editar ${ED.ids.length} juntos` : 'Editar lançamento';
   const keep = bulk ? '<option value="__keep" selected>Deixar como está</option>' : '';
@@ -1531,7 +1533,7 @@ function edSubmit(){ const f = $('edForm'), bulk = ED.mode === 'bulk', g = n => 
     edApply(r, ch); ED.rows.push(r); edClose(); edCommit('Lançamento adicionado.', () => { ED.rows = ED.rows.filter(x => x._id !== r._id); sheetBack(sh0); }); return; }
   let targets = ED.rows.filter(r => ED.ids.includes(r._id));
   if (!bulk && f.querySelector('input[name=scope]:checked') && f.querySelector('input[name=scope]:checked').value === 'same') {
-    const one = targets[0], k = sameKey(one), others = ED.rows.filter(x => x._id !== one._id && edAno(x) && sameKey(x) === k), common = {}; ['descricao', 'categoria', 'subcategoria', 'status'].forEach(x => { if (ch[x] !== undefined) common[x] = ch[x]; });
+    const one = targets[0], others = parecidos(one), common = {}; ['descricao', 'categoria', 'subcategoria', 'status'].forEach(x => { if (ch[x] !== undefined) common[x] = ch[x]; });
     const before = snap([one].concat(others)); edApply(one, ch); others.forEach(x => edApply(x, common));
     if (f.rule && f.rule.checked && ch.categoria) edAddRule(one, ch.categoria, ch.subcategoria);
     edClose(); edCommit(`${others.length + 1} lançamentos atualizados.`, () => { restore(before); sheetBack(sh0); }); return; }

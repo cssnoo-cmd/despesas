@@ -673,16 +673,16 @@ function parseBase(wb){
   });
   if (!tx.length) throw new Error('Nenhum lançamento válido na aba "lancamentos".');
   // compras da fatura em aberto que o banco ainda não confirmou: entram como provisórias (prov) e somem quando a linha confirmada chega
-  let PROV = 0; { const ja = new Map(), ck = (iso, v, fp) => `${iso}|${Math.abs(v).toFixed(2)}|${fp}`;
+  let PROV = 0; { const conf = new Map(), vez = new Map(); opt('revisados').forEach(r => { if (r.chave) conf.set(String(r.chave), r); }); const ja = new Map(), ck = (iso, v, fp) => `${iso}|${Math.abs(v).toFixed(2)}|${fp}`;
     sh('lancamentos').forEach(r => { const iso = toIso(r.data), v = num(r.valor); if (iso && v != null) { const k = ck(iso, v, r.forma_pagamento || ''); ja.set(k, (ja.get(k) || 0) + 1); } });
     const limpa = d => nd(String(d || '').replace(/\s*-?\s*parcela\s*\d+\s*\/\s*\d+/i, '').replace(/\s\d+\/\d+$/, '')), hist = new Map(); tx.forEach(t => { if (t.c !== 'A classificar' && t.s !== 'A classificar') hist.set(limpa(t.desc), t); });
     opt('faturas_cartao').filter(r => r.fatura === 'aberta' && /^pend/i.test(String(r.status || ''))).forEach(r => { const iso = toIso(r.data), v0 = num(r.valor); if (!iso || !v0) return;
       const k = ck(iso, v0, r.forma_pagamento || ''); if (ja.get(k)) { ja.set(k, ja.get(k) - 1); return; }
-      const tipo = v0 < 0 ? 'Recebido' : 'Gasto', v = Math.abs(v0), igual = hist.get(limpa(r.descricao)), hit = regras.find(g => (g.tipo === 'Ambos' || g.tipo === tipo) && g.acao !== 'excluir' && g.re.test(nd(r.descricao).replace('debito automatico', 'debito')));
-      let c = 'A classificar', s = 'A classificar'; if (tipo === 'Recebido') { c = 'Estornos e Devoluções'; s = 'Estornos e Devoluções'; } else if (hit && num(hit.prioridade) <= 10 && /dashboard/i.test(hit.origem || '') && hit.categoria) { c = hit.categoria; s = hit.subcategoria; } else if (igual && igual.t === tipo) { c = igual.c; s = igual.s; } else if (hit && hit.categoria && hit.categoria !== 'A classificar') { c = hit.categoria; s = hit.subcategoria; }
+      const tipo = v0 < 0 ? 'Recebido' : 'Gasto', v = Math.abs(v0), base = `${k}|${limpa(r.descricao)}`, n = vez.get(base) || 0, chave = `${base}#${n}`, R = conf.get(chave); vez.set(base, n + 1); if (R && R.status === 'excluido') return; const igual = hist.get(limpa(r.descricao)), hit = regras.find(g => (g.tipo === 'Ambos' || g.tipo === tipo) && g.acao !== 'excluir' && g.re.test(nd(r.descricao).replace('debito automatico', 'debito')));
+      let c = 'A classificar', s = 'A classificar'; if (R && R.categoria) { c = R.categoria; s = R.subcategoria || R.categoria; } else if (tipo === 'Recebido') { c = 'Estornos e Devoluções'; s = 'Estornos e Devoluções'; } else if (hit && num(hit.prioridade) <= 10 && /dashboard/i.test(hit.origem || '') && hit.categoria) { c = hit.categoria; s = hit.subcategoria; } else if (igual && igual.t === tipo) { c = igual.c; s = igual.s; } else if (hit && hit.categoria && hit.categoria !== 'A classificar') { c = hit.categoria; s = hit.subcategoria; }
       else if (r.categoria && r.categoria !== 'A classificar') { c = r.categoria; const subs = group(tx.filter(t => t.t === tipo && t.c === c), t => t.s); s = subs.length ? subs[0][0] : c; }
       const [y, m, dd] = iso.split('-').map(Number); PROV += v0;
-      tx.push({ _i:-1, prov:true, pc:!!r.parcela, y, m, iso, k:y * 100 + m, d:`${String(dd).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`, t:tipo, c, s, desc:r.descricao || '', v, fp:r.forma_pagamento || '', n:'', l:lineOf(tipo, c, s), ev:evOf(tipo, c, s) }); }); }
+      tx.push({ _i:-1, prov:true, chave, rev:!!R, visto:toIso(r.visto_em) || iso, desc0:r.descricao || '', nome:(R && R.nome) || '', pc:!!r.parcela, y, m, iso, k:y * 100 + m, d:`${String(dd).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`, t:tipo, c, s, desc:(R && R.nome) || r.descricao || '', v, fp:r.forma_pagamento || '', n:'', l:lineOf(tipo, c, s), ev:evOf(tipo, c, s) }); }); }
   // evolução de obra: no mês que tem a linha do extrato da Caixa, o Pix enviado para a conta Caixa sai (vale o valor cobrado)
   const OBRA_S = 'Evolução de obra (Caixa)', caixaK = new Set(tx.filter(t => t.fp === 'Conta Caixa' && t.s === OBRA_S).map(t => t.k));
   for (let i = tx.length - 1; i >= 0; i--) if (tx[i].s === OBRA_S && tx[i].fp !== 'Conta Caixa' && caixaK.has(tx[i].k)) { tx.splice(i, 1); excl++; }
@@ -1130,7 +1130,7 @@ function nome(d){ d = String(d || '').trim(); if (NOMES.has(d)) return NOMES.get
     const L = s.replace(/[^A-Za-zÀ-ú]/g, ''); if (L.length > 3 && L.replace(/[^A-ZÀ-Ú]/g, '').length / L.length > .6) s = titleCase(s); }
   s = cap(s.replace(/\s{2,}/g, ' ').trim()) || '(sem descrição)'; NOMES.set(d, s); return s; }
 const linhaDe = t => t._i >= 0 ? ED.rows[t._i] : null;
-const nomeT = t => { const r = linhaDe(t); return r && r.descricao_original ? t.desc : nome(t.desc); };
+const nomeT = t => { const r = linhaDe(t); return (r && r.descricao_original) || t.nome ? t.desc : nome(t.desc); };
 const diaCurto = iso => `${+iso.slice(8)} ${M_SHORT[+iso.slice(5, 7)]}`;
 const diaLongo = iso => { const h = diaLocal(), o = diaLocal(Date.now() - 864e5); if (iso === h) return 'Hoje'; if (iso === o) return 'Ontem'; const d = new Date(iso + 'T12:00:00'), s = cap(d.toLocaleDateString('pt-BR', { weekday:'long' }).replace('-feira', '')); return `${s}, ${+iso.slice(8)} de ${M_PT[+iso.slice(5, 7)]}${iso.slice(0, 4) === h.slice(0, 4) ? '' : ' de ' + iso.slice(0, 4)}`; };
 const plural = (n, a, b) => `${n.toLocaleString('pt-BR')} ${n === 1 ? a : b}`;
@@ -1147,14 +1147,14 @@ function abreFicha(o){ // linha da fatura do banco: usa o lançamento correspond
   if (o.valor !== undefined && o.iso === undefined) { const v = ofNum(o.valor), iso = String(o.data || '').slice(0, 10), t = v < 0 ? 'Recebido' : 'Gasto', nm = nome(o.descricao), a = TX.find(x => x.iso === iso && x.t === t && Math.abs(x.v - Math.abs(v)) < .005 && nome(x.desc) === nm);
     o = a || { _i:-1, desc:o.descricao, v:Math.abs(v), t, c:o.categoria || 'A classificar', s:'', iso, fp:o.forma_pagamento || o.banco || '', prov:/^pend/i.test(String(o.status || '')), pc:!!o.parcela, parcela:o.parcela }; }
   const el = folha(o.t === 'Recebido' ? 'Entrada' : o.prov ? 'Compra pendente' : 'Gasto', ''), corpo = el.querySelector('.folha-b'); let t = o, id = 0, nm = '';
-  const pinta = () => { const rec = t.t === 'Recebido', r = linhaDe(t), cru = String((r && r.descricao_original) || t.desc || '').trim(); nm = nomeT(t); id = podeEditar(t);
+  const pinta = () => { const rec = t.t === 'Recebido', r = linhaDe(t), cru = String((r && r.descricao_original) || t.desc0 || t.desc || '').trim(); nm = nomeT(t); id = podeEditar(t);
     const igual = TX.filter(x => x.t === t.t && nomeT(x) === nm), pa = String(t.parcela || '').match(/\d+\s*\/\s*\d+/) || cru.match(/parcela\s*(\d+\s*\/\s*\d+)/i), par = pa ? String(pa[1] || pa[0]).replace(/\s/g, '') : '', sem = DK_FORA.includes(t.c), muda = id || (t.prov && !rec);
     const cat = sem ? (muda ? '<b class="fi-esc">Escolher</b>' : 'Sem categoria') : esc(catNome(t.c) + (t.s && t.s !== t.c && t.s !== 'A classificar' ? `, ${t.s}` : ''));
     corpo.innerHTML = `<div class="fi-t">${tile(t.c, t.t)}<h3>${esc(nm)}</h3><b class="m fi-v${rec ? ' bom' : ''}">${rec ? '+' : ''}${fmt(t.v)}</b></div>
     <dl class="painel fi-d">${[['Quando', t.iso ? diaLongo(t.iso) : ''], ['Categoria', cat, true], [rec ? 'Entrou por' : 'Pago com', t.fp], ['Parcela', par ? par.replace('/', ' de ') : ''], ['No extrato', cru && cru !== nm ? cru : ''], ['Situação', t.prov ? 'Pendente: o banco ainda não confirmou esta compra' : '']].filter(x => x[1]).map(([a, b, c]) => `<div${c && muda ? ' class="toca" data-fi-cat role="button" tabindex="0"' : ''}><dt>${a}</dt><dd>${c ? b : esc(b)}</dd>${c && muda ? '<i class="ir"></i>' : ''}</div>`).join('')}</dl>
-    ${igual.length > 1 ? painel([li({ t:`Tudo de ${esc(nm)}`, s:plural(igual.length, 'lançamento', 'lançamentos'), v:fmt(sum(igual)), data:'data-fi-tudo', ir:true, cls:'livre' })]) : ''}${id ? '<button type="button" class="bt cheio largo" data-fi-edita>Editar</button>' : t.prov ? '<p class="nota">Nome e valor abrem para edição quando o banco confirmar a compra.</p>' : ''}`; };
+    ${igual.length > 1 ? painel([li({ t:`Tudo de ${esc(nm)}`, s:plural(igual.length, 'lançamento', 'lançamentos'), v:fmt(sum(igual)), data:'data-fi-tudo', ir:true, cls:'livre' })]) : ''}${id ? '<button type="button" class="bt cheio largo" data-fi-edita>Editar</button>' : t.prov ? '<p class="nota">O valor abre para edição quando o banco confirmar a compra.</p>' : ''}`; };
   // depois de trocar a categoria, a ficha continua aberta, já com a nova
-  const refaz = () => { const n = id ? TX.find(x => { const r = linhaDe(x); return r && r._id === id; }) : TX.find(x => x.prov && x.desc === t.desc && x.iso === t.iso && x.v === t.v); if (n) { t = n; pinta(); } else if (FOLHAS[FOLHAS.length - 1] === el) volta(); };
+  const refaz = () => { const n = id ? TX.find(x => { const r = linhaDe(x); return r && r._id === id; }) : TX.find(x => x.prov && (t.chave ? x.chave === t.chave : x.desc === t.desc && x.iso === t.iso && x.v === t.v)); if (n) { t = n; pinta(); } else if (FOLHAS[FOLHAS.length - 1] === el) volta(); };
   const troca = () => { const r = linhaDe(t); tqToque(); escolheCat({ tipo:t.t, cat:t.c, sub:t.s, iguais:id ? parecidos(r).length : 0, regra:!!id, nota:id ? '' : 'Vale também para as próximas parcelas e compras com esse nome.',
     pega:(c, s, ig, re) => { try { if (id) edTrocaCat(r, c, s, ig, re); else edCatPend(t, c, s); } catch (err) { console.error(err); edToast('Não consegui trocar a categoria: ' + (err && err.message || err)); } refaz(); },
     nova:id ? () => { window.addEventListener('popstate', () => setTimeout(() => { edOpen('one', [id]); const f = $('edForm'); f.categoria.value = '__new'; edFillSubs(''); edCatRotulo(); }, 30), { once:true }); volta(); } : null }); };
@@ -1466,9 +1466,9 @@ function dockVai(p, seco){ const bs = [...document.querySelectorAll('#dock [data
 window.addEventListener('resize', () => requestAnimationFrame(() => { if (X) dockVai(STATE.page, true); }));
 function render(){ if (!X) return; const p = STATE.page; dockVai(p); document.documentElement.dataset.pg = p; document.querySelectorAll('.page').forEach(el => { el.hidden = el.id !== 'page-' + p; });
   document.querySelectorAll('[data-tudo]').forEach(b => { b.hidden = !(STATE.year && STATE.month); b.textContent = 'Ver ' + STATE.year; });
-  $('barT').textContent = p === 'main' ? 'Início' : PAGES[p].t; PAGES[p].fn(); if (DT) detPinta(); const n = typeof dkFila === 'function' ? dkFila('pend').length : 0; $('dockN').hidden = !n; $('dockN').textContent = n > 99 ? '99+' : n; bolhas(); if (PRIMEIRA) { PRIMEIRA = false; entrada(); } }
+  $('barT').textContent = p === 'main' ? 'Início' : PAGES[p].t; PAGES[p].fn(); if (DT) detPinta(); const n = typeof dkFila === 'function' ? dkFila('pend').length + dkNovos().length : 0; $('dockN').hidden = !n; $('dockN').textContent = n > 99 ? '99+' : n; bolhas(); if (PRIMEIRA) { PRIMEIRA = false; entrada(); } }
 function vai(p){ if (!PAGES[p] || !X) return; if (p === STATE.page) { window.scrollTo({ top:0, behavior:REDUCED ? 'auto' : 'smooth' }); return; } const d = ORDEM.indexOf(p) > ORDEM.indexOf(STATE.page) ? 1 : -1; if (PILHA.length) { const n = PILHA.length; history.go(-n); while (PILHA.length) PILHA.pop()(); }
-  ROLA[STATE.page] = window.scrollY; if (p !== 'editar') edFlush(); STATE.page = p; calma(600); render(); window.scrollTo(0, ROLA[p] || 0); if (REDUCED) return; entrada(p); const el = $('page-' + p); el.style.setProperty('--d', d); el.classList.remove('chega'); void el.offsetWidth; el.classList.add('chega'); setTimeout(() => el.classList.remove('chega'), 420); }
+  ROLA[STATE.page] = window.scrollY; if (p !== 'editar') edFlush(); STATE.page = p; if (p === 'editar') DK.aba = dkNovos().length || !dkFila('pend').length ? 'rev' : 'pend'; calma(600); render(); window.scrollTo(0, ROLA[p] || 0); if (REDUCED) return; entrada(p); const el = $('page-' + p); el.style.setProperty('--d', d); el.classList.remove('chega'); void el.offsetWidth; el.classList.add('chega'); setTimeout(() => el.classList.remove('chega'), 420); }
 window.addEventListener('resize', () => { if (STATE.page === 'contas' && X) arruma(); });
 
 /* ═══════════════ TOQUES ═══════════════ */
@@ -1630,6 +1630,9 @@ function edJunta(bufNovo, bufMeu, apagados){
   ['categorias', 'regras_categoria'].forEach(sh => { const a = meu.Sheets[sh], b = wb.Sheets[sh]; if (!a || !b) return;
     const ja = new Set(XLSX.utils.sheet_to_json(b, { header:1, blankrows:false }).map(x => JSON.stringify(x)));
     XLSX.utils.sheet_to_json(a, { header:1, blankrows:false }).forEach(x => { const t = JSON.stringify(x); if (!ja.has(t) && x.some(v => v != null && v !== '')) { XLSX.utils.sheet_add_aoa(b, [x], { origin:-1 }); ja.add(t); n++; } }); });
+  { const a = meu.Sheets.revisados, b = wb.Sheets.revisados, ler = s => s ? XLSX.utils.sheet_to_json(s, { defval:null, raw:true }).filter(x => x.chave) : [], M = new Map(ler(b).map(x => [x.chave, x])); let k = 0;
+    ler(a).forEach(x => { const y = M.get(x.chave); if (y && (y.aplicado_em || JSON.stringify(REV_H.map(h => x[h] ?? null)) === JSON.stringify(REV_H.map(h => y[h] ?? null)))) return; M.set(x.chave, x); k++; });
+    if (k) { const ws = XLSX.utils.aoa_to_sheet([REV_H].concat([...M.values()].map(x => REV_H.map(h => x[h] ?? null)))); if (b) wb.Sheets.revisados = ws; else XLSX.utils.book_append_sheet(wb, ws, 'revisados'); n += k; } }
   if (n) edEscreve(wb, H, rows);
   return { bytes:n ? wbGrava(wb) : bufNovo, n }; }
 
@@ -1682,8 +1685,14 @@ function edApply(r, ch){
   if (ch.categoria === TRANSF) { r.status = 'excluido'; r.motivo_exclusao = TRANSF_MOTIVO; }
   r.editado_em = hojeBR(); }
 const snap = rows => rows.map(r => ({ ...r }));
-const sheetSnap = () => ({ c:structuredClone(ED.wb.Sheets.categorias), g:structuredClone(ED.wb.Sheets.regras_categoria), cats:ED.cats.slice() });
-const sheetBack = s => { ED.wb.Sheets.categorias = s.c; ED.wb.Sheets.regras_categoria = s.g; ED.cats = s.cats; };
+const sheetSnap = () => ({ c:structuredClone(ED.wb.Sheets.categorias), g:structuredClone(ED.wb.Sheets.regras_categoria), r:structuredClone(ED.wb.Sheets.revisados), cats:ED.cats.slice() });
+const sheetBack = s => { ED.wb.Sheets.categorias = s.c; ED.wb.Sheets.regras_categoria = s.g; if (ED.wb.Sheets.revisados) ED.wb.Sheets.revisados = s.r || XLSX.utils.aoa_to_sheet([REV_H]); ED.cats = s.cats; };
+/* compra pendente ainda não tem linha em "lancamentos". O que você conferiu fica na aba "revisados"; o app usa na hora
+   e o robô passa para o lançamento quando o banco confirma, então ela não volta para a fila */
+const REV_H = ['chave', 'data', 'valor', 'forma_pagamento', 'tipo', 'descricao', 'nome', 'categoria', 'subcategoria', 'status', 'revisado_em', 'aplicado_em'];
+function revGrava(t, ch){ if (!t.chave) return; const L = ED.wb.Sheets.revisados ? XLSX.utils.sheet_to_json(ED.wb.Sheets.revisados, { defval:null, raw:true }) : [], a = L.find(x => x.chave === t.chave) || {}, fora = ch.status === 'excluido' || ch.categoria === TRANSF;
+  const n = { ...a, chave:t.chave, data:t.iso, valor:t.v, forma_pagamento:t.fp, tipo:t.t, descricao:t.desc0, nome:ch.descricao || a.nome || null, categoria:ch.categoria || a.categoria || t.c, subcategoria:ch.subcategoria || a.subcategoria || t.s, status:fora ? 'excluido' : 'valido', revisado_em:hojeBR() };
+  const ws = XLSX.utils.aoa_to_sheet([REV_H].concat(L.filter(x => x.chave !== t.chave).concat(n).map(x => REV_H.map(h => x[h] === undefined ? null : x[h])))); if (ED.wb.Sheets.revisados) ED.wb.Sheets.revisados = ws; else XLSX.utils.book_append_sheet(ED.wb, ws, 'revisados'); }
 function restore(copies){ copies.forEach(c => { const i = ED.rows.findIndex(r => r._id === c._id); if (i >= 0) ED.rows[i] = c; }); }
 
 /* ── lista ── */
@@ -1773,7 +1782,7 @@ function escolheCat(o){ const uso = new Map(), kk = (c, s) => c + '\u0001' + s; 
 function edTrocaCat(r, cat, sub, iguais, regra){ const alvo = [r].concat(iguais ? parecidos(r) : []), antes = snap(alvo), sh0 = sheetSnap(), ch = { categoria:cat, subcategoria:sub }; edEnsureCat(r.tipo, cat, sub); alvo.forEach(x => edApply(x, ch)); if (regra) edAddRule(r, cat, sub);
   edCommit(alvo.length > 1 ? `${alvo.length} lançamentos agora em ${catRot(cat, sub)[0]}.` : `Agora em ${catRot(cat, sub)[0]}.`, () => { restore(antes); sheetBack(sh0); }); }
 // compra que o banco ainda não confirmou não tem linha para mudar: a escolha vira regra, e já vale para as próximas parcelas
-function edCatPend(t, cat, sub){ const sh0 = sheetSnap(), f = ED.wb.Sheets.faturas_cartao, f0 = f && structuredClone(f), alvo = { tipo:t.t, descricao:t.desc }; edEnsureCat(t.t, cat, sub); edAddRule(alvo, cat, sub);
+function edCatPend(t, cat, sub){ const sh0 = sheetSnap(), f = ED.wb.Sheets.faturas_cartao, f0 = f && structuredClone(f), alvo = { tipo:t.t, descricao:t.desc0 || t.desc }; edEnsureCat(t.t, cat, sub); edAddRule(alvo, cat, sub); revGrava(t, { categoria:cat, subcategoria:sub });
   if (f) { const A = XLSX.utils.sheet_to_json(f, { header:1, raw:true, blankrows:true }), H = A[0] || [], d = H.indexOf('descricao'), c = H.indexOf('categoria'), k = sameKey(alvo); if (d >= 0 && c >= 0) A.forEach((l, i) => { if (i && l && l[d] && sameKey({ descricao:l[d] }) === k) f[XLSX.utils.encode_cell({ r:i, c })] = { t:'s', v:cat }; }); }
   edCommit(`Agora em ${catRot(cat, sub)[0]}.`, () => { sheetBack(sh0); if (f0) ED.wb.Sheets.faturas_cartao = f0; }); }
 // no formulário, um botão mostra a categoria escolhida; as duas listas antigas só aparecem para criar uma nova
@@ -1870,18 +1879,27 @@ PAGES.editar = { t:'Editar', fn:renderEditor };
 /* ═══════════════ CARTÕES PARA CLASSIFICAR (estilo Tinder) ═══════════════
    Duas filas, só de 2026 em diante:
    - Pendentes: lançamentos sem categoria (ou com subcategoria "A classificar");
-   - Revisar: o que aparece uma única vez, já com categoria, e você ainda não conferiu. O que se repete não precisa.
+   - Revisar: tudo que entrou desde NOVO_DESDE, na conta ou no cartão, até você conferir, mesmo já com categoria.
+     Do que é mais antigo, só o que aparece uma única vez. O que se repete não precisa.
    Arrastar para a direita (ou ✓) salva o que está no cartão e traz o próximo.
    Arrastar para a esquerda (ou ✕) deixa para depois: o cartão vai para o fim da fila
    e volta quando os outros acabarem. A ordem do "depois" fica guardada no aparelho. */
-const DK = { aba:'pend', draft:null, hist:[], front:null, ignoraClique:0 };
+const DK = { aba:'pend', draft:null, hist:[], front:null, ignoraClique:0, vistos:new Set() };
 const DK_FORA = ['A classificar', 'Pix sem Classificação', 'Cartões sem Detalhe'];
 const DK_SKIP = 'nv-dk-depois';
 const dkSkips = () => { try { return JSON.parse(localStorage.getItem(DK_SKIP) || '{}') || {}; } catch (e) { return {}; } };
 const dkSetSkip = (k, ts) => { try { const o = dkSkips(); if (ts) o[k] = ts; else delete o[k]; localStorage.setItem(DK_SKIP, JSON.stringify(o)); } catch (e) {} };
-const dkKey = r => r.id_transacao ? 'id:' + r.id_transacao : [edIso(r.data), edNum(r.valor), r.descricao_original || r.descricao, r.forma_pagamento].join('|');
+const dkKey = r => r._prov ? r._id : r.id_transacao ? 'id:' + r.id_transacao : [edIso(r.data), edNum(r.valor), r.descricao_original || r.descricao, r.forma_pagamento].join('|');
 const dkPend = r => edAno(r) && pend(r);
 const dkRev = r => edAno(r) && !excl(r) && !pend(r) && !r.editado_em;
+// novo: entrou depois desta data. Vale o dia da compra ou, se o banco demorou, o dia em que o robô viu pela primeira vez
+const NOVO_DESDE = '2026-12-26';
+const dkImp = r => { const m = /Open Finance \(Pluggy\) (\d\d)\/(\d\d)\/(\d{4})/.exec(r.ajuste_aplicado || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+const dkNovo = r => edIso(r.data) >= NOVO_DESDE || (r._prov ? r._prov.visto : /cart/i.test(r.forma_pagamento || '') ? '' : dkImp(r)) >= NOVO_DESDE;
+const dkSem = r => DK_FORA.includes(r.categoria) || !r.subcategoria || DK_FORA.includes(r.subcategoria);
+// compras do cartão que o banco ainda não confirmou, no formato de uma linha da planilha
+const dkProvs = () => TX.filter(t => t.prov && !t.rev && !DK.vistos.has(t.chave)).map(t => ({ _prov:t, _id:'prov|' + t.chave, data:t.iso, valor:t.v, tipo:t.t, descricao:t.desc0, descricao_original:null, categoria:t.c, subcategoria:t.s, forma_pagamento:t.fp, status:'valido' }));
+const dkNovos = () => ED.rows.filter(r => dkRev(r) && dkNovo(r)).concat(dkProvs().filter(r => dkNovo(r) && !dkSem(r)));
 const dkFiltro = () => DK.aba === 'pend' ? dkPend : dkRev;
 // quem recebeu ou pagou, sem data, parcela, documento e prefixo de maquininha: o mesmo lugar em extratos diferentes
 function dkNome(r){ let s = String(r.descricao_original || r.descricao || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*-?\s*parcela\s*\d+\s*\/\s*\d+/, '').trim();
@@ -1898,10 +1916,10 @@ function dkRepetidos(){ const ws = ED.wb && ED.wb.Sheets.regras_categoria;
   return r => r.categoria === 'Salário' || chaves(r).some(k => n.get(k) > 1); }
 function dkFila(aba){ const f = aba === 'pend' ? dkPend : dkRev, sk = dkSkips();
   const rep = aba === 'pend' ? null : dkRepetidos();
-  const rows = ED.rows.filter(r => f(r) && !(rep && rep(r))).sort((a, b) => (sk[dkKey(a)] || 0) - (sk[dkKey(b)] || 0) || edIso(b.data).localeCompare(edIso(a.data)) || Math.abs(edNum(b.valor) || 0) - Math.abs(edNum(a.valor) || 0));
+  const rows = ED.rows.filter(r => f(r) && !(rep && !dkNovo(r) && rep(r))).concat(dkProvs().filter(aba === 'pend' ? dkSem : r => dkNovo(r) && !dkSem(r))).sort((a, b) => (sk[dkKey(a)] || 0) - (sk[dkKey(b)] || 0) || edIso(b.data).localeCompare(edIso(a.data)) || Math.abs(edNum(b.valor) || 0) - Math.abs(edNum(a.valor) || 0));
   if (DK.front) { const i = rows.findIndex(r => dkKey(r) === DK.front); if (i > 0) rows.unshift(rows.splice(i, 1)[0]); }
   return rows; }
-const dkIguais = r => { const k = sameKey(r), f = dkFiltro(); return k ? ED.rows.filter(x => x !== r && f(x) && sameKey(x) === k) : []; };
+const dkIguais = r => { const k = sameKey(r), f = dkFiltro(); if (k && DK.aba === 'rev' && dkNovo(r)) return dkNovos().filter(x => x._id !== r._id && x.tipo === r.tipo && sameKey(x) === k); if (k && DK.aba === 'pend') return ED.rows.filter(f).concat(dkProvs().filter(dkSem)).filter(x => x._id !== r._id && sameKey(x) === k); return k ? ED.rows.filter(x => x !== r && f(x) && sameKey(x) === k) : []; };
 // categoria que você mais usou para a mesma descrição (em qualquer ano)
 function dkSugestao(r){ const k = sameKey(r), cnt = new Map(); if (!k) return null;
   ED.rows.forEach(x => { if (x === r || excl(x) || pend(x) || x.tipo !== r.tipo || !x.categoria || DK_FORA.includes(x.categoria) || sameKey(x) !== k) return;
@@ -1917,7 +1935,7 @@ function dkDraft(r){ const k = dkKey(r); if (DK.draft && DK.draft.k === k) retur
   const p = DK.aba === 'pend', s = p ? dkSugestao(r) : null, ig = dkIguais(r);
   const cat = s ? s.cat : (r.categoria && !DK_FORA.includes(r.categoria) ? r.categoria : ''), sub = s ? s.sub : (r.subcategoria && !DK_FORA.includes(r.subcategoria) ? r.subcategoria : '');
   DK.draft = { k, cat, sub, sug:!!s, desc:'', nao:false, regra:false, todasCats:false,
-    todos: ig.length > 0 && (p || ig.every(x => x.categoria === r.categoria && x.subcategoria === r.subcategoria)) };
+    todos: ig.length > 0 && !(!p && dkNovo(r)) && (p || ig.every(x => x.categoria === r.categoria && x.subcategoria === r.subcategoria)) };
   return DK.draft; }
 const dkBanco = fp => { const s = String(fp || '').replace(/^(conta|cart[aã]o de cr[eé]dito|cart[aã]o)\s*/i, '').trim(); return s || (/cart[aã]o de cr[eé]dito/i.test(fp || '') ? 'Nubank' : String(fp || '')); };
 const dkDia = iso => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? isoBR(iso) : d.toLocaleDateString('pt-BR', { weekday:'short', day:'2-digit', month:'2-digit' }).replace('.,', ','); };
@@ -1968,12 +1986,12 @@ function dkSalvar(){ const r = dkFila(DK.aba)[0]; if (!r) return; const d = dkDr
     if (d.desc.trim()) ch.descricao = d.desc.trim();
     if (d.cat && d.sub) { ch.categoria = d.cat; ch.subcategoria = d.sub; }
     ch.status = d.nao ? 'excluido' : 'valido';
-    const sh0 = sheetSnap(), before = snap(alvo), k = dkKey(r);
+    const sh0 = sheetSnap(), before = snap(alvo.filter(x => !x._prov)), provs = alvo.filter(x => x._prov).map(x => x._prov.chave), k = dkKey(r);
     if (ch.categoria) edEnsureCat(r.tipo, ch.categoria, ch.subcategoria);
-    alvo.forEach(x => edApply(x, ch));
+    alvo.forEach(x => { if (x._prov) { revGrava(x._prov, ch); DK.vistos.add(x._prov.chave); } else edApply(x, ch); });
     if (d.regra && ch.categoria) edAddRule(r, ch.categoria, ch.subcategoria);
     const skips = alvo.map(x => [dkKey(x), dkSkips()[dkKey(x)] || 0]); skips.forEach(([kk]) => dkSetSkip(kk, 0));
-    const undo = () => { if (undo.feito) return; undo.feito = true; restore(before); sheetBack(sh0); skips.forEach(([kk, ts]) => dkSetSkip(kk, ts)); DK.front = k; DK.draft = null; };
+    const undo = () => { if (undo.feito) return; undo.feito = true; restore(before); sheetBack(sh0); provs.forEach(c => { DK.vistos.delete(c); TX.forEach(t => { if (t.chave === c) t.rev = false; }); }); skips.forEach(([kk, ts]) => dkSetSkip(kk, ts)); DK.front = k; DK.draft = null; };
     DK.hist.push(() => { if (undo.feito) return false; undo(); ED.n = Math.max(0, ED.n - 1); edAtualiza(); edSaveDraft(); edToast('Desfeito.'); return true; });
     DK.draft = null; if (DK.front === k) DK.front = null;
     const msg = DK.aba === 'pend' ? (alvo.length > 1 ? `${alvo.length} lançamentos classificados.` : '') : (alvo.length > 1 ? `${alvo.length} lançamentos conferidos.` : '');
@@ -1989,7 +2007,7 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-dk]
   if (a === 'salvar') { dkSalvar(); return; }
   if (a === 'depois') { dkDepois(); return; }
   if (a === 'voltar') { dkVoltar(); return; }
-  if (a === 'mais') { const r = dkFila(DK.aba)[0]; if (r) edOpen('one', [r._id]); return; }
+  if (a === 'mais') { const r = dkFila(DK.aba)[0]; if (r && r._prov) abreFicha(r._prov); else if (r) edOpen('one', [r._id]); return; }
   if (!d) return;
   const r = dkFila(DK.aba)[0];
   if (a === 'cat' || a === 'sub' || a === 'todas') tqPasso();

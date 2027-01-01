@@ -96,7 +96,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .cru .br rect:not(.col){height:0!important;y:var(--h,176px)!important;transition:none}.cru .vl{fill-opacity:0!important}
 .defs{position:absolute;width:0;height:0}.gv0{stop-color:var(--vd0)}.gv1{stop-color:var(--vd1)}.gt0{stop-color:var(--tn0)}.gt1{stop-color:var(--tn1)}.ga0{stop-color:var(--az0)}.ga1{stop-color:var(--az1)}.gr0{stop-color:var(--ink);stop-opacity:.24}.gr1{stop-color:var(--ink);stop-opacity:0}.gc0{stop-color:var(--ink);stop-opacity:0}.gc1{stop-color:var(--ink);stop-opacity:.13}.gl0{stop-color:var(--ink);stop-opacity:.38}.gl1{stop-color:var(--ink)}
 .br .col{fill:url(#gCol);fill-opacity:0;transition:none}
-.br .e1,.verde .c1{fill:url(#gVerde)}.cor .c1{fill:var(--cor)}.gr .cx .c1,.gr .cx .pv{fill:url(#gAzul)}.gr .cx .c2{fill:url(#gTinta)}.gr .cx .pv{fill-opacity:.4}.br .e2{fill:url(#gVerde);fill-opacity:.35}.br .c2{fill:var(--meio)}.br .pv{fill:var(--copo)}.gr .sm .c2{fill:url(#gAzul)}.gr .sm .pv{fill:url(#gVerde)}
+.br .e1,.verde .c1{fill:url(#gVerde)}.cor .c1{fill:var(--cor)}.gr .cx .c1,.gr .cx .pv{fill:url(#gAzul)}.gr .cx .c2{fill:url(#gTinta)}.gr .cx .pv{fill-opacity:.4}.gr .anos .pv{fill:url(#gVerde);fill-opacity:.42}.rt.sb{fill:var(--bom);font-weight:600}.rt.sb.mau{fill:var(--mau)}#pAnoG{pointer-events:none}#pAnoN{margin:10px 0 0}#mRes .li-t small{white-space:normal;text-wrap:pretty}.br .e2{fill:url(#gVerde);fill-opacity:.35}.br .c2{fill:var(--meio)}.br .pv{fill:var(--copo)}
 .ex-g line{stroke:var(--fio)}.ex-g text{font-size:11.500px;fill:var(--ink3)}
 .fa{stroke:var(--bg);stroke-width:3.500}
 .rt{font-size:12px;font-weight:500;fill:var(--ink3);transition:fill .15s}
@@ -105,7 +105,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .tem .br rect:not(.col){fill-opacity:.26}.tem .br.on rect,.tem .br.on rect:not(.col){fill-opacity:1}.tem .br.on .e2:not(.col){fill-opacity:.35}.gr .cx.tem .br .pv{fill-opacity:.16}.gr .cx.tem .br.on .pv{fill-opacity:.7}.tem .br.on .rt{fill:var(--ink);font-weight:600}
 .mt{stroke:var(--ink3);stroke-width:1.500;stroke-dasharray:2 5}.mtt{font-size:12px;font-weight:600;fill:var(--ink2)}
 .ln{stroke-width:3.500;stroke-linejoin:round;stroke-dasharray:1}.ar{fill:url(#gArea)}.pf{fill:var(--ink);stroke:var(--bg);stroke-width:3}.tem .pf{opacity:0}
-.ln2{stroke:var(--vd);stroke-width:2.500;stroke-dasharray:1 6}.cru .ln2{stroke-opacity:0}.monta .ln2{transition:stroke-opacity .5s 1.1s}.cru .ln{stroke-dashoffset:1}.cru .ar{fill-opacity:0}.cru .pf{opacity:0}.monta .ln{transition:stroke-dashoffset 1.3s cubic-bezier(.4,.1,.2,1)}.monta .ar{transition:fill-opacity .7s .7s}.monta .pf{animation:pulsa .8s 1.2s backwards}@keyframes pulsa{0%{r:0}45%{r:9px}100%{r:5px}}
+.cru .ln{stroke-dashoffset:1}.cru .ar{fill-opacity:0}.cru .pf{opacity:0}.monta .ln{transition:stroke-dashoffset 1.3s cubic-bezier(.4,.1,.2,1)}.monta .ar{transition:fill-opacity .7s .7s}.monta .pf{animation:pulsa .8s 1.2s backwards}@keyframes pulsa{0%{r:0}45%{r:9px}100%{r:5px}}
 .hs{stroke:var(--ink3);stroke-width:1.500;opacity:0}.pn{fill:var(--ink);stroke:var(--bg);stroke-width:4;opacity:0}
 .tem .hs,.tem .pn{opacity:1}
 .folha .pn{stroke:var(--sup2)}
@@ -132,16 +132,9 @@ button.pc-l{background:var(--seg);color:var(--ink)}button.pc-l::before{content:'
 .lei{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:-6px 0 14px;font-size:15px;color:var(--ink2)}.lei>span:first-child:not(:only-child){margin-right:auto}.lei b{color:var(--ink);font-size:16px;letter-spacing:-.015em}.lei .sw{display:inline-block;margin-right:6px;height:12px;vertical-align:-1px}
 @media (max-width:380px){.lei{gap:2px 10px;font-size:14px;font-stretch:86%}.lei b{font-size:15px}}
 /* quatro números num painel só */
-/* simulação: número, três barras e duas alavancas */
-.sim-n{margin-top:-4px;font-size:clamp(34px,10vw,44px);font-weight:600;line-height:1.1;letter-spacing:-.04em}#pSimG{margin:18px 0 16px;pointer-events:none}.sim-k{font-size:14px}#mRes .li-t small{white-space:normal;text-wrap:pretty}
-.sim-e{flex-wrap:wrap;padding-bottom:12px}.sim-v{display:flex;align-items:baseline;gap:5px;padding:5px 12px;border-radius:12px;background:var(--seg);font-weight:600}.sim-v i{color:var(--ink2);font-weight:500}.sim-v input{width:5ch;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:right;letter-spacing:-.01em}.sim-v:focus-within{box-shadow:0 0 0 2px var(--ink)}
-.sim-r{position:relative;flex-basis:100%;height:60px}.sim-r input{position:absolute;inset:0 0 auto;width:100%;height:40px;margin:0;appearance:none;background:none;touch-action:pan-y;cursor:pointer}
-.sim-r input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--vd) calc(14px + (100% - 28px)*var(--p)),var(--copo) 0)}.sim-r input::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
-.sim-r input::-moz-range-track{height:8px;border-radius:4px;background:var(--copo)}.sim-r input::-moz-range-progress{height:8px;border-radius:4px;background:var(--vd)}.sim-r input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
-.sim-r button{position:absolute;top:34px;left:calc(14px + (100% - 28px)*var(--m));transform:translateX(-50%);padding:3px 9px;border-radius:9px;font-size:13px;color:var(--ink2)}.sim-r button::before{content:'';position:absolute;left:50%;top:-3px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--ink3)}.sim-r button[aria-pressed=false]{background:var(--seg);color:var(--ink);font-weight:600}
 .quad{display:grid;grid-template-columns:1fr 1fr;margin-top:18px}
 .qd{position:relative;padding:14px 16px;min-width:0}.qd:nth-child(even){border-left:1px solid var(--fio)}.qd:nth-child(n+3){border-top:1px solid var(--fio)}button.qd:active{background:var(--sup2)}
-.qd span{display:block;font-size:14px;color:var(--ink2)}.qd b{display:block;margin-top:2px;font-size:20px;letter-spacing:-.02em;font-stretch:92%;white-space:nowrap}.qd small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--ink2);text-wrap:balance}
+.qd>span{display:block;font-size:14px;color:var(--ink2)}.qd small .m{white-space:nowrap}.qd b{display:block;margin-top:2px;font-size:20px;letter-spacing:-.02em;font-stretch:92%;white-space:nowrap}.qd small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--ink2);text-wrap:balance}
 /* progresso da meta */
 .meta{margin-top:16px}.meta-b{height:18px;border-radius:7px;background:var(--copo);overflow:hidden}.meta-b i{display:block;height:100%;border-radius:7px 3px 3px 7px;background:var(--ink)}
 .meta-l{display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:16px;color:var(--ink2)}.meta-l b{color:var(--ink)}.meta-l .bom{color:var(--bom)}
@@ -170,7 +163,7 @@ button.li,.ed-row{transition:background .12s;cursor:pointer}button.li:active,.ed
 .tile{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c));color:#fff}
 .tile svg{width:21px;height:21px;stroke-width:1.900}.tile.ent{background:linear-gradient(160deg,var(--vd0),var(--vd1));color:#04140B}
 .faixa{display:flex;gap:2px;height:12px;margin-bottom:14px;border-radius:6px;overflow:hidden}.faixa i{flex:0 1 0;min-width:3px;height:100%}
-#cFaixa .leg{margin:4px 0 14px}#cFaixa .leg b{color:var(--ink)}.bloco>.seg,.bloco>div>.seg{margin-bottom:14px}#mTxSeg>.seg{margin-bottom:4px}#mEv .medidor+.painel{margin-top:14px}#aLin .quad{margin:18px 0 14px}#aLin>.bloco:first-child{margin:28px 0}#pRes .quad{margin-top:14px}#pLin{margin-top:34px}
+#cFaixa .leg{margin:4px 0 14px}#cFaixa .leg b{color:var(--ink)}.bloco>.seg,.bloco>div>.seg{margin-bottom:14px}#mTxSeg>.seg{margin-bottom:4px}#mEv .medidor+.painel{margin-top:14px}#aLin .quad{margin:18px 0 14px}#aLin>.bloco:first-child{margin:28px 0}#pRes .quad{margin-top:4px}#pLin{margin-top:34px}
 #cFaixa{margin-top:0}#cFaixa .legs{gap:8px 28px}#cFaixa .legs li{display:grid;grid-template-columns:auto 1fr;gap:0 7px;align-items:center}#cFaixa .legs b{grid-column:1/-1;font-size:16px}
 .legs{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2)}.legs li{display:flex;align-items:center;gap:7px}.legs i:not(.sw){width:9px;height:9px;border-radius:3px}.legs b{color:var(--ink)}
 .legs.solta{margin:14px 0 20px}
@@ -517,14 +510,11 @@ select option{background:var(--sup);color:var(--ink)}
     <div class="topo"><div class="tit"><h1>Projeção</h1></div>
       <section class="painel obra heroi" id="pHero" hidden><div class="ob-t"><h2></h2><p class="ob-u"></p><div class="hn"></div><p class="ob-l"></p></div><div class="ob-v" role="img"></div></section>
       <div class="num" id="pNum"></div><p class="leg" id="pLeg"></p></div>
-    <section class="bloco" id="pSim"><h2>Até onde dá para chegar</h2><div class="sim-n m" id="pSimN"></div><p class="leg" id="pSimL"></p>
-      <div class="gr" id="pSimG" aria-label="Quanto você tem hoje, quanto deve ter no ritmo atual e quanto teria com a simulação"></div>
-      <div class="painel lista">
-        <label class="li" id="pSimE"><span class="li-t"><b id="pSimEt"></b><small class="m" id="pSimEs"></small></span><input type="checkbox" class="chave" id="pSimEc"></label>
-        <div class="li sim-e"><span class="li-t"><b>Entradas por mês</b><small class="m" id="pSimIs"></small></span><label class="sim-v m"><i>R$</i><input id="pSimIn" type="text" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="Entradas por mês, em reais"></label>
-          <div class="sim-r"><input type="range" id="pSimR" step="50" aria-label="Entradas por mês"><button type="button" id="pSimM">média</button></div></div>
-      </div></section>
     <div id="pRes"></div>
+    <div class="col2" id="pAno" hidden>
+      <section class="bloco"><h2>Entradas por ano</h2><div class="lei" id="pAnoL"></div><div class="gr" id="pAnoG"></div><p class="nota" id="pAnoN"></p></section>
+      <section class="bloco"><h2 id="pCasoT"></h2><div class="lei" id="pCasoL"></div><div id="pCaso"></div></section>
+    </div>
     <div class="col2">
       <section class="bloco"><h2>Saldo mês a mês</h2><div class="lei" id="pGrL"></div><div class="gr" id="pGr" aria-label="Saldo previsto de cada mês"></div></section>
       <section class="bloco"><h2>Entradas e gastos previstos</h2><div class="lei" id="pEsL"></div><div class="gr" id="pEs" aria-label="Entradas e gastos previstos de cada mês"></div></section>
@@ -714,13 +704,21 @@ function parseBase(wb){
   const anoDoK = k => Math.floor(k / 100), FIM = Math.max(FIM0, anoDoK(addM(MA, 5)) * 100 + 12), PRAZO = PRAZO0 >= MA ? PRAZO0 : FIM;
   const inc = sh('meses_incompletos'), incOf = tp => inc.filter(r => r.tipo === tp).map(r => num(r.ano_mes));
   const incCartao = incOf('cartao'), incSal = incOf('salario');
-  // base da projeção: tudo o que entrou e tudo o que saiu nos dois últimos anos fechados (em 2027, são 2025 e 2026).
-  // Cada mês segue a média do mesmo mês nos dois anos: no ano inteiro a conta é a mesma da média simples, e 13º, férias e PLR caem na época certa
+  // gastos: a média dos dois últimos anos fechados (em 2027, são 2025 e 2026). Entradas: o último ano mais a média dos aumentos (ver INS, abaixo).
+  // Nos dois casos, cada mês segue o peso que o mesmo mês teve nesses dois anos, então 13º, férias e PLR caem na época certa
   const cyP = anoDoK(MA), ANOS = [cyP - 2, cyP - 1].filter(y => y >= DESDE && tx.some(t => t.y === y)), NA = ANOS.length || 1;
   const EV_META = num(P.meta_gastos_evitaveis), EV_M = Array.from({ length:12 }, (_, i) => sum(tx.filter(t => t.ev && t.m === i + 1 && ANOS.includes(t.y))) / NA), EV_BASE = sum(EV_M, v => v) / 12;
   const real = {}; tx.forEach(t => { const mp = real[t.l] || (real[t.l] = {}); mp[t.k] = (mp[t.k] || 0) + t.v; });
   const rv = (l, k) => (real[l] && real[l][k]) || 0;
-  const lines = Object.values(lineMeta), mediaMes = (l, m) => sum(ANOS, y => rv(l, y * 100 + m)) / NA, MED_IN = sum(tx.filter(t => t.t === 'Recebido' && ANOS.includes(t.y))) / NA / 12;
+  const lines = Object.values(lineMeta), mediaMes = (l, m) => sum(ANOS, y => rv(l, y * 100 + m)) / NA;
+  // entradas do ano: compara os três últimos anos fechados (em 2027: 2024, 2025 e 2026) e soma ao último a média dos aumentos.
+  // O que entrou uma vez só (venda do carro, rescisão) fica fora da comparação e da previsão: a planilha marca essas linhas com nao_projetar
+  const unica = new Set(lines.filter(L => L.tipo === 'Recebido' && L.met === 'nao_projetar').map(L => L.label)), entra = y => tx.filter(t => t.y === y && t.t === 'Recebido' && !unica.has(t.l));
+  const INS = [3, 2, 1].map(n => { const ts = entra(cyP - n); return { y:cyP - n, v:sum(ts), meses:new Set(ts.map(t => t.k)).size }; }).filter(a => a.meses > 10); // ano pela metade não serve de comparação
+  INS.forEach((a, i) => { const p = INS[i - 1]; a.g = p && p.y === a.y - 1 ? a.v / p.v - 1 : null; });
+  const gs = INS.map(a => a.g).filter(g => g != null), G_IN = gs.length ? sum(gs, g => g) / gs.length : 0, ult = INS.find(a => a.y === cyP - 1);
+  const baseIn = sum(ANOS, y => sum(entra(y))) / NA, IN_ANO = ult ? ult.v * (1 + G_IN) : baseIn, fatIn = y => baseIn ? IN_ANO / baseIn * (1 + G_IN) ** (y - cyP) : 1;
+  const UNICAS = [...unica].filter(l => INS.some(a => tx.some(t => t.y === a.y && t.l === l && t.t === 'Recebido')));
   // ── evolução de obra ──
   // A parcela cobra os juros do dinheiro que a Caixa já liberou, e a liberação acompanha a obra: por isso as duas andam juntas, quase em linha reta.
   //   1. o passado ensina quanto cada ponto de obra soma na parcela (reta entre os juros cobrados e o % médio da obra nos dias de cada parcela);
@@ -754,22 +752,23 @@ function parseBase(wb){
   const parc = range(MA, Math.max(fimObra, MA)).map(k => { const v = obra(k), e = etapaDe(k); return { k, pct:e ? e.p : 0, v, tipo:cob[k] != null ? 'emitida' : v >= TETO - .01 ? 'teto' : 'prevista' }; });
   const OBRA = { pct:agora ? agora.p : 0, d:agora ? agora.d : '', tipo:agora ? agora.tipo : '', plano:agora ? agora.plano : 0, porPonto:OB, base:OA, nCob:kCob.length, em:k => { const e = etapaDe(k); return e ? { p:e.p, tipo:e.tipo } : { p:0, tipo:'medida' }; },
     nome:String(P.apartamento_nome || '').trim(), unidade:String(P.apartamento_unidade || '').trim(), andares:num(P.apartamento_andares) || 0, saldo:num(P.saldo_devedor_caixa), saldoEm:toIso(P.saldo_devedor_data) || '' };
-  // projeção por linha. Entradas: todas, sem exceção. Gastos: todos, menos os que acabaram ou não se repetem (nao_projetar)
+  // projeção por linha; fica de fora o que acabou ou não se repete (nao_projetar)
   const months = range(MA, FIM), cy = anoDoK(MA), IPVA = num(P['ipva_' + cy]), projLines = lines.map(L => ({ label:L.label, tipo:L.tipo, cat:L.cat, met:L.met, vals:{} }));
   const esperado = { Gasto:0, Recebido:0 };
   months.forEach(k => { const fat = Math.floor(k / 100) > cy ? 1 + REAJ : 1;
-    projLines.forEach(L => { let v = 0; const fora = L.tipo === 'Gasto' && L.met === 'nao_projetar';
-      if (L.tipo === 'Recebido') v = mediaMes(L.label, k % 100);
+    projLines.forEach(L => { let v = 0; const fora = L.met === 'nao_projetar';
+      if (fora) v = 0;
+      else if (L.tipo === 'Recebido') v = mediaMes(L.label, k % 100) * fatIn(anoDoK(k));
       else if (L.met === 'mesmo_mes_ano_anterior') { v = rv(L.label, k - 100 < MA ? k - 100 : k - 200) * fat;
         // IPVA informado para o ano (parâmetro ipva_AAAA): vale no lugar do valor do ano anterior, e de janeiro a maio fica no mês atual só o que faltar pagar
         if (IPVA != null && anoDoK(k) === cy && k % 100 <= 5) v = k === MA ? Math.max(0, IPVA - sum(range(cy * 100 + 1, MA).slice(0, -1), q => rv(L.label, q))) : 0; }
       else if (L.met === 'cronograma_caixa') v = obra(k);
-      else if (!fora) v = mediaMes(L.label, k % 100) * fat;
+      else v = mediaMes(L.label, k % 100) * fat;
       if (!fora && k === MA) { esperado[L.tipo] += v; v = Math.max(0, v - rv(L.label, k)); }
       L.vals[k] = fora ? 0 : v; }); });
   // mês em andamento: o que falta é o esperado do mês inteiro menos tudo o que já entrou (ou saiu), e não linha a linha.
   // Assim uma entrada que veio com outro nome (rescisão no lugar de 13º e férias) não é somada duas vezes.
-  const naoProj = new Set(lines.filter(L => L.tipo === 'Gasto' && L.met === 'nao_projetar').map(L => L.label));
+  const naoProj = new Set(lines.filter(L => L.met === 'nao_projetar').map(L => L.label));
   ['Gasto', 'Recebido'].forEach(tp => { const Ls = projLines.filter(L => L.tipo === tp), resto = sum(Ls, L => L.vals[MA] || 0), ja = sum(tx.filter(t => t.k === MA && t.t === tp && !naoProj.has(t.l)));
     const alvo = Math.max(0, esperado[tp] - ja); if (resto > alvo) Ls.forEach(L => { L.vals[MA] = resto ? L.vals[MA] * alvo / resto : 0; }); });
   const FATPEND = FATP || 0; // faturas já fechadas e ainda não pagas
@@ -801,7 +800,7 @@ function parseBase(wb){
   const metaK = months.find(k => saldoP[k] >= META);
   const incomp = {}; incCartao.forEach(k => { incomp[k] = 'compras do cartão não lançadas'; }); incSal.forEach(k => { incomp[k] = incomp[k] ? incomp[k] + ' e salário incompleto no extrato' : 'salário incompleto no extrato'; });
   return { PERFIL:{ nome:String(P.perfil_nome || '').trim(), foto:/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(String(P.perfil_foto || '')) ? P.perfil_foto : '' }, PROV, tx, dups, excl, auto, rendTx, MESATUAL:MA, TRI0:addM(Math.max(...tx.map(t => t.k)), -2), TRI1:Math.max(...tx.map(t => t.k)), DIA, FIM, mensal, projLines, projTot:{ 'Rendimento dos cofrinhos':rend }, cron, parc, incomp, incCartao,
-    ANOS, MED_IN, IPVA, EV_META, EV_M, EV_BASE, EV_CATS, SALDO, CONTAS, CALC_RAW, SALDO_INI, SALDO_PRE, INI, REND_TOT, REND12, TAXA, META, PRAZO, TETO, SEGTAX, FATPEND, OBRA, DATASALDO:dataSaldo, META_MES:metaK || 999999, dataSaldo,
+    ANOS, INS, G_IN, IN_ANO, UNICAS, IPVA, EV_META, EV_M, EV_BASE, EV_CATS, SALDO, CONTAS, CALC_RAW, SALDO_INI, SALDO_PRE, INI, REND_TOT, REND12, TAXA, META, PRAZO, TETO, SEGTAX, FATPEND, OBRA, DATASALDO:dataSaldo, META_MES:metaK || 999999, dataSaldo,
     aClassificar:tx.filter(t => t.c === 'A classificar').length, OF:(() => { const contas = opt('open_finance_contas'), inv = opt('open_finance_investimentos'), logos = {}; [...contas, ...inv].forEach(r => { if (r.logo && r.banco) logos[r.banco] = r.logo; }); return { contas, inv, logos, fat:opt('faturas_cartao') }; })() };
 }
 
@@ -988,16 +987,16 @@ const EIXO = 38; let GC = 0;
    A coluna inteira do mês responde ao toque, não importa em qual barra o dedo cai.
    Com até quatro meses, as barras são largas e todas mostram o valor. */
 function barras(el, itens, o = {}){ if (!el) return; const W = el.clientWidth; if (!W) { el._pend = () => barras(el, itens, o); return; } el._pend = null; el._ult = () => barras(el, itens, o);
-  const cel = innerWidth < 900, H = Math.round((o.h || 176) * (cel ? 1.18 : 1)), ph = 24, n = itens.length, par = itens.some(d => d.e != null), X0 = cel ? 36 : EIXO, passo = (W - X0) / n, largo = n <= 4, meio = largo ? 4 : cel ? .5 : 1,
+  const cel = innerWidth < 900, H = Math.round((o.h || 176) * (cel ? 1.18 : 1)), duas = itens.some(d => d.sub), ph = duas ? 42 : 24, n = itens.length, par = itens.some(d => d.e != null), X0 = cel ? 36 : EIXO, passo = (W - X0) / n, largo = n <= 4, meio = largo ? 4 : cel ? .5 : 1,
     // no celular as barras são mais grossas, para caber o dedo
     bw = largo ? (par ? Math.min(cel ? 38 : 46, (passo - 30) / 2) : Math.min(cel ? 66 : 78, passo * .6)) : par ? Math.max(2, Math.min(13, (passo - (cel ? 6.5 : 9)) / 2)) : Math.max(2, Math.min(o.max || (cel ? 28 : 24), passo * (cel ? (n > 24 ? .8 : .76) : n > 24 ? .7 : .62))), rx = Math.min(largo ? 11 : 8, bw / 2.4), fino = bw < 9;
   const alt = d => Math.max((d.e || 0) + (d.ep || 0), (d.v || 0) + (d.v2 || 0) + (d.prev || 0)); let top = Math.max(o.meta || 0, ...itens.map(alt), 1);
   // poucos meses muito acima do resto esmagariam os outros: ficam cortados, com uma falha na barra, e o número grande mostra o valor
   if (o.corta) { const vs = itens.map(alt).filter(v => v > 0).sort((a, b) => a - b), q = vs[Math.floor(vs.length * .85)] || top; if (top > q * 2.6) top = q * 1.7; }
-  const HU = H - ((par || fino) && !largo ? 8 : 20), y = v => Math.min(HU, v / top * HU), sel = o.sel == null ? -1 : itens.findIndex(d => d.k === o.sel), chave = n + (par ? 'p' : 's') + (o.serie || '') + (o.cor || '');
+  const HU = H - ((par || fino) && !largo ? 8 : 20), y = v => Math.min(HU, v / top * HU), sel = o.sel == null ? -1 : itens.findIndex(d => d.k === o.sel), chave = n + (par ? 'p' : 's') + (o.serie || '') + (o.cor || '') + (duas ? 'd' : '');
   let svg = el.querySelector('svg'); if (!svg || svg.dataset.n !== chave) { el.innerHTML = ''; svg = sv('svg', { 'data-n':chave, 'aria-hidden':'true' }, el); sv('g', { class:'ex-g' }, svg); if (o.cor) { const id = 'gc' + (++GC); svg.insertAdjacentHTML('afterbegin', `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,${o.cor} 72%,#fff)"/><stop offset="1" style="stop-color:${o.cor}"/></linearGradient></defs>`); svg.style.setProperty('--cor', `url(#${id})`); svg.style.setProperty('--luz', o.cor); } const G = sv('g', { class:'brs' }, svg);
-    itens.forEach((d, i) => { const g = sv('g', { class:'br' }, G); g.style.setProperty('--i', i); ['col', 'e1', 'e2', 'c1', 'c2', 'pv'].forEach(c => sv('rect', { class:c }, g)); if (o.corta) sv('path', { class:'fa' }, g); sv('text', { class:'rt' }, g); sv('text', { class:'vl' }, g); if (par) sv('text', { class:'vl ve' }, g); }); if (o.meta) { sv('line', { class:'mt' }, svg); if (o.metaTxt) sv('text', { class:'mtt' }, svg); } cresce(el); }
-  svg.setAttribute('viewBox', `0 0 ${W} ${H + ph}`); svg.setAttribute('width', W); svg.setAttribute('height', H + ph); svg.style.setProperty('--h', H + 'px'); svg.classList.toggle('verde', !!o.verde); svg.classList.toggle('cx', o.tom === 'cx'); svg.classList.toggle('sm', o.tom === 'sm'); svg.classList.toggle('cor', !!o.cor); svg.classList.toggle('largo', largo); const pico = par || fino ? -1 : itens.reduce((m, d, i) => alt(d) > (m < 0 ? 0 : alt(itens[m])) ? i : m, -1);
+    itens.forEach((d, i) => { const g = sv('g', { class:'br' }, G); g.style.setProperty('--i', i); ['col', 'e1', 'e2', 'c1', 'c2', 'pv'].forEach(c => sv('rect', { class:c }, g)); if (o.corta) sv('path', { class:'fa' }, g); sv('text', { class:'rt' }, g); if (duas) sv('text', { class:'rt sb' }, g); sv('text', { class:'vl' }, g); if (par) sv('text', { class:'vl ve' }, g); }); if (o.meta) sv('line', { class:'mt' }, svg); cresce(el); }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H + ph}`); svg.setAttribute('width', W); svg.setAttribute('height', H + ph); svg.style.setProperty('--h', H + 'px'); svg.classList.toggle('verde', !!o.verde); svg.classList.toggle('cx', o.tom === 'cx'); svg.classList.toggle('anos', o.tom === 'anos'); svg.classList.toggle('cor', !!o.cor); svg.classList.toggle('largo', largo); const pico = par || fino ? -1 : itens.reduce((m, d, i) => alt(d) > (m < 0 ? 0 : alt(itens[m])) ? i : m, -1);
   // sem nenhum valor no período não há régua: só os meses
   svg.querySelector('.ex-g').innerHTML = (o.meta || itens.some(d => alt(d) > 0) ? guias(0, top) : []).filter(v => y(v) > 14).map(v => `<line x1="${X0}" x2="${W}" y1="${H - y(v)}" y2="${H - y(v)}"/><text x="0" y="${H - y(v) + 4}">${curto(v)}</text>`).join('');
   const cx = i => X0 + passo * i + passo / 2, bs = [...svg.querySelector('.brs').children];
@@ -1009,28 +1008,28 @@ function barras(el, itens, o = {}){ if (!el) return; const W = el.clientWidth; i
     const he = y(d.e || 0); rect(q('e1'), xe, H, he, d.e > 0); rect(q('e2'), xe, H - (he ? he + 1.5 : 0), y(d.ep || 0) - (he ? 1.5 : 0), d.ep > 0);
     rect(q('c1'), x, H, h1, d.v > 0); rect(q('c2'), x, H - (h1 && h2 ? h1 + 1.5 : h1), h2, d.v2 > 0);
     const base = h1 + h2 ? h1 + h2 + 1.5 : 0; rect(q('pv'), x, H - base, y(d.prev || 0) - (base ? 1.5 : 0), d.prev > 0);
-    const t = q('rt'); t.textContent = d.lab || ''; t.setAttribute('x', d.labIni ? Math.max(X0, cx(i) - bw / 2) : cx(i)); t.setAttribute('text-anchor', d.labIni ? (cx(i) + 30 > W ? 'end' : 'start') : 'middle'); if (d.labIni && cx(i) + 30 > W) t.setAttribute('x', W); else if (cel && !d.labIni && (d.lab || '').length > 4 && cx(i) + 21 > W) { t.setAttribute('x', W); t.setAttribute('text-anchor', 'end'); } t.setAttribute('y', H + 17);
+    const t = q('rt'); t.textContent = d.lab || ''; t.setAttribute('x', d.labIni ? Math.max(X0, cx(i) - bw / 2) : cx(i)); t.setAttribute('text-anchor', d.labIni ? (cx(i) + 30 > W ? 'end' : 'start') : 'middle'); if (d.labIni && cx(i) + 30 > W) t.setAttribute('x', W); else if (cel && !d.labIni && (d.lab || '').length > 4 && cx(i) + 21 > W) { t.setAttribute('x', W); t.setAttribute('text-anchor', 'end'); } t.setAttribute('y', H + 17); if (duas) { const s2 = q('sb'); s2.textContent = d.sub || ''; s2.setAttribute('x', cx(i)); s2.setAttribute('text-anchor', 'middle'); s2.setAttribute('y', H + 34); s2.classList.toggle('mau', /^-/.test(d.sub || '')); }
     // valor em cima da barra: na escolhida e, sem escolha, na maior de todas
-    const vl = q('vl'); vl.textContent = (par && !largo) || fino || !alt(d) ? '' : (o.inteiro ? fmt0 : curto)(par ? d.v || 0 : alt(d)); vl.setAttribute('text-anchor', cx(i) > W - 24 ? 'end' : 'middle'); vl.setAttribute('x', cx(i) > W - 24 ? W : par ? x + bw / 2 : cx(i)); vl.setAttribute('y', H - (par ? h1 : y(alt(d))) - 8);
+    const vl = q('vl'); vl.textContent = (par && !largo) || fino || !alt(d) ? '' : curto(par ? d.v || 0 : alt(d)); vl.setAttribute('text-anchor', cx(i) > W - 24 ? 'end' : 'middle'); vl.setAttribute('x', cx(i) > W - 24 ? W : par ? x + bw / 2 : cx(i)); vl.setAttribute('y', H - (par ? h1 : y(alt(d))) - 8);
     if (par) { const ve = q('ve'); ve.textContent = largo && d.e ? curto(d.e) : ''; ve.setAttribute('text-anchor', 'middle'); ve.setAttribute('x', xe + bw / 2); ve.setAttribute('y', H - he - 8); if (!d.v) vl.textContent = ''; } g.classList.toggle('pico', i === pico); });
-  if (o.meta) { const l = svg.querySelector('.mt'), ym = H - y(o.meta); l.setAttribute('x1', X0); l.setAttribute('x2', W); l.setAttribute('y1', ym); l.setAttribute('y2', ym); if (o.metaTxt) { const t = svg.querySelector('.mtt'); t.textContent = o.metaTxt; t.setAttribute('x', X0 + passo); t.setAttribute('text-anchor', 'middle'); t.setAttribute('y', ym + 16); } // no vão entre a primeira e a segunda barra
-   }
+  if (o.meta) { const l = svg.querySelector('.mt'), ym = H - y(o.meta); l.setAttribute('x1', X0); l.setAttribute('x2', W); l.setAttribute('y1', ym); l.setAttribute('y2', ym); }
+  if (o.fixo) { el.setAttribute('role', 'img'); return; } // só para ver, sem toque
   const pinta = i => { svg.classList.toggle('tem', i >= 0); bs.forEach((g, j) => g.classList.toggle('on', j === i)); el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', i >= 0 ? itens[i].txt || itens[i].lab || '' : o.txt || ''); };
   pinta(sel); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', n - 1); el.classList.add('regua');
   regua(el, { n, sel, duplo:o.duplo && (i => o.duplo(itens[i])), limpa:o.limpa, fora:x => x < X0 - 4, mesmo:(i, x) => sel >= 0 && (i === sel || Math.abs(x - cx(sel)) <= 10), at:x => Math.max(0, Math.min(n - 1, Math.floor((x - X0) / passo))), move:i => { pinta(i); o.ver && o.ver(itens[i]); }, leave:() => { pinta(sel); o.ver && o.ver(sel >= 0 ? itens[sel] : null); },
     end:i => { pinta(i); return o.pega && o.pega(itens[i]); } }); }
 
-/* linha com meta: o ponto escolhido ganha uma haste. Com "b", uma segunda linha tracejada mostra o outro cenário */
+/* linha com meta: o ponto escolhido ganha uma haste */
 function linha(el, pts, o = {}){ if (!el) return; const W = el.clientWidth; if (!W) { el._pend = () => linha(el, pts, o); return; } el._pend = null; el._ult = () => linha(el, pts, o);
-  const H = o.h || 190, ph = 24, n = pts.length, vs = pts.map(p => p.v), v2 = o.b || [], mn = Math.min(...vs, ...v2, o.meta || Infinity), mx = Math.max(...vs, ...v2, o.meta || 0), fo = (mx - mn || 1) * .12, a = mn - fo, b = mx + fo, L = EIXO + 6, R = 8, x = i => L + i * (W - L - R) / Math.max(1, n - 1), y = v => 8 + (b - v) / (b - a) * (H - 16);
+  const H = o.h || 190, ph = 24, n = pts.length, vs = pts.map(p => p.v), mn = Math.min(...vs, o.meta || Infinity), mx = Math.max(...vs, o.meta || 0), fo = (mx - mn || 1) * .12, a = mn - fo, b = mx + fo, L = EIXO + 6, R = 8, x = i => L + i * (W - L - R) / Math.max(1, n - 1), y = v => 8 + (b - v) / (b - a) * (H - 16);
   // curva monotônica: passa pelos pontos sem inventar picos entre eles
-  const dx = (W - L - R) / Math.max(1, n - 1), curva = q => { const m = q.map((_, i) => i === 0 || i === n - 1 ? 0 : (() => { const s0 = y(q[i]) - y(q[i - 1]), s1 = y(q[i + 1]) - y(q[i]); return s0 * s1 <= 0 ? 0 : 2 * s0 * s1 / (s0 + s1); })());
-    let d = `M${x(0)} ${y(q[0])}`; for (let i = 1; i < n; i++) d += ` C${x(i - 1) + dx / 3} ${y(q[i - 1]) + m[i - 1] / 3} ${x(i) - dx / 3} ${y(q[i]) - m[i] / 3} ${x(i)} ${y(q[i])}`; return d; }, d = curva(vs);
+  const dx = (W - L - R) / Math.max(1, n - 1), m = vs.map((_, i) => i === 0 || i === n - 1 ? 0 : (() => { const s0 = y(vs[i]) - y(vs[i - 1]), s1 = y(vs[i + 1]) - y(vs[i]); return s0 * s1 <= 0 ? 0 : 2 * s0 * s1 / (s0 + s1); })());
+  let d = `M${x(0)} ${y(vs[0])}`; for (let i = 1; i < n; i++) d += ` C${x(i - 1) + dx / 3} ${y(vs[i - 1]) + m[i - 1] / 3} ${x(i) - dx / 3} ${y(vs[i]) - m[i] / 3} ${x(i)} ${y(vs[i])}`;
   const sel = o.sel == null ? -1 : pts.findIndex(p => p.k === o.sel);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H + ph}" width="${W}" height="${H + ph}" aria-hidden="true">${o.meta ? `<line class="mt" x1="${EIXO}" x2="${W}" y1="${y(o.meta)}" y2="${y(o.meta)}"/><text class="mtt" x="${EIXO + 4}" y="${y(o.meta) - 8}">${esc(o.metaTxt || '')}</text>` : ''}
     <g class="ex-g">${guias(a, b).filter(v => v !== o.meta).map(v => `<line x1="${EIXO}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v) + 4}">${curto(v)}</text>`).join('')}${o.meta ? `<text x="0" y="${y(o.meta) + 4}">${curto(o.meta)}</text>` : ''}</g>
     <defs><linearGradient id="gl${GC + 1}" gradientUnits="userSpaceOnUse" x1="${L}" y1="0" x2="${W - R}" y2="0"><stop offset="0" class="gl0"/><stop offset=".55" class="gl1"/></linearGradient></defs>
-    <path class="ar" d="${d}L${x(n - 1)} ${H}L${x(0)} ${H}Z"/>${v2.length ? `<path class="ln2" d="${curva(v2)}"/>` : ''}<path class="ln" d="${d}" pathLength="1" stroke="url(#gl${++GC})"/><line class="hs" y1="4" y2="${H}"/><circle class="pf" r="5" cx="${x(n - 1)}" cy="${y(vs[n - 1])}"/><circle class="pn" r="6.5"/><text class="vl"></text>
+    <path class="ar" d="${d}L${x(n - 1)} ${H}L${x(0)} ${H}Z"/><path class="ln" d="${d}" pathLength="1" stroke="url(#gl${++GC})"/><line class="hs" y1="4" y2="${H}"/><circle class="pf" r="5" cx="${x(n - 1)}" cy="${y(vs[n - 1])}"/><circle class="pn" r="6.5"/><text class="vl"></text>
     ${pts.map((p, i) => p.lab ? `<text class="rt" x="${x(i)}" y="${H + 18}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(p.lab)}</text>` : '').join('')}</svg>`;
   const hs = el.querySelector('.hs'), pn = el.querySelector('.pn'), vl = el.querySelector('.vl'), svg = el.firstElementChild; if (!el.dataset.ja) { el.dataset.ja = '1'; cresce(el); }
   const pinta = i => { const j = i < 0 ? 0 : i; svg.classList.toggle('tem', i >= 0); hs.setAttribute('x1', x(j)); hs.setAttribute('x2', x(j)); pn.setAttribute('cx', x(j)); pn.setAttribute('cy', y(vs[j])); vl.textContent = i < 0 ? '' : curto(vs[j]); vl.setAttribute('x', Math.max(L + 20, Math.min(W - 24, x(j)))); vl.setAttribute('y', Math.max(12, y(vs[j]) - 16)); vl.setAttribute('text-anchor', 'middle'); el.setAttribute('aria-valuenow', j); el.setAttribute('aria-valuetext', pts[j].txt || ''); };
@@ -1445,58 +1444,56 @@ function renderCartao(){ const y = STATE.year, m = STATE.month, rows = TX.filter
 
 /* ═══════════════ PROJEÇÃO ═══════════════ */
 let PJK = null;
-/* simulação: a mesma conta da projeção com duas alavancas, os evitáveis na meta e outra entrada por mês. Sem nenhuma, dá exatamente o saldo previsto */
-// não fica guardada: ao reabrir o app, a conta parte sempre da média, para um teste antigo não passar por previsão
-const SIM = { ev:true, ent:null };
 const mesesP = () => Object.keys(X.mensal).map(Number).filter(k => k >= X.MESATUAL && M_(k).saldo != null).sort((a, b) => a - b), kFim = () => X.PRAZO === X.MESATUAL ? X.FIM : X.PRAZO;
+// quanto o resto do ano muda se, em vez do previsto, entrar o mesmo que em outro ano (ent)
+const fEnt = (ent, k) => ent == null || !X.IN_ANO ? 1 : ent / (X.IN_ANO * (1 + X.G_IN) ** (Math.floor(k / 100) - curY()));
+// a mesma conta da projeção com outra entrada no ano (ent) ou com os evitáveis na meta (ev). Sem nenhum dos dois, dá exatamente o saldo previsto
 function cenario(s = {}){ const o = {}; let q = X.SALDO;
-  mesesP().forEach(k => { const m = M_(k), at = k === X.MESATUAL, dm = new Date(Math.floor(k / 100), k % 100, 0).getDate(), ja = at ? sum(TX.filter(t => t.ev && t.k === k)) : 0;
-    // no mês em andamento, conta só o que ainda dá para economizar e a parte do mês que falta
-    const poupa = s.ev && X.EV_META != null ? Math.max(0, Math.max(0, X.EV_M[k % 100 - 1] - ja) - Math.max(0, X.EV_META - ja)) : 0, mais = s.ent == null ? 0 : (s.ent - X.MED_IN) * (at ? (dm - Math.min(X.DIA, dm) + 1) / dm : 1);
-    q += (at ? 0 : q * X.TAXA) + Math.max(0, m.pIn + mais) - Math.max(0, m.pOut - poupa) - (at ? X.PROV : 0); o[k] = q; });
+  mesesP().forEach(k => { const m = M_(k), at = k === X.MESATUAL, ja = at ? sum(TX.filter(t => t.ev && t.k === k)) : 0;
+    // no mês em andamento, conta só o que ainda dá para economizar
+    const poupa = s.ev && X.EV_META != null ? Math.max(0, Math.max(0, X.EV_M[k % 100 - 1] - ja) - Math.max(0, X.EV_META - ja)) : 0;
+    q += (at ? 0 : q * X.TAXA) + m.pIn * fEnt(s.ent, k) - Math.max(0, m.pOut - poupa) - (at ? X.PROV : 0); o[k] = q; });
   return o; }
-const simOn = () => (SIM.ev && X.EV_META != null) || SIM.ent != null, ganho = v => `${v < -0.5 ? '-' : '+'}${fmt0(Math.abs(v))}`;
-function pintaSim(){ const kF = kFim(), fim = s => cenario(s)[kF], vb = fim(), vs = fim(SIM), ini = X.SALDO, mi = Math.floor(X.MED_IN * .5 / 500) * 500, ma = Math.ceil(X.MED_IN * 2 / 500) * 500, ent = SIM.ent == null ? X.MED_IN : SIM.ent, p = v => Math.max(0, Math.min(100, (v - mi) / (ma - mi) * 100));
-  $('pSimN').textContent = fmt0(vs); $('pSimL').innerHTML = `em ${M_PT[kF % 100]} de ${Math.floor(kF / 100)}, <span class="m">${fmt0(Math.abs(vs - X.META))}</span> ${vs >= X.META ? 'acima' : 'abaixo'} da meta`;
-  barras($('pSimG'), [{ k:1, lab:'hoje', v:ini }, { k:2, lab:'no ritmo atual', v:Math.min(ini, vb), v2:Math.max(0, vb - ini) }, { k:3, lab:'na simulação', v:Math.min(ini, vs), v2:Math.max(0, Math.min(vb, vs) - ini), prev:Math.max(0, vs - Math.max(vb, ini)) }], { h:150, tom:'sm', inteiro:true, meta:X.META, metaTxt:'meta' });
-  $('pSimE').hidden = X.EV_META == null; if (X.EV_META != null) { const g = fim({ ev:true, ent:SIM.ent }) - fim({ ent:SIM.ent }); $('pSimEt').textContent = `Evitáveis em ${fmt0(X.EV_META)} por mês`; $('pSimEs').innerHTML = `${SIM.ev ? `<span class="bom">${ganho(g)}</span>, a` : 'a'} média é ${fmt0(X.EV_BASE)}`; $('pSimEc').checked = SIM.ev; }
-  const dif = SIM.ent == null ? 0 : vs - fim({ ev:SIM.ev }); $('pSimIs').textContent = SIM.ent == null ? `média de ${X.ANOS.join(' e ')}` : `${ganho(dif)} até ${kLabel(kF)}`; $('pSimIs').className = 'm' + (SIM.ent == null ? '' : dif < -0.5 ? ' mau' : ' bom');
-  const r = $('pSimR'), c = $('pSimIn'); r.min = mi; r.max = ma; if (document.activeElement !== r || SIM.ent == null) r.value = ent; if (document.activeElement !== c) c.value = Math.round(ent).toLocaleString('pt-BR'); r.parentNode.style.setProperty('--p', p(ent) / 100); r.parentNode.style.setProperty('--m', p(X.MED_IN) / 100); $('pSimM').setAttribute('aria-pressed', String(SIM.ent == null)); }
-function simMuda(){ cancelAnimationFrame(simMuda.r); simMuda.r = requestAnimationFrame(() => { pintaSim(); if (simMuda.linha) simMuda.linha(); }); }
-$('pSimEc').addEventListener('change', e => { SIM.ev = e.target.checked; tqToque(); simMuda(); });
-// perto da média, o controle encaixa nela
-$('pSimR').addEventListener('input', e => { const v = +e.target.value, a = SIM.ent; SIM.ent = Math.abs(v - X.MED_IN) < 90 ? null : v; if (a !== SIM.ent && (a == null || SIM.ent == null)) tqPasso(); simMuda(); }); $('pSimR').addEventListener('change', () => simMuda());
-$('pSimIn').addEventListener('input', e => { const v = +e.target.value.replace(/\D/g, ''); SIM.ent = v || null; simMuda(); }); $('pSimIn').addEventListener('focus', e => e.target.select()); $('pSimIn').addEventListener('blur', () => simMuda()); $('pSimIn').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('pSimM').addEventListener('click', () => { SIM.ent = null; tqToque(); simMuda(); });
+const junta = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l.join(''), pctS = v => (v >= 0 ? '+' : '-') + pct(Math.abs(v) * 100);
+/* entradas por ano: os três últimos anos, o aumento de um para o outro e o ano atual com a média dos aumentos; ao lado, dezembro se entrasse o mesmo que em cada ano */
+function renderAno(){ const ok = X.INS.length > 1; $('pAno').hidden = !ok; if (!ok) return;
+  const cy = curY(), kF = kFim(), YF = Math.floor(kF / 100), un = new Set(X.projLines.filter(L => L.tipo === 'Recebido' && L.met === 'nao_projetar').map(L => L.label)), entrou = y => sum(TX.filter(t => t.y === y && t.t === 'Recebido' && !un.has(t.l))), resta = (y, ent) => sum(mesesP().filter(k => Math.floor(k / 100) === y), k => M_(k).pIn * fEnt(ent, k)), ja = entrou(cy), falta = resta(cy), ano = ja + falta, ult = X.INS[X.INS.length - 1];
+  $('pAnoL').innerHTML = `<span>previsto para ${cy}</span><b class="m">${fmt0(ano)}</b>`;
+  const itens = X.INS.map(a => ({ k:a.y, lab:String(a.y), sub:a.g == null ? '' : pctS(a.g), v:a.v })).concat({ k:cy, lab:String(cy), sub:pctS(ano / ult.v - 1), v:ja, prev:falta });
+  barras($('pAnoG'), itens, { h:140, verde:true, tom:'anos', fixo:true }); $('pAnoG').setAttribute('aria-label', itens.map(d => `${d.lab}: ${fmt0(d.v + (d.prev || 0))}${d.sub ? `, ${d.sub}` : ''}`).join('; '));
+  $('pAnoN').textContent = `A previsão usa a média dos aumentos.${X.UNICAS.length ? ` ${cap(junta(X.UNICAS.map(l => l.charAt(0).toLowerCase() + l.slice(1))))} não entram, porque não se repetem.` : ''}`;
+  $('pCasoT').textContent = `${cap(M_PT[kF % 100])} de ${Math.floor(kF / 100)} em cada caso`; $('pCasoL').textContent = `saldo e quanto passa da meta de ${fmt0(X.META)}`;
+  $('pCaso').innerHTML = painel(X.INS.slice(-2).map(a => [`Recebendo como em ${a.y}`, a.v]).concat([['Com a média dos aumentos']]).map(([t, v]) => { const q = cenario({ ent:v })[kF], d = q - X.META; return li({ t, s:`${fmt0(entrou(YF) + resta(YF, v))} no ano`, v:fmt0(q), vs:`<span class="${d < 0 ? 'mau' : 'bom'}">${sinal(d)}</span>` }); })); }
 function renderProj(){ const ks = mesesP(), pts = [{ k:0, v:X.SALDO, lab:'hoje', txt:`hoje, ${fmt0(X.SALDO)}` }].concat(ks.map((k, i) => ({ k, v:M_(k).saldo, lab:i === ks.length - 1 || k % 100 === 6 ? kShort(k) : '', txt:`${kLabel(k)}, ${fmt0(M_(k).saldo)}` })));
   if (PJK && !ks.includes(PJK)) PJK = null;
-  const sp = M_(X.PRAZO).saldo != null ? M_(X.PRAZO).saldo : M_(X.FIM).saldo, hit = X.META_MES < 999999 ? X.META_MES : 0, nm = (Math.floor(X.PRAZO / 100) - curY()) * 12 + X.PRAZO % 100 - X.MESATUAL % 100 + 1, YN = Math.floor(X.FIM / 100), p = X.SALDO / X.META, MA = X.MESATUAL, sF = M_(kFim()).saldo;
+  const sp = M_(X.PRAZO).saldo != null ? M_(X.PRAZO).saldo : M_(X.FIM).saldo, hit = X.META_MES < 999999 ? X.META_MES : 0, nm = (Math.floor(X.PRAZO / 100) - curY()) * 12 + X.PRAZO % 100 - X.MESATUAL % 100 + 1, YN = Math.floor(X.FIM / 100), p = X.SALDO / X.META, MA = X.MESATUAL, kF = kFim(), sF = M_(kF).saldo;
   const en = k => M_(k).rIn + M_(k).pIn, sa = k => M_(k).rOut + M_(k).pOut, kn = Object.keys(X.mensal).map(Number).filter(k => Math.floor(k / 100) === YN), eN = sum(kn, en), sN = sum(kn, sa), falta = M_(MA).pOut + X.PROV;
   rola($('pNum'), X.SALDO, { cent:false }); $('pLeg').textContent = 'guardados hoje';
   const art = heroi('pHero', `Meta de ${fmt0(X.META)}`, `<i class="sw jan"></i>${p >= 1 ? 'hoje' : hit ? `passa em ${kLabel(hit)}` : `até ${kLabel(X.PRAZO)}`}`, `${pct(p * 100).replace('%', '<span class="rl-p">%</span>')}`,
     p >= 1 ? 'meta atingida' : `faltam <span class="m">${fmt0(X.META - X.SALDO)}</span><br>${hit ? 'no ritmo atual' : `guarde +<span class="m">${fmt0(Math.max(0, X.META - sp) / Math.max(1, nm))}</span>/mês`}`);
   // o mesmo prédio do apartamento: branco é o que já está guardado, azul é até onde a previsão chega, e a bandeira no topo é a meta
   predio(art, hit ? 100 : Math.min(100, Math.max(p, sF / X.META) * 100), p * 100, { andares:X.OBRA.andares || 17, bandeira:true }); art.setAttribute('aria-label', `${pct(p * 100)} da meta`);
-  pintaSim();
-  // as premissas da conta: o que entra, o que sai e o que sobra por mês no ano previsto
-  $('pRes').innerHTML = quad([{ t:'Entra por mês', v:fmt0(eN / 12), s:`média de ${X.ANOS.join(' e ')}` }, { t:'Sai por mês', v:fmt0(sN / 12), s:`média dos dois anos, Caixa${X.IPVA != null ? ' e IPVA' : ''}` },
-    { t:'Sobra por mês', v:fmt0((eN - sN) / 12), s:`${fmt0(eN - sN)} em ${YN}` }, { t:`Saldo em ${kLabel(MA)}`, v:fmt0(M_(MA).saldo), s:`ainda ${M_(MA).pIn > 1 ? `entram ${fmt0(M_(MA).pIn)} e ` : ''}saem ${fmt0(falta)}` }]);
-  let sim = simOn() ? cenario(SIM) : null;
-  const ler = k => { k = k || PJK; $('pGrL').innerHTML = `<span>${k ? `fim de ${M_PT[k % 100]} de ${Math.floor(k / 100)}` : 'hoje'}</span><b class="m">${fmt0(k ? M_(k).saldo : X.SALDO)}</b>${sim && k ? `<b class="m bom">${fmt0(sim[k])}</b>` : sim ? '<span class="sim-k"><i class="sw ent"></i>simulação</span>' : ''}`;
+  const cEv = X.EV_META != null ? cenario({ ev:true })[kF] : sF;
+  $('pRes').innerHTML = quad([{ t:`Saldo em ${kLabel(MA)}`, v:fmt0(M_(MA).saldo), s:`ainda ${M_(MA).pIn > 1 ? `entram ${fmt0(M_(MA).pIn)} e ` : ''}saem ${fmt0(falta)}` }, { t:`Saldo em ${kLabel(kF)}`, v:fmt0(sF), s:sF >= X.META ? `${fmt0(sF - X.META)} acima da meta` : `${fmt0(X.META - sF)} abaixo da meta` },
+    { t:`Sobra em ${YN}`, v:fmt0(eN - sN), s:`${fmt0((eN - sN) / 12)} por mês` }, cEv - sF > 1 ? { t:'Evitáveis na meta', v:`+${fmt0(cEv - sF)}`, vc:'bom', s:`com ${fmt0(X.EV_META)} por mês, chega a ${fmt0(cEv)}` } : '']);
+  renderAno();
+  const ler = k => { k = k || PJK; $('pGrL').innerHTML = `<span>${k ? `fim de ${M_PT[k % 100]} de ${Math.floor(k / 100)}` : 'hoje'}</span><b class="m">${fmt0(k ? M_(k).saldo : X.SALDO)}</b>`;
     const lg = (id, sw, t, v) => `<button type="button" class="lg${SER.projecao && SER.projecao !== id ? ' off' : ''}" data-serie="${id}" aria-pressed="${SER.projecao === id}"><i class="sw ${sw}"></i>${t} <b class="m">${fmt0(v)}</b></button>`;
     $('pEsL').innerHTML = `<span>${k ? kLabel(k) : YN}</span>${lg('ent', 'ent', 'entram', k ? en(k) : eN)}${lg('sai', '', 'saem', k ? sa(k) : sN)}`; };
   const pega = d => { PJK = d.k || null; renderProj(); }; ler();
-  simMuda.linha = () => { sim = simOn() ? cenario(SIM) : null; linha($('pGr'), pts, { b:sim ? [X.SALDO].concat(ks.map(k => sim[k])) : null, meta:X.META, metaTxt:'meta', sel:PJK || null, ver:d => ler(d && d.k), pega, limpa:limpaSel }); ler(); }; simMuda.linha();
+  linha($('pGr'), pts, { meta:X.META, metaTxt:'meta', sel:PJK || null, ver:d => ler(d && d.k), pega, limpa:limpaSel });
   barras($('pEs'), ks.map((k, i) => ({ k, lab:i % 3 === 0 ? kShort(k) : '', ...(SER.projecao ? { v:SER.projecao === 'ent' ? en(k) : sa(k) } : { e:en(k), v:sa(k) }), txt:`${kLabel(k)}: entram ${fmt0(en(k))}, saem ${fmt0(sa(k))}` })), { h:150, serie:SER.projecao, verde:SER.projecao === 'ent', sel:PJK || null, ver:d => ler(d && d.k), pega, limpa:limpaSel });
-  $('pLin').innerHTML = painel([['mes', 'Mês a mês'], ['ano', 'Ano a ano'], ['cat', 'Gastos por categoria'], ['como', 'Como é calculada']].map(([k, t]) => li({ t, data:`data-proj="${k}"`, ir:true }))); }
+  $('pLin').innerHTML = painel([['mes', 'Mês a mês'], ['ano', 'Ano a ano'], ['cat', 'Gastos por categoria'], ['ext', 'Entradas extras'], ['como', 'Como é calculada']].map(([k, t]) => li({ t, data:`data-proj="${k}"`, ir:true }))); }
 const tabela = (cab, linhas) => `<div class="tab-x"><table class="tab"><thead><tr>${cab.map((c, i) => `<th${i ? ' class="n"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l => `<tr${l.cls ? ` class="${l.cls}"` : ''}>${l.c.map((c, i) => `<td${i ? ' class="n m"' : ''}>${i ? String(c).replace(/R\$\s?/g, '') : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function folhaProj(q){ const ks = Object.keys(X.mensal).map(Number).sort((a, b) => a - b), cy = curY(), YN = Math.floor(X.FIM / 100);
   if (q === 'mes') { let meta = false; folha('Mês a mês', tabela(['Mês', 'Entra', 'Sai', 'Saldo'], ks.filter(k => k >= X.MESATUAL).map(k => { const m = M_(k), at = k === X.MESATUAL, e = at ? m.pIn : m.rIn + m.pIn, s = at ? m.pOut + X.PROV : m.rOut + m.pOut, x = !meta && m.saldo >= X.META; if (x) meta = true; return { cls:x ? 'mt' : '', c:[`${M_SHORT[k % 100]}/${String(k).slice(2, 4)}${at ? '<small>o que falta</small>' : x ? '<small>chega à meta</small>' : ''}`, fmt0(e), fmt0(s), fmt0(m.saldo)] }; })), { larga:true }); }
   if (q === 'ano') { const yr = y => { const kk = ks.filter(k => Math.floor(k / 100) === y); return [sum(kk, k => M_(k).rIn + M_(k).pIn), sum(kk, k => M_(k).rOut + M_(k).pOut)]; }; folha('Ano a ano', tabela(['Ano', 'Entrou', 'Saiu', 'Sobra'], [...new Set(ks.map(k => Math.floor(k / 100)))].filter(y => y >= DESDE).map(y => { const [e, s] = yr(y); return { c:[y + (y >= cy ? '<small>com previsão</small>' : ''), fmt0(e), fmt0(s), fmt0(e - s)] }; })), { larga:true }); }
   if (q === 'cat') { const cats = [...new Set(TX.filter(t => t.t === 'Gasto').map(t => t.c))], pc = (c, y) => ks.filter(k => Math.floor(k / 100) === y).reduce((s, k) => s + projSum(k, L => L.tipo === 'Gasto' && L.cat === c), 0), ry = (c, y) => sum(TX.filter(t => t.t === 'Gasto' && t.c === c && t.y === y));
     const as = [...new Set([cy - 1, cy, YN])], r = cats.map(c => [c, ...as.map(a => ry(c, a) + pc(c, a))]).filter(x => sum(x.slice(1), v => v) > 1).sort((a, b) => b[as.length] - a[as.length] || b[as.length - 1] - a[as.length - 1]); folha('Gastos por categoria', tabela(['Categoria', ...as], r.map(x => ({ c:[esc(x[0]), ...x.slice(1).map(fmt0)] }))) + `<p class="nota">${YN === cy ? `${cy} soma o que já saiu e a previsão dos meses que faltam.` : `${YN} é previsão.`}</p>`, { larga:true }); }
-  if (q === 'como') { const an = X.ANOS.join(' e '), resc = sum(TX.filter(t => t.s === 'Rescisão' && X.ANOS.includes(t.y))), ls = new Set(X.projLines.filter(L => L.tipo === 'Gasto' && L.met === 'nao_projetar').map(L => L.label)), fora = [...new Set(TX.filter(t => t.t === 'Gasto' && ls.has(t.l) && X.ANOS.includes(t.y)).map(t => t.s))], junta = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l.join('');
-    folha('Como é calculada', `<div class="texto"><h3>Ponto de partida</h3><p>O total investido hoje nos bancos. Neste mês, sai a fatura em aberto.</p><h3>Entradas</h3><p>Tudo que entrou em ${an}, na média: <span class="m">${fmt0(X.MED_IN)}</span> por mês. Cada mês repete a média do mesmo mês nesses anos, então 13º, férias e PLR caem na época certa.${resc ? ` A rescisão de <span class="m">${fmt0(resc)}</span> está nessa conta.` : ''}</p><h3>Gastos</h3><p>A mesma média de ${an}. A parcela da Caixa segue o cronograma da obra${X.IPVA != null ? `, e o IPVA deste ano é <span class="m">${fmt(X.IPVA)}</span>` : ''}.</p>${fora.length ? `<h3>Fica de fora</h3><p>${esc(junta(fora))}, que terminaram ou não se repetem.</p>` : ''}<h3>Rendimento</h3><p>${pct(X.TAXA * 100)} ao mês sobre o saldo.</p><h3>Simulação</h3><p>Faz a mesma conta e muda só o que você mexer: os evitáveis e as entradas por mês.</p></div>`); } }
+  if (q === 'ext') { const Y = Math.floor(kFim() / 100), r = X.projLines.filter(L => L.tipo === 'Recebido' && L.met === 'eventos').map(L => { const kk = ks.filter(k => k >= X.MESATUAL && Math.floor(k / 100) === Y && L.vals[k] > 1); return { t:L.label, kk, v:sum(kk, k => L.vals[k]) }; }).filter(x => x.v > 1).sort((a, b) => b.v - a.v);
+    folha('Entradas extras', r.length ? painel(r.map(x => li({ t:esc(x.t), s:cap(junta(x.kk.map(k => x.kk.length > 2 ? M_SHORT[k % 100] : M_PT[k % 100]))), v:fmt0(x.v) }))) + `<p class="nota">Previstas para ${Y} e já somadas na projeção. Seguem a média de ${junta(X.ANOS)} com o aumento previsto para o ano.</p>` : '<p class="nada">Nenhuma entrada extra prevista.</p>'); }
+  if (q === 'como') { const ls = new Set(X.projLines.filter(L => L.tipo === 'Gasto' && L.met === 'nao_projetar').map(L => L.label)), fora = [...new Set(TX.filter(t => t.t === 'Gasto' && ls.has(t.l) && X.ANOS.includes(t.y)).map(t => t.s))], gs = X.INS.filter(a => a.g != null), m = v => `<span class="m">${fmt0(v)}</span>`;
+    folha('Como é calculada', `<div class="texto"><h3>Ponto de partida</h3><p>O total investido hoje nos bancos. Neste mês, sai a fatura em aberto.</p><h3>Entradas</h3><p>${gs.length ? `Entraram ${junta(X.INS.map(a => `${m(a.v)} em ${a.y}`))}. ${gs.length > 1 ? `Os aumentos foram de ${junta(gs.map(a => pct(a.g * 100)))}, na média ${pct(X.G_IN * 100)}` : `O aumento foi de ${pct(X.G_IN * 100)}`}. Com isso, ${curY()} deve trazer ${m(X.IN_ANO)}.` : `Média de ${junta(X.ANOS)}: ${m(X.IN_ANO)} no ano.`} Cada mês segue o peso que teve em ${junta(X.ANOS)}, então 13º, férias e PLR caem na época certa.</p><h3>Gastos</h3><p>Média de ${junta(X.ANOS)}. A parcela da Caixa segue o cronograma da obra${X.IPVA != null ? `, e o IPVA deste ano é <span class="m">${fmt(X.IPVA)}</span>` : ''}.</p>${fora.length || X.UNICAS.length ? `<h3>Fica de fora</h3><p>${esc(junta(X.UNICAS.concat(fora)))}, que terminaram ou não se repetem.</p>` : ''}<h3>Rendimento</h3><p>${pct(X.TAXA * 100)} ao mês sobre o saldo.</p></div>`); } }
 
 /* ═══════════════ AJUSTES ═══════════════ */
 const temaSalvo = () => { try { return localStorage.getItem('despesas-tema') || 'auto'; } catch (e) { return 'auto'; } };

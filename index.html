@@ -573,7 +573,12 @@ select option{background:var(--sup);color:var(--ink)}
 <div class="menu" id="menuP" role="menu" hidden></div>
 <script>
 /* ═══════════════ ESTADO ═══════════════ */
-let TX = [], YEARS = [], X = null, FONTE = '';
+let TX = [], TXA = [], YEARS = [], X = null, FONTE = '';
+// o app mostra de 2025 em diante. 2024 continua na planilha, mas só aparece na página do apartamento, que guarda tudo o que já foi pago.
+// TX: o que todas as telas usam; TXA: o mesmo, mais os pagamentos do apartamento de antes disso
+const DESDE = 2025;
+function separa(){ TX = X.tx.filter(t => t.y >= DESDE); TXA = X.tx.filter(t => t.y >= DESDE || isApt(t)); YEARS = [...new Set(TX.map(t => String(t.y)).concat(String(curY())))].sort(); }
+const fonte = () => STATE.page === 'apartamento' ? TXA : TX;
 // período padrão: os 12 meses até hoje. Ele anda sozinho, por isso a virada do ano nunca deixa as telas vazias
 const U12 = '12m';
 const STATE = { page:'main', year:U12, month:'' };
@@ -619,7 +624,7 @@ let HANDLE = null;
 function start(buf){
   try {
     const wb = XLSX.read(buf, { type:'array', cellNF:true, cellStyles:!temaInchado(buf) }); ED.load(wb);
-    X = parseBase(wb); TX = X.tx; YEARS = [...new Set(TX.map(t => String(t.y)))].sort();
+    X = parseBase(wb); separa();
     if (STATE.year && STATE.year !== U12 && !YEARS.includes(STATE.year)) { STATE.year = U12; STATE.month = ''; }
     $('loading').hidden = true; $('appError').hidden = true; document.body.classList.add('pronto');
     render();
@@ -810,7 +815,8 @@ const filt = () => TX.filter(t => noPeriodo(t));
 // o mesmo período um ano antes; com o mês em andamento dentro dele, para no mesmo dia, para comparar o que é comparável
 function anterior(){ const y = STATE.year, s = mesSel(); if (!y) return { lab:'', em:'', rows:[] }; const fim = addM(X.MESATUAL, -12), ate = t => t.k < fim || (t.k === fim && +t.iso.slice(8) <= X.DIA), py = +y - 1;
   if (y === U12) { const a = addM(X.INI12, -12); return { lab:'um ano antes', em:'um ano antes', rows:TX.filter(t => s ? t.k === s - 100 : t.k >= a && ate(t)) }; }
-  return { lab:String(py), em:'em ' + py, rows:TX.filter(t => s ? t.k === s - 100 : t.y === py && (+y !== curY() || ate(t))) }; }
+  const ate1 = +y === curY() && !s ? `até ${X.DIA} ${M_SHORT[X.MESATUAL % 100]}` : ''; // no ano em andamento, o valor do ano anterior vai só até o mesmo dia, e o texto diz isso
+  return { lab:ate1 ? `${py} ${ate1}` : String(py), em:ate1 ? `${ate1} ${py}` : 'em ' + py, rows:TX.filter(t => s ? t.k === s - 100 : t.y === py && (+y !== curY() || ate(t))) }; }
 
 /* ═══════════════ BOLHAS ═══════════════
    Manchas de cor no fundo e bolhas grandes nos cartões. Regra de ouro: nada disso pode disputar com o dedo.
@@ -1031,7 +1037,7 @@ function anel(el, fatias, o = {}){ if (!el) return; const S = 268, R1 = 122, R0 
   if (el._ch !== chave) { el._ch = chave; const u = ++GC;
     el.innerHTML = `<svg viewBox="0 0 ${S} ${S}" aria-hidden="true"><defs>${fatias.map((f, i) => `<linearGradient id="gf${u}-${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,${f.cor} 68%,#fff)"/><stop offset="1" style="stop-color:${f.cor}"/></linearGradient>`).join('')}<mask id="gm${u}"><circle class="an-m" cx="${S / 2}" cy="${S / 2}" r="${(R0 + R1) / 2}" pathLength="1" transform="rotate(-90 ${S / 2} ${S / 2})"/></mask></defs>
       <circle class="an-t" cx="${S / 2}" cy="${S / 2}" r="${R0 - 9}"/><circle class="an-p" cx="${S / 2}" cy="${S / 2}" r="${R0 - 9}" pathLength="1" transform="rotate(-90 ${S / 2} ${S / 2})"/>
-      <g class="an-g" mask="url(#gm${u})">${fatias.map((f, i) => fatias.length > 1 ? `<path class="an" style="--g:url(#gf${u}-${i});--luz:${f.cor}" d="${fatiaD(S, arcos[i].a, arcos[i].a + arcos[i].w, R0, R1, 4)}"/>` : `<circle class="an um" style="--luz:${f.cor}" cx="${S / 2}" cy="${S / 2}" r="${(R0 + R1) / 2}" stroke="${f.cor}"/>`).join('')}</g></svg><div class="an-c"></div>`; if (el._ja) el.querySelector('.an-g').removeAttribute('mask'); else { el._ja = true; cresce(el); } }
+      <g class="an-g" mask="url(#gm${u})">${fatias.map((f, i) => fatias.length > 1 ? `<path class="an" style="--g:url(#gf${u}-${i});--luz:${f.cor}" d="${fatiaD(S, arcos[i].a, arcos[i].a + arcos[i].w, R0, R1, 4)}"/>` : `<circle class="an um" style="--g:url(#gf${u}-0);--luz:${f.cor}" cx="${S / 2}" cy="${S / 2}" r="${(R0 + R1) / 2}"/>`).join('')}</g></svg><div class="an-c"></div>`; if (el._ja) el.querySelector('.an-g').removeAttribute('mask'); else { el._ja = true; cresce(el); } }
   const meio = el.querySelector('.an-c'), svg = el.firstElementChild, g = el.querySelector('.an-g'), ps = [...el.querySelectorAll('.an')];
   // a máscara só serve para a entrada: depois dela, a fatia escolhida pode crescer para fora do anel
   el._fecha = () => { const m = el.querySelector('mask'); if (m) g.setAttribute('mask', `url(#${m.id})`); }; el._abre = () => { clearTimeout(el._mk); el._mk = setTimeout(() => g.removeAttribute('mask'), 1150); }; if (REDUCED) g.removeAttribute('mask');
@@ -1164,7 +1170,7 @@ function abreFicha(o){ // linha da fatura do banco: usa o lançamento correspond
     o = a || { _i:-1, desc:o.descricao, v:Math.abs(v), t, c:o.categoria || 'A classificar', s:'', iso, fp:o.forma_pagamento || o.banco || '', prov:/^pend/i.test(String(o.status || '')), pc:!!o.parcela, parcela:o.parcela }; }
   const el = folha(o.t === 'Recebido' ? 'Entrada' : o.prov ? 'Compra pendente' : 'Gasto', ''), corpo = el.querySelector('.folha-b'); let t = o, id = 0, nm = '';
   const pinta = () => { const rec = t.t === 'Recebido', r = linhaDe(t), cru = String((r && r.descricao_original) || t.desc0 || t.desc || '').trim(); nm = nomeT(t); id = podeEditar(t);
-    const igual = TX.filter(x => x.t === t.t && nomeT(x) === nm), pa = String(t.parcela || '').match(/\d+\s*\/\s*\d+/) || cru.match(/parcela\s*(\d+\s*\/\s*\d+)/i), par = pa ? String(pa[1] || pa[0]).replace(/\s/g, '') : '', sem = DK_FORA.includes(t.c), muda = id || (t.prov && !rec);
+    const igual = fonte().filter(x => x.t === t.t && nomeT(x) === nm), pa = String(t.parcela || '').match(/\d+\s*\/\s*\d+/) || cru.match(/parcela\s*(\d+\s*\/\s*\d+)/i), par = pa ? String(pa[1] || pa[0]).replace(/\s/g, '') : '', sem = DK_FORA.includes(t.c), muda = id || (t.prov && !rec);
     const cat = sem ? (muda ? '<b class="fi-esc">Escolher</b>' : 'Sem categoria') : esc(catNome(t.c) + (t.s && t.s !== t.c && t.s !== 'A classificar' ? `, ${t.s}` : ''));
     corpo.innerHTML = `<div class="fi-t">${tile(t.c, t.t)}<h3>${esc(nm)}</h3><b class="m fi-v${rec ? ' bom' : ''}">${rec ? '+' : ''}${fmt(t.v)}</b></div>
     <dl class="painel fi-d">${[['Quando', t.iso ? diaLongo(t.iso) : ''], ['Categoria', cat, true], [rec ? 'Entrou por' : 'Pago com', t.fp], ['Parcela', par ? par.replace('/', ' de ') : ''], ['No extrato', cru && cru !== nm ? cru : ''], ['Situação', t.prov ? 'Pendente: o banco ainda não confirmou esta compra' : '']].filter(x => x[1]).map(([a, b, c]) => `<div${c && muda ? ' class="toca" data-fi-cat role="button" tabindex="0"' : ''}><dt>${a}</dt><dd>${c ? b : esc(b)}</dd>${c && muda ? '<i class="ir"></i>' : ''}</div>`).join('')}</dl>
@@ -1209,13 +1215,13 @@ function detalhe(o){ DT = { ...o, y:o.y === undefined ? STATE.year : o.y, y0:o.y
     <label class="busca" data-d="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar nos lançamentos"></label><div data-d="lista"></div>`, { cheia:true, aoFechar:() => { DT = null; } }); if (o.vit) { const f = DT.el; f.style.setProperty('--k', o.vit.cor); bolhas(f); }
   DT.el.querySelector('.busca input').addEventListener('input', e => { if (!DT) return; DT.q = e.target.value; DT.lim = 40; detLista(); }); detPinta(); const eu = DT; setTimeout(() => { if (DT === eu && DT.lim < 40) { DT.lim = 40; detLista(); } }, REDUCED ? 0 : 520); }
 const dq = n => DT.el.querySelector(`[data-d="${n}"]`);
-const detBase = () => TX.filter(t => DT.f(t) && (!DT.tipo || t.t === DT.tipo));
+const detBase = () => fonte().filter(t => DT.f(t) && (!DT.tipo || t.t === DT.tipo));
 const detSoma = rows => DT.liquido && !DT.tipo ? sum(rows, t => t.t === 'Recebido' ? t.v : -t.v) : sum(rows);
 function detTopo(k){ if (!DT) return; const rows = detBase().filter(t => k ? t.k === k : noPeriodo(t, DT.y, DT.m)).filter(t => !DT.g || DT.gr(t) === DT.g), v = detSoma(rows), ks = k || mesSel(DT.y, DT.m), quando = ks ? mesNome(ks, DT.y) : perNome(DT.y);
   rola(dq('num'), v); dq('num').classList.toggle('neg', v < -.004); dq('leg').textContent = `${DT.g ? catNome(DT.g) + ', ' : ''}em ${quando}, ${DT.meta && !DT.g && (k || DT.m) ? `para uma meta de ${fmt0(DT.meta)}` : plural(rows.length, 'lançamento', 'lançamentos')}`;
   if (DT.vit) { const n = rows.length, mx = n ? Math.max(...rows.map(t => t.v)) : 0, td = sum(TX.filter(t => DT.vit.de(t) && (k ? t.k === k : noPeriodo(t, DT.y, DT.m)))), p = td ? v / td : 0, um = DT.vit.um, h = `<span><b>${n.toLocaleString('pt-BR')}</b><small>${n === 1 ? um : um + 's'}</small></span><span><b class="m">${fmt(n ? v / n : 0)}</b><small>em média</small></span><span><b class="m">${fmt(mx)}</b><small>${um === 'compra' ? 'maior compra' : 'maior valor'}</small></span>`; dq('leg').textContent = `${DT.g ? catNome(DT.g) + ', ' : ''}em ${quando}`; dq('vn').innerHTML = h;
     if (!DT.vit.dq) { dq('vp').hidden = true; return; } if (!dq('vp').firstElementChild) dq('vp').innerHTML = '<i><u></u></i><small></small>'; { const u = dq('vp').querySelector('u'), x = `translateX(${(Math.min(1, p) * 100 - 100).toFixed(1)}%)`; if (u._x) u.style.transform = x; else setTimeout(() => { u.style.transform = u._x; }, REDUCED ? 0 : 440); u._x = x; } dq('vp').querySelector('small').textContent = `${pct(p * 100)} ${DT.vit.dq}`; } }
-function meses(y){ if (y && y !== U12) return Array.from({ length:12 }, (_, i) => mk(y, i + 1)); const a = y ? X.INI12 : Math.min(...TX.map(t => t.k)), o = []; for (let k = a; k <= X.MESATUAL; k = addM(k, 1)) o.push(k); return o; }
+function meses(y){ if (y && y !== U12) return Array.from({ length:12 }, (_, i) => mk(y, i + 1)); const a = y ? X.INI12 : Math.min(...fonte().map(t => t.k)), o = []; for (let k = a; k <= X.MESATUAL; k = addM(k, 1)) o.push(k); return o; }
 const rotulo = (k, y) => y ? { lab:M_SHORT[k % 100] } : k % 100 === 1 ? { lab:String(Math.floor(k / 100)), labIni:true } : { lab:'' };
 function detPinta(){ if (!DT) return; const base = detBase(), bm = byMonth(base.filter(t => !DT.g || DT.gr(t) === DT.g)), bi = DT.liquido && !DT.tipo ? byMonth(base.filter(t => t.t === 'Recebido')) : null, bo = bi ? byMonth(base.filter(t => t.t === 'Gasto')) : null;
   detTopo(); const ks = meses(DT.y);
@@ -1254,17 +1260,20 @@ function poePar(el, its, ser){ const ch = its.map(i => i.id).join(); if (el.data
   its.forEach((i, n) => { const c = el.children[n], l = c.querySelector('.pc-l'), h = `<b class="m">${i.v}</b>${i.s || ''}`, v = c.querySelector('.pc-v'); if (v._h !== h) { v._h = h; v.innerHTML = h; } if (its.length > 1) l.setAttribute('aria-pressed', String(ser === i.id)); c.classList.toggle('off', !!ser && ser !== i.id); }); }
 // o botão do topo: o período ou o mês escolhido, com o ano quando não é o corrente
 const tituloPer = (sel, y) => !sel ? perTit(y) : Math.floor(sel / 100) === curY() ? cap(M_PT[sel % 100]) : `${cap(M_SHORT[sel % 100])} ${Math.floor(sel / 100)}`;
+// "por enquanto" quando o período ainda está correndo
+const semFim = (k, y) => (k ? k === X.MESATUAL : !y || y === U12 || +y === curY()) ? ' por enquanto' : '';
 function renderMain(){ saudacao(); const y = STATE.year, m = STATE.month, ent = byMonth(TX.filter(t => t.t === 'Recebido')), sai = byMonth(TX.filter(t => t.t === 'Gasto')), ks = meses(y), sel = mesSel(), P = anterior();
   if (MCH !== y + '|' + m) { MCH = y + '|' + m; ML = sel ? 12 : 8; CATS_TODAS = false; }
   const pe = sum(P.rows.filter(t => t.t === 'Recebido')), ps = sum(P.rows.filter(t => t.t === 'Gasto'));
-  const topo = k => { const so = k || sel, e = so ? ent.get(so) || 0 : sum(ks, x => ent.get(x) || 0), s = so ? sai.get(so) || 0 : sum(ks, x => sai.get(x) || 0), b = e - s, onde = so ? mesNome(so) : perNome(y);
-    const S1 = SER.main; rola($('mNum'), S1 ? (S1 === 'ent' ? e : s) : b); $('mNum').classList.toggle('neg', !S1 && b < -.004); $('mLeg').textContent = S1 ? `${S1 === 'ent' ? 'entraram' : 'saíram'} em ${onde}` : b >= 0 ? `sobraram em ${onde}` : `gastos acima do que entrou em ${onde}`;
-    const parte = e > 0 ? Math.max(0, b / e) : 0, art = heroi('mHero', so ? cap(M_PT[so % 100]) : y === U12 ? 'Seus 12 meses' : y ? `Seu ${y}` : 'Seu histórico', '<i class="sw jan cheio"></i>Economia', `${pct(parte * 100).replace('%', '<span class="rl-p">%</span>')}`, b >= 0 ? 'do que entrou<br>ficou com você' : 'saiu mais do<br>que entrou');
+  const topo = k => { const so = k || sel, e = so ? ent.get(so) || 0 : sum(ks, x => ent.get(x) || 0), s = so ? sai.get(so) || 0 : sum(ks, x => sai.get(x) || 0), b = e - s, nada = !e && !s, onde = so ? mesNome(so) : perNome(y);
+    const S1 = SER.main; rola($('mNum'), S1 ? (S1 === 'ent' ? e : s) : b); $('mNum').classList.toggle('neg', !S1 && b < -.004); $('mLeg').textContent = nada ? `nenhum lançamento em ${onde}${semFim(so, y)}` : S1 ? `${S1 === 'ent' ? 'entraram' : 'saíram'} em ${onde}` : b >= 0 ? `sobraram em ${onde}` : `gastos acima do que entrou em ${onde}`;
+    const parte = e > 0 ? Math.max(0, b / e) : 0, art = heroi('mHero', so ? cap(M_PT[so % 100]) : y === U12 ? 'Seus 12 meses' : y ? `Seu ${y}` : 'Seu histórico', '<i class="sw jan cheio"></i>Economia', `${pct(parte * 100).replace('%', '<span class="rl-p">%</span>')}`, nada ? 'ainda sem<br>lançamentos' : b >= 0 ? 'do que entrou<br>ficou com você' : 'saiu mais do<br>que entrou');
     cofre(art, parte); art.setAttribute('aria-label', `Cofre com ${pct(parte * 100)} das entradas guardadas`);
     const ae = k ? ent.get(k - 100) || 0 : pe, as = k ? sai.get(k - 100) || 0 : ps, ant = so ? 'em ' + kShort(so - 100) : P.em;
     poePar($('mPar'), [{ id:'ent', n:'Entrou', sw:'ent', data:'data-par="Recebido"', v:fmt(e), s:varia(e, ae, ant, true) }, { id:'sai', n:'Saiu', data:'data-par="Gasto"', v:fmt(s), s:varia(s, as, ant, false) }], SER.main); };
   document.querySelector('[data-ano="main"]').textContent = tituloPer(sel, y);
-  const S0 = SER.main; topo(); barras($('mGr'), ks.map(k => ({ k, ...rotulo(k, y), ...(S0 ? { v:(S0 === 'ent' ? ent : sai).get(k) || 0 } : { e:ent.get(k) || 0, v:sai.get(k) || 0 }), txt:`${kLabel(k)}: entrou ${fmt0(ent.get(k) || 0)}, saiu ${fmt0(sai.get(k) || 0)}` })), { sel, serie:S0, verde:S0 === 'ent', ver:d => topo(d && d.k), pega:pegaMes, limpa:limpaSel });
+  const S0 = SER.main; topo(); $('mGr').hidden = false; barras($('mGr'), ks.map(k => ({ k, ...rotulo(k, y), ...(S0 ? { v:(S0 === 'ent' ? ent : sai).get(k) || 0 } : { e:ent.get(k) || 0, v:sai.get(k) || 0 }), txt:`${kLabel(k)}: entrou ${fmt0(ent.get(k) || 0)}, saiu ${fmt0(sai.get(k) || 0)}` })), { sel, serie:S0, verde:S0 === 'ent', ver:d => topo(d && d.k), pega:pegaMes, limpa:limpaSel });
+  $('mGr').hidden = !ks.some(k => ent.get(k) || sai.get(k)); // período sem nada: o gráfico vazio sai do meio da tela
   // com um mês escolhido, os lançamentos dele vêm logo abaixo do gráfico
   $('page-main').classList.toggle('com-mes', !!sel);
   resumo(y, sel, ks, ent, sai, P);
@@ -1272,12 +1281,13 @@ function renderMain(){ saudacao(); const y = STATE.year, m = STATE.month, ent = 
   const g = filt().filter(t => t.t === MCT), cs = group(g, t => t.c), tot = sum(cs, c => c[1]) || 1, n = CATS_TODAS ? 99 : 6, gasto = MCT === 'Gasto';
   $('mCatSeg').innerHTML = seg('mct', [['Gasto', 'Gastos'], ['Recebido', 'Entradas']], MCT);
   $('mCats').innerHTML = !cs.length ? `<p class="nada">${gasto ? 'Nenhum gasto' : 'Nenhuma entrada'} neste período.</p>` : (gasto ? faixa(cs.slice(0, 7).map(([c, v]) => ({ v, cor:catCor(c) })).concat([{ v:sum(cs.slice(7), c => c[1]), cor:'var(--copo)' }])) : '') + painel(cs.slice(0, n).map(([c, v]) => li({ ic:tile(c, MCT), t:esc(catNome(c)), v:fmt(v), vs:pct(v / tot * 100), data:`data-cat="${esc(c)}" data-tp="${MCT}"` })).concat(cs.length > n ? ['<button type="button" class="li mais-l" data-cats>Ver todas</button>'] : []));
-  renderEv(); listaMain(sel); bolhas($('page-main')); }
+  renderEv(); listaMain(sel); $('mCatB').hidden = $('mTxB').hidden = !filt().length; bolhas($('page-main')); }
 function listaMain(sel){ const todos = filt(), rows = todos.filter(t => !MT || (MT === 'ev' ? t.ev : t.t === MT)).sort((a, b) => b.iso.localeCompare(a.iso));
   $('mTxT').textContent = sel ? `Tudo de ${M_PT[sel % 100]}` : 'Lançamentos'; $('mTxSeg').innerHTML = seg('mt', [['', 'Tudo'], ['Recebido', 'Entradas'], ['Gasto', 'Gastos']].concat(X.EV_CATS.length ? [['ev', 'Evitáveis']] : []), MT);
   $('mTx').innerHTML = !rows.length ? '<p class="nada">Nenhum lançamento neste período.</p>' : `<p class="tot"><span>${plural(rows.length, 'lançamento', 'lançamentos')}</span>${MT ? `<b class="m">${fmt(sum(rows))}</b>` : ''}<button type="button" data-tudo-tx>Buscar</button></p>` + painel(rows.slice(0, ML).map(t => liTx(t, true)).concat(rows.length > ML ? ['<button type="button" class="li mais-l" data-mlmais>Ver mais</button>'] : [])); }
 // o que vale saber do período, só com o que não está em outro lugar da tela
-function resumo(y, sel, ks, ent, sai, P){ const G = (rows) => new Map(group(rows.filter(t => t.t === 'Gasto'), t => t.c)), L = [];
+function resumo(y, sel, ks, ent, sai, P){ if (sel && !sai.get(sel) && !ent.get(sel)) { $('mResB').hidden = true; return; } // mês ainda sem nada: não há o que comparar
+  const G = (rows) => new Map(group(rows.filter(t => t.t === 'Gasto'), t => t.c)), L = [];
   const muda = (A, B, ref) => { const df = [...new Set([...A.keys(), ...B.keys()])].map(c => [c, (A.get(c) || 0) - (B.get(c) || 0)]).sort((a, b) => b[1] - a[1]); if (df.length < 2) return; const u = df[0], d = df[df.length - 1], l = (x, s) => li({ t:esc(catNome(x[0])), s, v:sinal(x[1]), vc:x[1] > 0 ? 'mau' : 'bom', data:`data-cat="${esc(x[0])}" data-tp="Gasto"` }); if (u[1] > 1) L.push(l(u, `maior alta contra ${ref}`)); if (d[1] < -1) L.push(l(d, `maior queda contra ${ref}`)); };
   if (sel) { const a = addM(sel, -1), va = sai.get(a) || 0, v = sai.get(sel) || 0, nm = M_PT[a % 100], fe = ks.filter(k => k < X.MESATUAL && sai.get(k)), md = sum(fe, k => sai.get(k)) / (fe.length || 1);
     $('mResT').textContent = `Comparando ${M_PT[sel % 100]}`; if (va) L.push(li({ t:`Gastos contra ${nm}`, s:`${nm} teve ${fmt0(va)}`, v:sinal(v - va), vc:v > va ? 'mau' : 'bom' })); if (fe.length > 1) L.push(li({ t:`Gastos contra a média ${y === U12 ? 'dos 12 meses' : 'de ' + y}`, s:`a média é ${fmt0(md)} por mês`, v:sinal(v - md), vc:v > md ? 'mau' : 'bom' }));
@@ -1372,7 +1382,7 @@ function obraEm(k){ const O = X.OBRA; $('aObra').hidden = !O.d; if (!O.d) return
   $('oNome').textContent = O.nome || 'Obra'; $('oUni').hidden = !O.unidade; $('oUni').innerHTML = `<i class="sw jan"></i>${esc(O.unidade)}`; rola($('oPct'), q.p, { pct:true });
   $('oLeg').innerHTML = k ? `da obra${q.tipo === 'prevista' ? ', previsto' : q.tipo === 'estimada' ? ', estimado' : ''}<br>na parcela de ${kLabel(k)}` : `da obra${O.tipo === 'medida' ? ` em ${brDateY(O.d)}` : ', pela parcela'}<br>${ab < .5 ? 'no ritmo previsto' : `${pts} ${ab < 1.05 ? 'ponto' : 'pontos'} ${dif > 0 ? 'acima' : 'abaixo'} do previsto`}`;
   $('oVer').setAttribute('aria-label', `Prédio com ${pct(q.p)} da obra`); predio($('oVer'), q.p, O.pct, O); }
-function renderApt(){ const rows = TX.filter(isApt), ob = rows.filter(t => t.s === SUB_OBRA), co = rows.filter(t => t.s !== SUB_OBRA), mo = byMonth(ob), mc = byMonth(co), pagos = new Set(ob.map(t => t.k)), fut = X.parc.filter(p => !pagos.has(p.k) && p.k >= X.MESATUAL), mf = new Map(fut.map(p => [p.k, p]));
+function renderApt(){ const rows = TXA.filter(isApt), ob = rows.filter(t => t.s === SUB_OBRA), co = rows.filter(t => t.s !== SUB_OBRA), mo = byMonth(ob), mc = byMonth(co), pagos = new Set(ob.map(t => t.k)), fut = X.parc.filter(p => !pagos.has(p.k) && p.k >= X.MESATUAL), mf = new Map(fut.map(p => [p.k, p]));
   const a = Math.min(...rows.map(t => t.k), X.MESATUAL), b = Math.max(X.MESATUAL, ...fut.map(p => p.k)), ks = []; for (let k = a; k <= b; k = addM(k, 1)) ks.push(k); if (APK && !ks.includes(APK)) APK = null;
   // só Caixa ou só Construtora: o gráfico mostra apenas os meses dela, com barras mais largas
   const S0 = co.length && ob.length ? SER.apartamento : '', tem = k => S0 === 'cx' ? mo.get(k) || mf.has(k) : mc.get(k), kv = S0 ? ks.slice(ks.findIndex(tem), ks.length - ks.slice().reverse().findIndex(tem)) : ks; if (APK && !kv.includes(APK)) APK = null;
@@ -1403,15 +1413,15 @@ function abreKMes(k){ const rows = TX.filter(t => isCard(t) && t.k === k); if (!
     vit:{ cor:'#7048E8', ic:'cartao', txt:'Total de compras', um:'compra', de:isCard, dq:'' } }); }
 function abreKCat(c){ const o = c === OUTRAS; detalhe({ tit:o ? 'Outras no cartão' : catNome(c) + ' no cartão', f:t => isCard(t) && (o ? !KTOP.includes(t.c) : t.c === c), gr:t => o ? t.c : nomeT(t), vit:{ cor:o ? '#868E96' : catCor(c), ic:o ? 'cartao' : (CAT[c] || [0, 'duvida'])[1], txt:'Valor total de compras', um:'compra', de:isCard, dq:'do que passou no cartão' } }); }
 function renderCartao(){ const y = STATE.year, m = STATE.month, rows = TX.filter(isCard), bm = byMonth(rows), ks = meses(y), sel = mesSel(), P = anterior(), pv = sum(P.rows.filter(isCard));
-  const topo = k => { const so = k || sel, v = so ? bm.get(so) || 0 : sum(ks, x => bm.get(x) || 0); rola($('kNum'), v); $('kLeg').textContent = `no cartão em ${so ? mesNome(so) : perNome(y)}`; };
+  const topo = k => { const so = k || sel, v = so ? bm.get(so) || 0 : sum(ks, x => bm.get(x) || 0); rola($('kNum'), v); $('kLeg').textContent = `${v ? 'no cartão' : 'nenhuma compra no cartão'} em ${so ? mesNome(so) : perNome(y)}${v ? '' : semFim(so, y)}`; };
   document.querySelector('[data-ano="cartao"]').textContent = tituloPer(sel, y);
   // a carteira: fatura aberta agora e quanto do limite cada cartão está usando
   const O = ofTotais(); if (O && O.cards.length) { const art = heroi('kHero', 'Sua carteira', `<i class="sw jan"></i>${plural(O.cards.length, 'cartão', 'cartões')}`, `<span class="m">${fmt0(O.aberta)}</span>`, `em fatura aberta<br><span class="m">${fmt0(O.disp)}</span> livres`);
     carteiraArte(art, O.cards.slice().sort((a, b) => abertaMes(a) - abertaMes(b)).map(c => ({ cor:(BANK_COLORS.find(x => x[0].test(c.banco)) || [0, '#5C6370'])[1], fim:String(c.numero || '').slice(-4), uso:ofNum(c.limite) ? ofNum(c.saldo) / ofNum(c.limite) : 0 }))); art.setAttribute('aria-label', 'Seus cartões e o limite usado de cada um'); } else $('kHero').hidden = true;
-  topo(); barras($('kGr'), ks.map(k => ({ k, ...rotulo(k, y), v:bm.get(k) || 0, txt:`${kLabel(k)}: ${fmt0(bm.get(k) || 0)}` })), { h:150, sel, ver:d => topo(d && d.k), pega:pegaMes, duplo:d => abreKMes(d.k), limpa:limpaSel });
+  topo(); $('kGr').hidden = false; barras($('kGr'), ks.map(k => ({ k, ...rotulo(k, y), v:bm.get(k) || 0, txt:`${kLabel(k)}: ${fmt0(bm.get(k) || 0)}` })), { h:150, sel, ver:d => topo(d && d.k), pega:pegaMes, duplo:d => abreKMes(d.k), limpa:limpaSel }); $('kGr').hidden = !ks.some(k => bm.get(k));
   const d = filt().filter(isCard), cs = group(d, t => t.c), top = cs.slice(0, 6), resto = sum(cs.slice(6), c => c[1]), qt = c => d.filter(t => t.c === c).length, fs = top.map(([c, v]) => ({ k:c, n:catNome(c), v, q:qt(c), cor:catCor(c) })).concat(resto > 0 ? [{ k:OUTRAS, n:'Outras', v:resto, q:sum(cs.slice(6), c => qt(c[0])), cor:'#868E96' }] : []), tot = sum(fs, f => f.v) || 1;
   const gt = sum(filt().filter(t => t.t === 'Gasto')), td = sum(d), pc = sum(d.filter(isParc)), fe = ks.filter(x => x < X.MESATUAL && bm.get(x)), md = fe.length ? sum(fe, x => bm.get(x)) / fe.length : 0, dv = pv ? (td - pv) / pv * 100 : null;
-  $('kRes').innerHTML = !d.length ? '' : quad([{ t:'Média por mês', v:fmt(md), s:plural(fe.length, 'mês fechado', 'meses fechados') }, { t:'Peso nos gastos', v:pct(gt ? td / gt * 100 : 0), s:`de ${fmt(gt)}` }, { t:'Parceladas', v:fmt(pc), s:`${pct(td ? pc / td * 100 : 0)} do cartão`, data:'data-parcs' }, dv != null && Math.abs(dv) <= 400 ? { t:`Contra ${sel ? kLabel(sel - 100) : P.lab}`, v:(dv >= 0 ? '+' : '-') + pct(Math.abs(dv)), vc:dv > 0 ? 'mau' : 'bom', s:`era ${fmt(pv)}` } : '']);
+  $('kAnel').closest('.col2').hidden = !d.length; $('kRes').innerHTML = !d.length ? '' : quad([fe.length ? { t:'Média por mês', v:fmt(md), s:plural(fe.length, 'mês fechado', 'meses fechados') } : '', { t:'Peso nos gastos', v:pct(gt ? td / gt * 100 : 0), s:`de ${fmt(gt)}` }, { t:'Parceladas', v:fmt(pc), s:`${pct(td ? pc / td * 100 : 0)} do cartão`, data:'data-parcs' }, dv != null && Math.abs(dv) <= 400 ? { t:`Contra ${sel ? kLabel(sel - 100) : P.lab}`, v:(dv >= 0 ? '+' : '-') + pct(Math.abs(dv)), vc:dv > 0 ? 'mau' : 'bom', s:`era ${fmt(pv)}` } : '']);
   // cores repetidas no anel ficam iguais na lista: o nome sempre acompanha
   KTOP = top.map(c => c[0]); if (!fs.some(f => f.k === KC)) KC = ''; $('kDica').hidden = !d.length;
   if (!d.length) { $('kAnel').innerHTML = ''; $('kAnel')._ch = ''; $('kCats').innerHTML = '<p class="nada">Nada no cartão neste período.</p>'; $('kEst').innerHTML = '<p class="nada">Nada no cartão neste período.</p>'; return; }
@@ -1447,7 +1457,7 @@ function renderProj(){ const ks = Object.keys(X.mensal).map(Number).filter(k => 
 const tabela = (cab, linhas) => `<div class="tab-x"><table class="tab"><thead><tr>${cab.map((c, i) => `<th${i ? ' class="n"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l => `<tr${l.cls ? ` class="${l.cls}"` : ''}>${l.c.map((c, i) => `<td${i ? ' class="n m"' : ''}>${i ? String(c).replace(/R\$\s?/g, '') : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function folhaProj(q){ const ks = Object.keys(X.mensal).map(Number).sort((a, b) => a - b), cy = curY(), YN = Math.floor(X.FIM / 100);
   if (q === 'mes') { let meta = false; folha('Mês a mês', tabela(['Mês', 'Entra', 'Sai', 'Saldo'], ks.filter(k => k >= X.MESATUAL).map(k => { const m = M_(k), at = k === X.MESATUAL, e = at ? m.pIn : m.rIn + m.pIn, s = at ? m.pOut + X.PROV : m.rOut + m.pOut, x = !meta && m.saldo >= X.META; if (x) meta = true; return { cls:x ? 'mt' : '', c:[`${M_SHORT[k % 100]}/${String(k).slice(2, 4)}${at ? '<small>o que falta</small>' : x ? '<small>chega à meta</small>' : ''}`, fmt0(e), fmt0(s), fmt0(m.saldo)] }; })), { larga:true }); }
-  if (q === 'ano') { const yr = y => { const kk = ks.filter(k => Math.floor(k / 100) === y); return [sum(kk, k => M_(k).rIn + M_(k).pIn), sum(kk, k => M_(k).rOut + M_(k).pOut)]; }; folha('Ano a ano', tabela(['Ano', 'Entrou', 'Saiu', 'Sobra'], [...new Set(ks.map(k => Math.floor(k / 100)))].map(y => { const [e, s] = yr(y); return { c:[y + (y >= cy ? '<small>com previsão</small>' : ''), fmt0(e), fmt0(s), fmt0(e - s)] }; })) + '<p class="nota">2024 tem a compra e a venda do carro.</p>', { larga:true }); }
+  if (q === 'ano') { const yr = y => { const kk = ks.filter(k => Math.floor(k / 100) === y); return [sum(kk, k => M_(k).rIn + M_(k).pIn), sum(kk, k => M_(k).rOut + M_(k).pOut)]; }; folha('Ano a ano', tabela(['Ano', 'Entrou', 'Saiu', 'Sobra'], [...new Set(ks.map(k => Math.floor(k / 100)))].filter(y => y >= DESDE).map(y => { const [e, s] = yr(y); return { c:[y + (y >= cy ? '<small>com previsão</small>' : ''), fmt0(e), fmt0(s), fmt0(e - s)] }; })), { larga:true }); }
   if (q === 'ext') { const ev = X.eventos.filter(e => e.k > X.MESATUAL).sort((a, b) => a.k - b.k); folha('Entradas extras', ev.length ? painel(ev.map(e => li({ t:esc(e.tipo), s:`${M_PT[e.k % 100]} de ${Math.floor(e.k / 100)}`, v:fmt(e.v) }))) + '<p class="nota">Repetem o valor do ano anterior. Para mudar, edite a aba eventos_renda da planilha.</p>' : '<p class="nada">Nenhuma entrada extra prevista.</p>'); }
   if (q === 'cat') { const cats = [...new Set(TX.filter(t => t.t === 'Gasto').map(t => t.c))], pc = (c, y) => ks.filter(k => Math.floor(k / 100) === y).reduce((s, k) => s + projSum(k, L => L.tipo === 'Gasto' && L.cat === c), 0), ry = (c, y) => sum(TX.filter(t => t.t === 'Gasto' && t.c === c && t.y === y));
     const as = [...new Set([cy - 1, cy, YN])], r = cats.map(c => [c, ...as.map(a => ry(c, a) + pc(c, a))]).filter(x => sum(x.slice(1), v => v) > 1).sort((a, b) => b[as.length] - a[as.length] || b[as.length - 1] - a[as.length - 1]); folha('Gastos por categoria', tabela(['Categoria', ...as], r.map(x => ({ c:[esc(x[0]), ...x.slice(1).map(fmt0)] }))) + `<p class="nota">${YN === cy ? `${cy} soma o que já saiu e a previsão dos meses que faltam.` : `${YN} é previsão.`}</p>`, { larga:true }); }
@@ -1590,7 +1600,7 @@ function fpOf(buf){ const u = new Uint8Array(buf); let h = 2166136261 >>> 0; for
 const wbGrava = wb => { delete wb.Themes; return XLSX.write(wb, { type:'array', bookType:'xlsx', compression:true }); };
 const wbBytes = () => { edFlush(); return wbGrava(ED.wb); };
 // passa para a planilha o que foi editado nos cartões e recalcula os números (sem redesenhar a tela)
-function edFlush(){ if (!ED.sujo) return; ED.sujo = false; edWriteSheet(); X = parseBase(ED.wb); TX = X.tx; YEARS = [...new Set(TX.map(t => String(t.y)))].sort(); }
+function edFlush(){ if (!ED.sujo) return; ED.sujo = false; edWriteSheet(); X = parseBase(ED.wb); separa(); }
 // nos cartões, a próxima carta aparece na hora; a conta pesada fica para depois
 function edAtualiza(){ if (STATE.page === 'editar') { ED.sujo = true; render(); } else { edWriteSheet(); edReparse(); } }
 // lê o tamanho do tema no índice do zip, sem abrir o arquivo
@@ -1618,7 +1628,7 @@ function edAppend(sheet, obj){ const ws = ED.wb.Sheets[sheet]; if (!ws) return; 
   XLSX.utils.sheet_add_aoa(ws, [H.map(h => obj[h] === undefined ? null : obj[h])], { origin:-1 }); }
 
 /* recalcula tudo depois de uma edição */
-function edReparse(){ try { X = parseBase(ED.wb); TX = X.tx; YEARS = [...new Set(TX.map(t => String(t.y)))].sort();
+function edReparse(){ try { X = parseBase(ED.wb); separa();
     render(); } catch (err) { showError(err); } }
 let edDraftT = 0, edDraftGo = null;
 // se o app for para o fundo antes da pausa, o rascunho é guardado na hora
